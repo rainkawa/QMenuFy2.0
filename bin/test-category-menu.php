@@ -81,8 +81,8 @@ $checks = [
     'HTML output remains escaped' =>
         str_contains($menu, 'htmlspecialchars'),
 
-    'Application version is 2.2.2' =>
-        str_contains($config, "'version' => '2.2.2'"),
+    'Application version is 2.2.3' =>
+        str_contains($config, "'version' => '2.2.3'"),
 
     'Category database table remains present' =>
         str_contains($schema, 'CREATE TABLE IF NOT EXISTS categories'),

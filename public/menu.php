@@ -23,7 +23,9 @@ if (!\QMenuFy\Core\PublicUrl::isValidSlug($slug)) {
 $restaurantQuery = $pdo->prepare(
     'SELECT
         id, name, slug, description, logo_path,
-        phone, address, default_language
+        phone, address, default_language,
+        currency_code, currency_position, price_format,
+        price_decimal_places, show_product_images, show_contact_info
      FROM restaurants
      WHERE slug = :slug
        AND status = "active"
@@ -108,6 +110,44 @@ $translations = [
 ];
 
 $t = $translations[$language];
+
+$currencySymbols = [
+    'EUR' => '€',
+    'USD' => '$',
+    'GBP' => '£',
+    'CHF' => 'CHF',
+    'RSD' => 'дин.',
+    'ALL' => 'L',
+    'MKD' => 'ден.',
+    'TRY' => '₺',
+];
+
+$currencyCode = (string) ($restaurant['currency_code'] ?? 'EUR');
+
+if (!isset($currencySymbols[$currencyCode])) {
+    $currencyCode = 'EUR';
+}
+
+$currencySymbol = $currencySymbols[$currencyCode];
+
+$priceFormats = [
+    'us' => ['decimal' => '.', 'thousands' => ','],
+    'eu' => ['decimal' => ',', 'thousands' => '.'],
+    'space' => ['decimal' => ',', 'thousands' => ' '],
+];
+
+$priceFormat = (string) ($restaurant['price_format'] ?? 'eu');
+
+if (!isset($priceFormats[$priceFormat])) {
+    $priceFormat = 'eu';
+}
+
+$priceSeparators = $priceFormats[$priceFormat];
+$priceDecimals = (int) ($restaurant['price_decimal_places'] ?? 2);
+
+if (!in_array($priceDecimals, [0, 2], true)) {
+    $priceDecimals = 2;
+}
 
 $categoryQuery = $pdo->prepare(
     'SELECT
@@ -663,7 +703,10 @@ $totalProducts = count($products);
             <p><?= menu_e($t['welcome']) ?></p>
         <?php endif; ?>
 
-        <?php if (!empty($restaurant['address'])): ?>
+        <?php if (
+            !empty($restaurant['show_contact_info']) &&
+            !empty($restaurant['address'])
+        ): ?>
             <p class="address"><?= menu_e($restaurant['address']) ?></p>
         <?php endif; ?>
     </section>
@@ -743,7 +786,10 @@ $totalProducts = count($products);
                                         )
                                     ) ?>"
                                 >
-                                    <?php if (!empty($product['image_path'])): ?>
+                                    <?php if (
+                                        !empty($restaurant['show_product_images']) &&
+                                        !empty($product['image_path'])
+                                    ): ?>
                                         <img
                                             class="product-image"
                                             src="<?= menu_e($product['image_path']) ?>"
@@ -760,13 +806,20 @@ $totalProducts = count($products);
                                         <?php endif; ?>
                                     </div>
 
+                                    <?php
+                                    $formattedPrice = number_format(
+                                        (float) $product['price'],
+                                        $priceDecimals,
+                                        $priceSeparators['decimal'],
+                                        $priceSeparators['thousands']
+                                    );
+
+                                    $displayPrice = ($restaurant['currency_position'] ?? 'after') === 'before'
+                                        ? $currencySymbol . ' ' . $formattedPrice
+                                        : $formattedPrice . ' ' . $currencySymbol;
+                                    ?>
                                     <div class="price">
-                                        <?= menu_e(number_format(
-                                            (float) $product['price'],
-                                            2,
-                                            '.',
-                                            ''
-                                        )) ?>
+                                        <?= menu_e($displayPrice) ?>
                                     </div>
                                 </article>
                             <?php endforeach; ?>
@@ -781,7 +834,10 @@ $totalProducts = count($products);
         </div>
     <?php endif; ?>
 
-    <?php if (!empty($restaurant['phone'])): ?>
+    <?php if (
+        !empty($restaurant['show_contact_info']) &&
+        !empty($restaurant['phone'])
+    ): ?>
         <section class="contact">
             <h2><?= menu_e($t['contact']) ?></h2>
             <p><?= menu_e($restaurant['phone']) ?></p>

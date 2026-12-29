@@ -47,6 +47,12 @@ $statement = $pdo->prepare(
         phone,
         address,
         default_language,
+        currency_code,
+        currency_position,
+        price_format,
+        price_decimal_places,
+        show_product_images,
+        show_contact_info,
         status,
         created_at
      FROM restaurants
@@ -156,6 +162,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $phone = trim((string) ($_POST['phone'] ?? ''));
     $address = trim((string) ($_POST['address'] ?? ''));
     $language = (string) ($_POST['default_language'] ?? '');
+    $currencyCode = (string) ($_POST['currency_code'] ?? '');
+    $currencyPosition = (string) ($_POST['currency_position'] ?? '');
+    $priceFormat = (string) ($_POST['price_format'] ?? '');
+    $priceDecimals = (int) ($_POST['price_decimal_places'] ?? -1);
+    $showProductImages = (string) ($_POST['show_product_images'] ?? '0') === '1' ? 1 : 0;
+    $showContactInfo = (string) ($_POST['show_contact_info'] ?? '0') === '1' ? 1 : 0;
 
     try {
         if ($name === '' || mb_strlen($name) > 150) {
@@ -180,13 +192,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             throw new RuntimeException('Invalid language selection.');
         }
 
+        $supportedCurrencies = [
+            'EUR', 'USD', 'GBP', 'CHF', 'RSD', 'ALL', 'MKD', 'TRY'
+        ];
+
+        if (!in_array($currencyCode, $supportedCurrencies, true)) {
+            throw new RuntimeException('Invalid currency selection.');
+        }
+
+        if (!in_array($currencyPosition, ['before', 'after'], true)) {
+            throw new RuntimeException('Invalid currency position.');
+        }
+
+        if (!in_array($priceFormat, ['us', 'eu', 'space'], true)) {
+            throw new RuntimeException('Invalid price format.');
+        }
+
+        if (!in_array($priceDecimals, [0, 2], true)) {
+            throw new RuntimeException('Invalid decimal setting.');
+        }
+
         $update = $pdo->prepare(
             'UPDATE restaurants
              SET name = :name,
                  description = :description,
                  phone = :phone,
                  address = :address,
-                 default_language = :language
+                 default_language = :language,
+                 currency_code = :currency_code,
+                 currency_position = :currency_position,
+                 price_format = :price_format,
+                 price_decimal_places = :price_decimal_places,
+                 show_product_images = :show_product_images,
+                 show_contact_info = :show_contact_info
              WHERE id = :restaurant_id
                AND status = "active"'
         );
@@ -197,6 +235,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'phone' => $phone !== '' ? $phone : null,
             'address' => $address !== '' ? $address : null,
             'language' => $language,
+            'currency_code' => $currencyCode,
+            'currency_position' => $currencyPosition,
+            'price_format' => $priceFormat,
+            'price_decimal_places' => $priceDecimals,
+            'show_product_images' => $showProductImages,
+            'show_contact_info' => $showContactInfo,
             'restaurant_id' => $restaurantId,
         ]);
 
@@ -215,6 +259,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $restaurant['phone'] = $phone;
         $restaurant['address'] = $address;
         $restaurant['default_language'] = $language;
+        $restaurant['currency_code'] = $currencyCode;
+        $restaurant['currency_position'] = $currencyPosition;
+        $restaurant['price_format'] = $priceFormat;
+        $restaurant['price_decimal_places'] = $priceDecimals;
+        $restaurant['show_product_images'] = $showProductImages;
+        $restaurant['show_contact_info'] = $showContactInfo;
     }
 }
 
@@ -461,6 +511,91 @@ $publicMenuPath = '/' . $restaurant['slug'];
                     </select>
                 </div>
 
+                <div class="field">
+                    <label for="currency_code">Menu currency</label>
+                    <select id="currency_code" name="currency_code">
+                        <?php foreach ([
+                            'EUR' => 'EUR - Euro (€)',
+                            'USD' => 'USD - US Dollar ($)',
+                            'GBP' => 'GBP - British Pound (£)',
+                            'CHF' => 'CHF - Swiss Franc (CHF)',
+                            'RSD' => 'RSD - Serbian Dinar (дин.)',
+                            'ALL' => 'ALL - Albanian Lek (L)',
+                            'MKD' => 'MKD - Macedonian Denar (ден.)',
+                            'TRY' => 'TRY - Turkish Lira (₺)',
+                        ] as $code => $label): ?>
+                            <option value="<?= settings_e($code) ?>"
+                                <?= ($restaurant['currency_code'] ?? 'EUR') === $code ? 'selected' : '' ?>>
+                                <?= settings_e($label) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="currency_position">Currency position</label>
+                    <select id="currency_position" name="currency_position">
+                        <option value="before"
+                            <?= ($restaurant['currency_position'] ?? 'after') === 'before' ? 'selected' : '' ?>>
+                            Before price (€ 12.00)
+                        </option>
+                        <option value="after"
+                            <?= ($restaurant['currency_position'] ?? 'after') === 'after' ? 'selected' : '' ?>>
+                            After price (12.00 €)
+                        </option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="price_format">Price number format</label>
+                    <select id="price_format" name="price_format">
+                        <option value="us"
+                            <?= ($restaurant['price_format'] ?? 'eu') === 'us' ? 'selected' : '' ?>>
+                            1,234.56
+                        </option>
+                        <option value="eu"
+                            <?= ($restaurant['price_format'] ?? 'eu') === 'eu' ? 'selected' : '' ?>>
+                            1.234,56
+                        </option>
+                        <option value="space"
+                            <?= ($restaurant['price_format'] ?? 'eu') === 'space' ? 'selected' : '' ?>>
+                            1 234,56
+                        </option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="price_decimal_places">Decimal places</label>
+                    <select id="price_decimal_places" name="price_decimal_places">
+                        <option value="2"
+                            <?= (int) ($restaurant['price_decimal_places'] ?? 2) === 2 ? 'selected' : '' ?>>
+                            2 decimal places
+                        </option>
+                        <option value="0"
+                            <?= (int) ($restaurant['price_decimal_places'] ?? 2) === 0 ? 'selected' : '' ?>>
+                            No decimal places
+                        </option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>
+                        <input type="hidden" name="show_product_images" value="0">
+                        <input type="checkbox" name="show_product_images" value="1"
+                            <?= !empty($restaurant['show_product_images']) ? 'checked' : '' ?>>
+                        Show product images on public menu
+                    </label>
+                </div>
+
+                <div class="field">
+                    <label>
+                        <input type="hidden" name="show_contact_info" value="0">
+                        <input type="checkbox" name="show_contact_info" value="1"
+                            <?= !empty($restaurant['show_contact_info']) ? 'checked' : '' ?>>
+                        Show phone and address on public menu
+                    </label>
+                </div>
+
                 <button class="primary" type="submit">Save settings</button>
             </form>
         </section>
@@ -509,7 +644,7 @@ $publicMenuPath = '/' . $restaurant['slug'];
         </section>
     </section>
 
-    <footer>QMenuFy 2.2.2 · Restaurant settings</footer>
+    <footer>QMenuFy 2.2.3 · Restaurant settings</footer>
 </main>
 </body>
 </html>
