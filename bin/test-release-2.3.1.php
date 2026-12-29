@@ -39,23 +39,23 @@ $platform = readFileContent('public/platform/index.php');
 $readme = readFileContent('README.md');
 
 check(
-    'Application version is 2.2.5',
-    ($app['version'] ?? null) === '2.2.5'
+    'Application version is 2.3.1',
+    ($app['version'] ?? null) === '2.3.1'
 );
 
 check(
     'Homepage fallback version is current',
-    str_contains($home, "?? '2.2.5'")
+    str_contains($home, "?? '2.3.1'")
 );
 
 check(
     'Restaurant dashboard footer is current',
-    str_contains($admin, 'QMenuFy 2.2.5 · Restaurant administration')
+    str_contains($admin, 'QMenuFy 2.3.1 · Restaurant administration')
 );
 
 check(
     'Platform dashboard footer is current',
-    str_contains($platform, 'QMenuFy 2.2.5 · Platform administration')
+    str_contains($platform, 'QMenuFy 2.3.1 · Platform administration')
 );
 
 check(
@@ -140,24 +140,24 @@ check(
 );
 
 check(
-    'Privacy page shows version 2.2.5',
+    'Privacy page shows version 2.3.1',
     str_contains(
         readFileContent('public/privacy.php'),
-        'QMenuFy 2.2.5'
+        'QMenuFy 2.3.1'
     )
 );
 
 check(
-    'Terms page shows version 2.2.5',
+    'Terms page shows version 2.3.1',
     str_contains(
         readFileContent('public/terms.php'),
-        'QMenuFy 2.2.5'
+        'QMenuFy 2.3.1'
     )
 );
 
 check(
-    'README identifies version 2.2.5',
-    str_contains($readme, '# QMenuFy 2.2.5')
+    'README identifies version 2.3.1',
+    str_contains($readme, '# QMenuFy 2.3.1')
 );
 
 check(
