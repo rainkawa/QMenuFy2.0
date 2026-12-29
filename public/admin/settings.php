@@ -7,6 +7,7 @@ require dirname(__DIR__, 2) . '/app/bootstrap.php';
 use QMenuFy\Core\Auth;
 use QMenuFy\Core\Csrf;
 use QMenuFy\Core\Database;
+use QMenuFy\Core\RestaurantLogo;
 
 if (!Auth::check()) {
     header('Location: /login.php');
@@ -42,6 +43,7 @@ $statement = $pdo->prepare(
         name,
         slug,
         description,
+        logo_path,
         phone,
         address,
         default_language,
@@ -70,7 +72,81 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit('Invalid CSRF token.');
     }
 
-    if (($_POST['action'] ?? '') !== 'update_settings') {
+    $action = (string) ($_POST['action'] ?? '');
+
+    if ($action === 'upload_logo') {
+        $newLogoPath = null;
+
+        try {
+            $newLogoPath = RestaurantLogo::store(
+                $_FILES['logo'] ?? [],
+                $restaurantId
+            );
+
+            $oldLogoPath = $restaurant['logo_path'] ?? null;
+
+            $updateLogo = $pdo->prepare(
+                'UPDATE restaurants
+                 SET logo_path = :logo_path
+                 WHERE id = :restaurant_id
+                   AND status = "active"'
+            );
+
+            $updateLogo->execute([
+                'logo_path' => $newLogoPath,
+                'restaurant_id' => $restaurantId,
+            ]);
+
+            RestaurantLogo::delete(
+                is_string($oldLogoPath) ? $oldLogoPath : null,
+                $restaurantId
+            );
+
+            header('Location: /admin/settings.php?logo=uploaded');
+            exit;
+        } catch (Throwable $exception) {
+            if ($newLogoPath !== null) {
+                RestaurantLogo::delete($newLogoPath, $restaurantId);
+            }
+
+            if ($exception instanceof PDOException) {
+                error_log($exception->getMessage());
+                $error = 'Unable to save restaurant logo.';
+            } else {
+                $error = $exception->getMessage();
+            }
+
+            header('Location: /admin/settings.php?logo_error=1');
+            exit;
+        }
+    } elseif ($action === 'remove_logo') {
+        try {
+            $oldLogoPath = $restaurant['logo_path'] ?? null;
+
+            $removeLogo = $pdo->prepare(
+                'UPDATE restaurants
+                 SET logo_path = NULL
+                 WHERE id = :restaurant_id
+                   AND status = "active"'
+            );
+
+            $removeLogo->execute([
+                'restaurant_id' => $restaurantId,
+            ]);
+
+            RestaurantLogo::delete(
+                is_string($oldLogoPath) ? $oldLogoPath : null,
+                $restaurantId
+            );
+
+            header('Location: /admin/settings.php?logo=removed');
+            exit;
+        } catch (Throwable $exception) {
+            error_log($exception->getMessage());
+            header('Location: /admin/settings.php?logo_error=1');
+            exit;
+        }
+    } elseif ($action !== 'update_settings') {
         http_response_code(400);
         exit('Unknown action.');
     }
@@ -144,6 +220,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 if (isset($_GET['saved'])) {
     $success = 'Restaurant settings updated successfully.';
+} elseif (($_GET['logo'] ?? '') === 'uploaded') {
+    $success = 'Restaurant logo uploaded successfully.';
+} elseif (($_GET['logo'] ?? '') === 'removed') {
+    $success = 'Restaurant logo removed successfully.';
+} elseif (isset($_GET['logo_error'])) {
+    $error = 'Logo operation failed. Check the image format, file size and server permissions.';
 }
 
 $csrfToken = Csrf::token();
@@ -199,6 +281,24 @@ $publicMenuPath = '/' . $restaurant['slug'];
             font:inherit;
         }
         .field textarea { min-height:100px; resize:vertical; }
+        .logo-preview {
+            display:block;
+            width:150px;
+            height:150px;
+            max-width:100%;
+            margin:12px 0;
+            padding:10px;
+            object-fit:contain;
+            border:1px solid #383349;
+            border-radius:10px;
+            background:#09090f;
+        }
+        .logo-actions {
+            display:flex;
+            flex-wrap:wrap;
+            align-items:center;
+            gap:10px;
+        }
         .readonly {
             opacity:.75;
             cursor:not-allowed;
@@ -263,6 +363,60 @@ $publicMenuPath = '/' . $restaurant['slug'];
         <?php if ($error !== null): ?>
             <div class="error"><?= settings_e($error) ?></div>
         <?php endif; ?>
+
+        <section class="section">
+            <h2>Restaurant logo</h2>
+            <p class="muted">
+                Upload a JPG, PNG or WebP image. Maximum file size: 2 MB.
+                Maximum dimensions: 3000 × 3000 pixels.
+            </p>
+
+            <?php if (!empty($restaurant['logo_path'])): ?>
+                <img
+                    class="logo-preview"
+                    src="<?= settings_e($restaurant['logo_path']) ?>"
+                    alt="<?= settings_e($restaurant['name']) ?> logo"
+                >
+            <?php else: ?>
+                <p class="muted">No restaurant logo has been uploaded.</p>
+            <?php endif; ?>
+
+            <form method="POST"
+                  action="/admin/settings.php"
+                  enctype="multipart/form-data">
+                <input type="hidden" name="_csrf_token"
+                       value="<?= settings_e($csrfToken) ?>">
+                <input type="hidden" name="action" value="upload_logo">
+
+                <div class="field">
+                    <label for="logo">Choose logo</label>
+                    <input
+                        id="logo"
+                        name="logo"
+                        type="file"
+                        accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                        required
+                    >
+                </div>
+
+                <div class="logo-actions">
+                    <button class="primary" type="submit">
+                        <?= !empty($restaurant['logo_path']) ? 'Replace logo' : 'Upload logo' ?>
+                    </button>
+                </div>
+            </form>
+
+            <?php if (!empty($restaurant['logo_path'])): ?>
+                <form method="POST"
+                      action="/admin/settings.php"
+                      onsubmit="return confirm('Remove the restaurant logo?');">
+                    <input type="hidden" name="_csrf_token"
+                           value="<?= settings_e($csrfToken) ?>">
+                    <input type="hidden" name="action" value="remove_logo">
+                    <button type="submit">Remove logo</button>
+                </form>
+            <?php endif; ?>
+        </section>
 
         <section class="section">
             <h2>Restaurant information</h2>
@@ -355,7 +509,7 @@ $publicMenuPath = '/' . $restaurant['slug'];
         </section>
     </section>
 
-    <footer>QMenuFy 2.1.3 · Restaurant settings</footer>
+    <footer>QMenuFy 2.2.2 · Restaurant settings</footer>
 </main>
 </body>
 </html>

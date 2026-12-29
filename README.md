@@ -1,4 +1,4 @@
-# QMenuFy 2.2.1.1
+# QMenuFy 2.2.2
 
 QMenuFy is a lightweight QR digital menu platform for restaurants.
 
@@ -19,6 +19,7 @@ QMenuFy is a lightweight QR digital menu platform for restaurants.
 - Restaurant-specific QR downloads
 - Product and category management
 - Product images
+- Restaurant logo upload, display and removal
 - Albanian, English, Turkish and German translations
 - Restaurant-specific data isolation
 - WhatsApp and email support
@@ -106,4 +107,4 @@ Email: info@qmenufy.com
 
 ## Version
 
-2.2.1.1 - Local QR generation and print-ready PNG output.
+2.2.2 - Restaurant logo upload, display and removal.

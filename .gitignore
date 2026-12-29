@@ -9,3 +9,6 @@
 
 /public/uploads/qr/*.png
 /public/uploads/qr/*.tmp
+
+# Runtime restaurant logo uploads
+/public/uploads/logos/*

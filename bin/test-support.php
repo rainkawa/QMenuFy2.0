@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 echo "========================================\n";
-echo " QMenuFy 2.2.1.1 SUPPORT TEST\n";
+echo " QMenuFy 2.2.2 SUPPORT TEST\n";
 echo "========================================\n";
 
 $root = dirname(__DIR__);
@@ -28,8 +28,8 @@ $restaurant = file_get_contents($files['restaurant']);
 $platform = file_get_contents($files['platform']);
 
 $checks = [
-    'Application version is 2.2.1.1' =>
-        str_contains($config, "'version' => '2.2.1.1'"),
+    'Application version is 2.2.2' =>
+        str_contains($config, "'version' => '2.2.2'"),
 
     'WhatsApp number is configured' =>
         str_contains($config, "'whatsapp' => '38349317381'"),

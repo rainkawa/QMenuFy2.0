@@ -304,6 +304,18 @@ $totalProducts = count($products);
             text-align: center;
         }
 
+        .restaurant-logo {
+            display:block;
+            width:120px;
+            height:120px;
+            max-width:100%;
+            margin:0 auto 18px;
+            object-fit:contain;
+            border:1px solid #30283f;
+            border-radius:14px;
+            background:#09090f;
+        }
+
         .hero h1 {
             margin: 0;
             font-size: clamp(27px, 7vw, 40px);
@@ -635,6 +647,14 @@ $totalProducts = count($products);
     </header>
 
     <section class="hero">
+        <?php if (!empty($restaurant['logo_path'])): ?>
+            <img
+                class="restaurant-logo"
+                src="<?= menu_e($restaurant['logo_path']) ?>"
+                alt="<?= menu_e($restaurant['name']) ?> logo"
+            >
+        <?php endif; ?>
+
         <h1><?= menu_e($restaurant['name']) ?></h1>
 
         <?php if (!empty($restaurant['description'])): ?>
