@@ -3,17 +3,20 @@
 declare(strict_types=1);
 
 echo "====================================\n";
-echo " QMenuFy 2.0.0 SYSTEM CHECK\n";
+echo " QMenuFy 2.0.1 SYSTEM CHECK\n";
 echo "====================================\n";
 
 $checks = [
     'PHP version 8.0+' => version_compare(PHP_VERSION, '8.0.0', '>='),
     'PDO extension' => extension_loaded('pdo'),
     'PDO MySQL driver' => in_array('mysql', PDO::getAvailableDrivers(), true),
-    'Application bootstrap' => is_file(__DIR__ . '/../app/bootstrap.php'),
     'Database class' => is_file(__DIR__ . '/../app/Core/Database.php'),
-    'Database schema' => is_file(__DIR__ . '/../database/schema.sql'),
-    'Public entry point' => is_file(__DIR__ . '/../public/index.php'),
+    'Authentication class' => is_file(__DIR__ . '/../app/Core/Auth.php'),
+    'CSRF class' => is_file(__DIR__ . '/../app/Core/Csrf.php'),
+    'Login page' => is_file(__DIR__ . '/../public/login.php'),
+    'Logout endpoint' => is_file(__DIR__ . '/../public/logout.php'),
+    'Admin CLI tool' => is_file(__DIR__ . '/create-admin.php'),
+    'Database test' => is_file(__DIR__ . '/test-auth.php'),
 ];
 
 $failed = false;
