@@ -48,6 +48,105 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = (string) ($_POST['action'] ?? '');
 
     try {
+        if ($action === 'upload_image') {
+            $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
+
+            if (!$id || $id < 1) {
+                throw new RuntimeException('Invalid product ID.');
+            }
+
+            $find = $pdo->prepare(
+                'SELECT image_path
+                 FROM products
+                 WHERE id = :id
+                   AND restaurant_id = :restaurant_id
+                 LIMIT 1'
+            );
+            $find->execute([
+                'id' => $id,
+                'restaurant_id' => $restaurantId,
+            ]);
+            $existing = $find->fetch();
+
+            if (!$existing) {
+                throw new RuntimeException('Product not found.');
+            }
+
+            $newPath = ProductImage::store(
+                $_FILES['product_image'] ?? [],
+                $restaurantId
+            );
+
+            try {
+                $updateImage = $pdo->prepare(
+                    'UPDATE products
+                     SET image_path = :image_path
+                     WHERE id = :id
+                       AND restaurant_id = :restaurant_id'
+                );
+                $updateImage->execute([
+                    'image_path' => $newPath,
+                    'id' => $id,
+                    'restaurant_id' => $restaurantId,
+                ]);
+            } catch (Throwable $exception) {
+                ProductImage::delete($newPath, $restaurantId);
+                throw $exception;
+            }
+
+            ProductImage::delete(
+                $existing['image_path'] ?? null,
+                $restaurantId
+            );
+
+            header('Location: /admin/products.php?image=1');
+            exit;
+        }
+
+        if ($action === 'remove_image') {
+            $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
+
+            if (!$id || $id < 1) {
+                throw new RuntimeException('Invalid product ID.');
+            }
+
+            $find = $pdo->prepare(
+                'SELECT image_path
+                 FROM products
+                 WHERE id = :id
+                   AND restaurant_id = :restaurant_id
+                 LIMIT 1'
+            );
+            $find->execute([
+                'id' => $id,
+                'restaurant_id' => $restaurantId,
+            ]);
+            $existing = $find->fetch();
+
+            if (!$existing) {
+                throw new RuntimeException('Product not found.');
+            }
+
+            $remove = $pdo->prepare(
+                'UPDATE products
+                 SET image_path = NULL
+                 WHERE id = :id
+                   AND restaurant_id = :restaurant_id'
+            );
+            $remove->execute([
+                'id' => $id,
+                'restaurant_id' => $restaurantId,
+            ]);
+
+            ProductImage::delete(
+                $existing['image_path'] ?? null,
+                $restaurantId
+            );
+
+            header('Location: /admin/products.php?image_removed=1');
+            exit;
+        }
+
         if ($action === 'save') {
             $id = filter_var($_POST['id'] ?? '0', FILTER_VALIDATE_INT);
             $categoryId = filter_var(
@@ -336,6 +435,7 @@ $productQuery = $pdo->prepare(
         p.name,
         p.description,
         p.price,
+        p.image_path,
         p.is_available,
         p.sort_order,
         c.name AS category_name
@@ -359,6 +459,8 @@ $successMessages = [
     'updated' => 'Product availability updated.',
     'deleted' => 'Product deleted successfully.',
     'sorted' => 'Product order updated.',
+    'image' => 'Product image uploaded successfully.',
+    'image_removed' => 'Product image removed successfully.',
 ];
 
 $success = null;
@@ -561,6 +663,40 @@ foreach ($successMessages as $key => $message) {
                             <?= $product['is_available'] ? 'Available' : 'Unavailable' ?>
                         </span>
                     </p>
+
+                    <?php if (!empty($product['image_path'])): ?>
+                        <img
+                            src="<?= product_e($product['image_path']) ?>"
+                            alt="<?= product_e($product['name']) ?>"
+                            loading="lazy"
+                            style="display:block;width:100%;max-width:220px;max-height:160px;object-fit:cover;border-radius:9px;margin:12px 0;"
+                        >
+                    <?php endif; ?>
+
+                    <form method="POST" enctype="multipart/form-data">
+                        <input type="hidden" name="_csrf_token"
+                               value="<?= product_e($csrfToken) ?>">
+                        <input type="hidden" name="action" value="upload_image">
+                        <input type="hidden" name="id"
+                               value="<?= (int) $product['id'] ?>">
+                        <div class="field">
+                            <label>Product image (JPG, PNG or WebP, max 3 MB)</label>
+                            <input type="file" name="product_image"
+                                   accept="image/jpeg,image/png,image/webp" required>
+                        </div>
+                        <button type="submit">Upload / replace image</button>
+                    </form>
+
+                    <?php if (!empty($product['image_path'])): ?>
+                        <form method="POST" style="margin-top:8px;">
+                            <input type="hidden" name="_csrf_token"
+                                   value="<?= product_e($csrfToken) ?>">
+                            <input type="hidden" name="action" value="remove_image">
+                            <input type="hidden" name="id"
+                                   value="<?= (int) $product['id'] ?>">
+                            <button class="danger" type="submit">Remove image</button>
+                        </form>
+                    <?php endif; ?>
 
                     <form method="POST">
                         <input type="hidden" name="_csrf_token"

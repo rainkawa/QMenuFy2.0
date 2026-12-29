@@ -275,6 +275,25 @@ foreach ($products as $product) {
             min-width: 0;
         }
 
+        .product-image {
+            display: block;
+            width: 112px;
+            height: 92px;
+            flex: 0 0 112px;
+            object-fit: cover;
+            border-radius: 9px;
+            border: 1px solid #30283f;
+        }
+
+        @media(max-width: 480px) {
+            .product-image {
+                width: 88px;
+                height: 78px;
+                flex-basis: 88px;
+            }
+        }
+
+
         .product h3 {
             margin: 0 0 6px;
             font-size: 16px;
@@ -382,6 +401,14 @@ foreach ($products as $product) {
 
                 <?php foreach ($group['products'] as $product): ?>
                     <article class="product">
+                        <?php if (!empty($product['image_path'])): ?>
+                            <img
+                                class="product-image"
+                                src="<?= menu_e($product['image_path']) ?>"
+                                alt="<?= menu_e($product['name']) ?>"
+                                loading="lazy"
+                            >
+                        <?php endif; ?>
                         <div class="product-info">
                             <h3><?= menu_e($product['name']) ?></h3>
 
