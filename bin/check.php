@@ -77,6 +77,8 @@ $requiredFiles = [
 
     'Apache rewrite configuration' => 'public/.htaccess',
     'Admin creation CLI' => 'bin/create-admin.php',
+    'Database migration runner' => 'bin/migrate.php',
+    'Database migration instructions' => 'database/migrations/README.md',
 ];
 
 $missingFiles = [];
@@ -94,6 +96,18 @@ foreach ($requiredFiles as $name => $relativePath) {
         $missingFiles[] = $relativePath;
     }
 }
+
+$migrationsDirectory = $root . '/database/migrations';
+
+$addResult(
+    is_dir($migrationsDirectory) && is_readable($migrationsDirectory)
+        ? 'PASS'
+        : 'FAIL',
+    'Database migrations directory',
+    is_dir($migrationsDirectory) && is_readable($migrationsDirectory)
+        ? ''
+        : 'database/migrations is missing or unreadable.'
+);
 
 $phpVersionOk = version_compare(PHP_VERSION, '8.1.0', '>=');
 

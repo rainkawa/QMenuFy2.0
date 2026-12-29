@@ -1,4 +1,4 @@
-# QMenuFy 2.3.2
+# QMenuFy 2.3.3
 
 QMenuFy is a lightweight QR digital menu platform for restaurants.
 
@@ -71,6 +71,23 @@ Open:
 
 The real `config/database.php` file must never be committed.
 
+## Database migrations
+
+Check migration status:
+
+    php bin/migrate.php status
+
+Apply pending migrations:
+
+    php bin/migrate.php up
+
+New database changes must be added as versioned PHP migration files
+inside `database/migrations/`. Applied migration files must never be edited.
+Back up the database before production updates. The migration runner does
+not automatically execute legacy one-off migration scripts.
+
+The initial `database/schema.sql` remains the fresh-install schema.
+
 ## Public URL configuration
 
 Set `public_base_url` in `config/app.php` to the HTTPS origin.
@@ -113,3 +130,4 @@ Email: info@qmenufy.com
 2.2.5 - Public marketing website, SEO metadata, Open Graph image, sitemap and robots.txt.
 2.3.1 - Active application version alignment and stale version reference cleanup.
 2.3.2 - Updated system environment and configuration checks.
+2.3.3 - Centralized database migration runner and upgrade tracking.
