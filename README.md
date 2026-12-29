@@ -26,3 +26,4 @@ php -S 127.0.0.1:8000 -t public
 Version: 2.0.0
 
 Initial project foundation.
+# QMenuFy2.0
