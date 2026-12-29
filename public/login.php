@@ -23,11 +23,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $password = (string) ($_POST['password'] ?? '');
         $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
         $rateLimitKey = LoginRateLimiter::key($email, $ip);
+        $ipRateLimitKey = LoginRateLimiter::ipKey($ip);
 
         try {
             $remaining = LoginRateLimiter::remaining($rateLimitKey);
+            $ipRemaining = LoginRateLimiter::remainingIp($ipRateLimitKey);
 
-            if ($remaining > 0) {
+            if ($remaining > 0 || $ipRemaining > 0) {
                 $error = 'Too many failed attempts. Try again later.';
             }
         } catch (Throwable $exception) {
@@ -52,6 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
 
                 LoginRateLimiter::failed($rateLimitKey);
+                LoginRateLimiter::failedIp($ipRateLimitKey);
                 $error = 'Invalid email or password.';
             } catch (Throwable $exception) {
                 error_log($exception->getMessage());
