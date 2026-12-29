@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 echo "====================================\n";
-echo " QMenuFy 2.0.2 SYSTEM CHECK\n";
+echo " QMenuFy 2.0.3 SYSTEM CHECK\n";
 echo "====================================\n";
 
 $checks = [
@@ -16,9 +16,9 @@ $checks = [
     'Login page' => is_file(__DIR__ . '/../public/login.php'),
     'Logout endpoint' => is_file(__DIR__ . '/../public/logout.php'),
     'Platform dashboard' => is_file(__DIR__ . '/../public/platform/index.php'),
-    'Admin CLI tool' => is_file(__DIR__ . '/create-admin.php'),
-    'Authentication test' => is_file(__DIR__ . '/test-auth.php'),
-    'Platform test' => is_file(__DIR__ . '/test-platform.php'),
+    'Restaurant dashboard' => is_file(__DIR__ . '/../public/admin/index.php'),
+    'Admin creation CLI' => is_file(__DIR__ . '/create-admin.php'),
+    'Restaurant panel test' => is_file(__DIR__ . '/test-restaurant-panel.php'),
 ];
 
 $failed = false;

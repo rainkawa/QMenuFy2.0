@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace QMenuFy\Core;
 
-use PDO;
-
 final class Auth
 {
     public static function attempt(string $email, string $password): bool
@@ -34,6 +32,13 @@ final class Auth
             return false;
         }
 
+        if (
+            $user['role'] === 'restaurant' &&
+            $user['restaurant_id'] === null
+        ) {
+            return false;
+        }
+
         session_regenerate_id(true);
 
         $_SESSION['user'] = [
@@ -47,20 +52,80 @@ final class Auth
         ];
 
         $update = $pdo->prepare(
-            'UPDATE users SET last_login_at = CURRENT_TIMESTAMP
+            'UPDATE users
+             SET last_login_at = CURRENT_TIMESTAMP
              WHERE id = :id'
         );
 
-        $update->execute([
-            'id' => $user['id'],
-        ]);
+        $update->execute(['id' => $user['id']]);
 
         return true;
     }
 
     public static function check(): bool
     {
-        return isset($_SESSION['user']['id']);
+        if (empty($_SESSION['user']['id'])) {
+            return false;
+        }
+
+        try {
+            $statement = Database::connection()->prepare(
+                'SELECT
+                    u.id,
+                    u.restaurant_id,
+                    u.name,
+                    u.email,
+                    u.role,
+                    u.status AS user_status,
+                    r.status AS restaurant_status
+                 FROM users u
+                 LEFT JOIN restaurants r
+                    ON r.id = u.restaurant_id
+                 WHERE u.id = :id
+                 LIMIT 1'
+            );
+
+            $statement->execute([
+                'id' => (int) $_SESSION['user']['id'],
+            ]);
+
+            $user = $statement->fetch();
+
+            if (
+                !$user ||
+                $user['user_status'] !== 'active' ||
+                !in_array($user['role'], ['platform_admin', 'restaurant'], true)
+            ) {
+                unset($_SESSION['user']);
+                return false;
+            }
+
+            if ($user['role'] === 'restaurant') {
+                if (
+                    $user['restaurant_id'] === null ||
+                    $user['restaurant_status'] !== 'active'
+                ) {
+                    unset($_SESSION['user']);
+                    return false;
+                }
+            }
+
+            $_SESSION['user'] = [
+                'id' => (int) $user['id'],
+                'restaurant_id' => $user['restaurant_id'] !== null
+                    ? (int) $user['restaurant_id']
+                    : null,
+                'name' => $user['name'],
+                'email' => $user['email'],
+                'role' => $user['role'],
+            ];
+
+            return true;
+        } catch (\Throwable $exception) {
+            error_log($exception->getMessage());
+            unset($_SESSION['user']);
+            return false;
+        }
     }
 
     public static function user(): ?array
