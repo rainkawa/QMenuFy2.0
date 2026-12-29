@@ -110,8 +110,8 @@ $checks = [
     'Dashboard links to translation management' =>
         str_contains($dashboard, '/admin/translations.php'),
 
-    'Application version is 2.1.4' =>
-        str_contains($config, "'version' => '2.1.4'"),
+    'Application version is 2.1.5' =>
+        str_contains($config, "'version' => '2.1.5'"),
 ];
 
 $failed = false;

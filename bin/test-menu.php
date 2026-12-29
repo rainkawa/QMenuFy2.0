@@ -114,8 +114,8 @@ $checks = [
     'No database migration is required' =>
         !str_contains($menu, 'ALTER TABLE'),
 
-    'Application version is 2.1.4' =>
-        str_contains($config, "'version' => '2.1.4'"),
+    'Application version is 2.1.5' =>
+        str_contains($config, "'version' => '2.1.5'"),
 ];
 
 $failed = false;

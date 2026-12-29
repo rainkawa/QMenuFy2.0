@@ -238,10 +238,54 @@ $restaurants = $pdo->query(
      ORDER BY r.id DESC'
 )->fetchAll();
 
+// Statistics are calculated from the complete restaurant collection.
 $total = count($restaurants);
 $active = count(array_filter(
     $restaurants,
     static fn(array $restaurant): bool => $restaurant['status'] === 'active'
+));
+$suspended = count(array_filter(
+    $restaurants,
+    static fn(array $restaurant): bool => $restaurant['status'] === 'suspended'
+));
+
+// Search and status filtering affect the displayed list only.
+$search = trim((string) ($_GET['q'] ?? ''));
+$statusFilter = (string) ($_GET['status'] ?? 'all');
+
+if (!in_array($statusFilter, ['all', 'active', 'suspended'], true)) {
+    $statusFilter = 'all';
+}
+
+$restaurants = array_values(array_filter(
+    $restaurants,
+    static function (array $restaurant) use ($search, $statusFilter): bool {
+        if (
+            $statusFilter !== 'all' &&
+            $restaurant['status'] !== $statusFilter
+        ) {
+            return false;
+        }
+
+        if ($search === '') {
+            return true;
+        }
+
+        $searchable = [
+            $restaurant['name'] ?? '',
+            $restaurant['slug'] ?? '',
+            $restaurant['manager_name'] ?? '',
+            $restaurant['manager_email'] ?? '',
+        ];
+
+        foreach ($searchable as $value) {
+            if (mb_stripos((string) $value, $search) !== false) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 ));
 
 $user = Auth::user();
@@ -271,9 +315,51 @@ $csrfToken = Csrf::token();
         .muted { color: #9999aa; font-size: 13px; }
         .stats {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 14px;
             margin: 24px 0;
+        }
+        .toolbar {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 180px auto;
+            gap: 10px;
+            align-items: end;
+            margin: 18px 0 22px;
+        }
+        .toolbar .field { margin: 0; }
+        .toolbar input, .toolbar select {
+            width: 100%;
+            min-width: 0;
+            padding: 11px;
+            border: 1px solid #383349;
+            border-radius: 8px;
+            background: #09090f;
+            color: white;
+            font: inherit;
+        }
+        .toolbar button, .reset-link {
+            display: inline-block;
+            padding: 11px 15px;
+            border: 1px solid #51436e;
+            border-radius: 8px;
+            background: #211a32;
+            color: #ddd6fe;
+            text-decoration: none;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+        }
+        .menu-link {
+            display: inline-block;
+            margin: 5px 0;
+            color: #c4b5fd;
+            text-decoration: underline;
+            overflow-wrap: anywhere;
+        }
+        .result-count {
+            margin: 12px 0;
+            color: #9999aa;
+            font-size: 12px;
         }
         .stat, .section {
             border: 1px solid #29253a;
@@ -356,9 +442,17 @@ $csrfToken = Csrf::token();
             padding: 9px 13px;
             border-radius: 8px;
         }
+        @media(max-width: 700px) {
+            .toolbar {
+                grid-template-columns: 1fr;
+            }
+        }
         @media(max-width: 560px) {
             .grid { grid-template-columns: 1fr; }
-            .stats { gap: 8px; }
+            .stats {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
             .stat { padding: 14px; }
             .section { padding: 16px; }
         }
@@ -400,6 +494,10 @@ $csrfToken = Csrf::token();
             <div class="stat">
                 <span class="muted">Active restaurants</span>
                 <strong><?= $active ?></strong>
+            </div>
+            <div class="stat">
+                <span class="muted">Suspended restaurants</span>
+                <strong><?= $suspended ?></strong>
             </div>
         </div>
 
@@ -482,8 +580,54 @@ $csrfToken = Csrf::token();
             <h2>Restaurants</h2>
             <p class="muted">Manage existing restaurant accounts.</p>
 
+            <form class="toolbar" method="GET" action="/platform/">
+                <div class="field">
+                    <label for="restaurant-search">Search restaurants</label>
+                    <input
+                        id="restaurant-search"
+                        type="search"
+                        name="q"
+                        value="<?= e($search) ?>"
+                        maxlength="190"
+                        placeholder="Name, slug, manager or email"
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="restaurant-status">Status</label>
+                    <select id="restaurant-status" name="status">
+                        <option value="all" <?= $statusFilter === 'all' ? 'selected' : '' ?>>
+                            All restaurants
+                        </option>
+                        <option value="active" <?= $statusFilter === 'active' ? 'selected' : '' ?>>
+                            Active
+                        </option>
+                        <option value="suspended" <?= $statusFilter === 'suspended' ? 'selected' : '' ?>>
+                            Suspended
+                        </option>
+                    </select>
+                </div>
+
+                <div>
+                    <button type="submit">Apply filters</button>
+                    <?php if ($search !== '' || $statusFilter !== 'all'): ?>
+                        <a class="reset-link" href="/platform/">Reset</a>
+                    <?php endif; ?>
+                </div>
+            </form>
+
+            <p class="result-count">
+                Showing <?= count($restaurants) ?> of <?= $total ?> restaurants
+            </p>
+
             <?php if (!$restaurants): ?>
-                <p class="muted">No restaurants have been created yet.</p>
+                <p class="muted">
+                    <?php if ($search !== '' || $statusFilter !== 'all'): ?>
+                        No restaurants match the selected search or filter.
+                    <?php else: ?>
+                        No restaurants have been created yet.
+                    <?php endif; ?>
+                </p>
             <?php endif; ?>
 
             <?php foreach ($restaurants as $restaurant): ?>
@@ -492,6 +636,14 @@ $csrfToken = Csrf::token();
                     <p class="muted">
                         ID: <?= (int) $restaurant['id'] ?>
                         · Slug: <?= e($restaurant['slug']) ?>
+                    </p>
+                    <p>
+                        <a
+                            class="menu-link"
+                            href="<?= e('/' . rawurlencode((string) $restaurant['slug'])) ?>"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >Open public menu: /<?= e($restaurant['slug']) ?></a>
                     </p>
                     <p class="muted">
                         Manager: <?= e($restaurant['manager_name'] ?? 'Not assigned') ?>
@@ -561,7 +713,7 @@ $csrfToken = Csrf::token();
         </section>
     </section>
 
-    <footer>QMenuFy 2.0.2 · Platform administration</footer>
+    <footer>QMenuFy 2.1.5 · Platform administration</footer>
 </main>
 </body>
 </html>

@@ -7,10 +7,6 @@ require dirname(__DIR__, 2) . '/app/bootstrap.php';
 use QMenuFy\Core\Auth;
 use QMenuFy\Core\Csrf;
 use QMenuFy\Core\Database;
-use PDO;
-use PDOException;
-use RuntimeException;
-use Throwable;
 
 if (!Auth::check()) {
     header('Location: /login.php');
