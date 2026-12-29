@@ -16,6 +16,15 @@ $logoutPath = $root . '/public/logout.php';
 $platformPath = $root . '/public/platform/index.php';
 $adminPath = $root . '/public/admin/index.php';
 $configPath = $root . '/config/app.php';
+$translationsPath = $root . '/public/admin/translations.php';
+$restaurantQrPath = $root . '/public/admin/qr.php';
+$platformQrPath = $root . '/public/platform/qr.php';
+$qrCodePath = $root . '/app/Core/QrCode.php';
+
+$translations = file_get_contents($translationsPath);
+$restaurantQr = file_get_contents($restaurantQrPath);
+$platformQr = file_get_contents($platformQrPath);
+$qrCode = file_get_contents($qrCodePath);
 
 $auth = file_get_contents($authPath);
 $csrf = file_get_contents($csrfPath);
@@ -104,6 +113,34 @@ $checks = [
         str_contains($platform, "Auth::hasRole('platform_admin')"),
     'Restaurant panel requires restaurant role' =>
         str_contains($admin, "Auth::hasRole('restaurant')"),
+    'Translation writes verify item ownership' =>
+        str_contains($translations, 'SELECT id') &&
+        str_contains($translations, 'AND restaurant_id = :restaurant_id') &&
+        str_contains($translations, '$ownership->execute(['),
+    'Translation writes use a database transaction' =>
+        str_contains($translations, 'beginTransaction()'),
+    'Product translations are scoped to restaurant' =>
+        str_contains($translations, 'WHERE p.restaurant_id = :restaurant_id'),
+    'Category translations are scoped to restaurant' =>
+        str_contains($translations, 'WHERE c.restaurant_id = :restaurant_id'),
+    'Restaurant QR download requires restaurant role' =>
+        str_contains($restaurantQr, "Auth::hasRole('restaurant')"),
+    'Restaurant QR download uses session restaurant ID' =>
+        str_contains($restaurantQr, '$restaurantId = (int) $user[\'restaurant_id\']'),
+    'Platform QR generation requires platform role' =>
+        str_contains($platformQr, "Auth::hasRole('platform_admin')"),
+    'Platform QR generation only accepts POST' =>
+        str_contains($platformQr, '$_SERVER[\'REQUEST_METHOD\'] !== \'POST\''),
+    'Platform QR generation verifies CSRF' =>
+        str_contains($platformQr, 'Csrf::verify'),
+    'Platform QR generation rejects suspended restaurants' =>
+        str_contains($platformQr, "status'] !== 'active'"),
+    'QR generation rejects symbolic link targets' =>
+        str_contains($qrCode, 'is_link($targetPath)'),
+    'QR generation uses random temporary filenames' =>
+        str_contains($qrCode, 'random_bytes'),
+    'QR generation activates files atomically' =>
+        str_contains($qrCode, 'rename($temporary, $targetPath)'),
     'Application version is 2.2.5' =>
         str_contains($config, "'version' => '2.2.5'"),
 ];

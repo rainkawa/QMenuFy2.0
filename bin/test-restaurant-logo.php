@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 echo "========================================\n";
-echo " QMenuFy 2.2.2 RESTAURANT LOGO TEST\n";
+echo " QMenuFy 2.2.5 RESTAURANT LOGO TEST\n";
 echo "========================================\n";
 
 $root = dirname(__DIR__);
@@ -45,8 +45,8 @@ $gitignore = file_get_contents($gitignorePath);
 $uploadProtection = file_get_contents($uploadProtectionPath);
 
 $checks = [
-    'Application version is 2.2.2' =>
-        str_contains($config, "'version' => '2.2.2'"),
+    'Application version is 2.2.5' =>
+        str_contains($config, "'version' => '2.2.5'"),
 
     'Logo service exists' =>
         is_file($servicePath),
