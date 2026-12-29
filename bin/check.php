@@ -2,52 +2,297 @@
 
 declare(strict_types=1);
 
+$root = dirname(__DIR__);
+$appConfigPath = $root . '/config/app.php';
+$appConfig = null;
+
+if (is_file($appConfigPath)) {
+    try {
+        $loadedConfig = require $appConfigPath;
+
+        if (is_array($loadedConfig)) {
+            $appConfig = $loadedConfig;
+        }
+    } catch (Throwable) {
+        $appConfig = null;
+    }
+}
+
+$version = (string) ($appConfig['version'] ?? 'unknown');
+
 echo "====================================\n";
-echo " QMenuFy 2.0.10 SYSTEM CHECK\n";
+echo " QMenuFy {$version} SYSTEM CHECK\n";
 echo "====================================\n";
 
-$checks = [
-    'PHP version 8.0+' => version_compare(PHP_VERSION, '8.0.0', '>='),
-    'PDO extension' => extension_loaded('pdo'),
-    'PDO MySQL driver' => in_array('mysql', PDO::getAvailableDrivers(), true),
-    'Database class' => is_file(__DIR__ . '/../app/Core/Database.php'),
-    'Authentication class' => is_file(__DIR__ . '/../app/Core/Auth.php'),
-    'CSRF class' => is_file(__DIR__ . '/../app/Core/Csrf.php'),
-    'Login page' => is_file(__DIR__ . '/../public/login.php'),
-    'Logout endpoint' => is_file(__DIR__ . '/../public/logout.php'),
-    'Platform dashboard' => is_file(__DIR__ . '/../public/platform/index.php'),
-    'Restaurant dashboard' => is_file(__DIR__ . '/../public/admin/index.php'),
-    'Category management page' => is_file(__DIR__ . '/../public/admin/categories.php'),
-    'Product management page' => is_file(__DIR__ . '/../public/admin/products.php'),
-    'Product management test' => is_file(__DIR__ . '/test-products.php'),
-    'Public menu page' => is_file(__DIR__ . '/../public/menu.php'),
-    'Public menu test' => is_file(__DIR__ . '/test-public-menu.php'),
-    'Platform QR generation endpoint' => is_file(__DIR__ . '/../public/platform/qr.php'),
-    'Restaurant QR download endpoint' => is_file(__DIR__ . '/../public/admin/qr.php'),
-    'QR management test' => is_file(__DIR__ . '/test-qr.php'),
-    'Public URL configuration test' => is_file(__DIR__ . '/test-public-base-url.php'),
-    'Short URL test' => is_file(__DIR__ . '/test-short-urls.php'),
-    'PHP router' => is_file(__DIR__ . '/../public/router.php'),
-    'Apache rewrite' => is_file(__DIR__ . '/../public/.htaccess'),
-    'Admin creation CLI' => is_file(__DIR__ . '/create-admin.php'),
-    'Restaurant panel test' => is_file(__DIR__ . '/test-restaurant-panel.php'),
-    'Category management test' => is_file(__DIR__ . '/test-categories.php'),
+$results = [];
+
+$addResult = static function (
+    string $status,
+    string $name,
+    string $details = ''
+) use (&$results): void {
+    $results[] = [
+        'status' => $status,
+        'name' => $name,
+        'details' => $details,
+    ];
+};
+
+$requiredFiles = [
+    'Application bootstrap' => 'app/bootstrap.php',
+    'Application configuration' => 'config/app.php',
+    'Database example configuration' => 'config/database.example.php',
+    'Database schema' => 'database/schema.sql',
+
+    'Database class' => 'app/Core/Database.php',
+    'Authentication class' => 'app/Core/Auth.php',
+    'CSRF class' => 'app/Core/Csrf.php',
+    'Public URL class' => 'app/Core/PublicUrl.php',
+    'Product image class' => 'app/Core/ProductImage.php',
+    'Restaurant logo class' => 'app/Core/RestaurantLogo.php',
+    'Login rate limiter' => 'app/Core/LoginRateLimiter.php',
+    'QR code class' => 'app/Core/QrCode.php',
+
+    'Homepage' => 'public/index.php',
+    'Login page' => 'public/login.php',
+    'Logout endpoint' => 'public/logout.php',
+    'Public menu page' => 'public/menu.php',
+    'Public menu router' => 'public/router.php',
+    'Sitemap endpoint' => 'public/sitemap.php',
+    'Robots endpoint' => 'public/robots.php',
+    'Privacy page' => 'public/privacy.php',
+    'Terms page' => 'public/terms.php',
+    'Support page' => 'public/support.php',
+
+    'Restaurant dashboard' => 'public/admin/index.php',
+    'Category management' => 'public/admin/categories.php',
+    'Product management' => 'public/admin/products.php',
+    'Restaurant settings' => 'public/admin/settings.php',
+    'Restaurant translations' => 'public/admin/translations.php',
+    'Restaurant QR download' => 'public/admin/qr.php',
+
+    'Platform dashboard' => 'public/platform/index.php',
+    'Platform restaurant management' => 'public/platform/edit.php',
+    'Platform QR generation' => 'public/platform/qr.php',
+
+    'Apache rewrite configuration' => 'public/.htaccess',
+    'Admin creation CLI' => 'bin/create-admin.php',
 ];
 
-$failed = false;
+$missingFiles = [];
 
-foreach ($checks as $name => $passed) {
-    echo ($passed ? '[PASS] ' : '[FAIL] ') . $name . PHP_EOL;
-    if (!$passed) {
-        $failed = true;
+foreach ($requiredFiles as $name => $relativePath) {
+    $exists = is_file($root . '/' . $relativePath);
+
+    $addResult(
+        $exists ? 'PASS' : 'FAIL',
+        $name,
+        $exists ? '' : $relativePath
+    );
+
+    if (!$exists) {
+        $missingFiles[] = $relativePath;
     }
+}
+
+$phpVersionOk = version_compare(PHP_VERSION, '8.1.0', '>=');
+
+$addResult(
+    $phpVersionOk ? 'PASS' : 'FAIL',
+    'PHP version 8.1+',
+    'Detected: ' . PHP_VERSION
+);
+
+$requiredExtensions = [
+    'PDO' => 'pdo',
+    'PDO MySQL driver' => 'pdo_mysql',
+    'Fileinfo' => 'fileinfo',
+    'Mbstring' => 'mbstring',
+    'Zlib' => 'zlib',
+];
+
+foreach ($requiredExtensions as $name => $extension) {
+    $loaded = extension_loaded($extension);
+
+    $addResult(
+        $loaded ? 'PASS' : 'FAIL',
+        $name . ' extension',
+        $loaded ? '' : 'Missing extension: ' . $extension
+    );
+}
+
+$pdoMysqlAvailable = false;
+
+if (class_exists(PDO::class)) {
+    $pdoMysqlAvailable = in_array(
+        'mysql',
+        PDO::getAvailableDrivers(),
+        true
+    );
+}
+
+if ($pdoMysqlAvailable) {
+    $addResult('PASS', 'PDO MySQL driver availability');
+} else {
+    $addResult(
+        'FAIL',
+        'PDO MySQL driver availability',
+        'The mysql PDO driver is not available.'
+    );
+}
+
+if (is_array($appConfig)) {
+    $addResult('PASS', 'Application configuration can be loaded');
+
+    $validVersion = isset($appConfig['version']) &&
+        is_string($appConfig['version']) &&
+        $appConfig['version'] !== '';
+
+    $addResult(
+        $validVersion ? 'PASS' : 'FAIL',
+        'Application version configuration',
+        $validVersion ? 'Version: ' . $version : 'Version is missing.'
+    );
+} else {
+    $addResult(
+        'FAIL',
+        'Application configuration can be loaded',
+        'config/app.php is missing or invalid.'
+    );
+}
+
+$databaseConfigPath = $root . '/config/database.php';
+$databaseConfigValid = false;
+
+if (!is_file($databaseConfigPath)) {
+    $addResult(
+        'WARN',
+        'Local database configuration',
+        'Create config/database.php from config/database.example.php.'
+    );
+} else {
+    try {
+        $databaseConfig = require $databaseConfigPath;
+
+        $requiredKeys = [
+            'host',
+            'port',
+            'database',
+            'username',
+            'password',
+            'charset',
+        ];
+
+        $databaseConfigValid = is_array($databaseConfig);
+
+        foreach ($requiredKeys as $key) {
+            if (
+                !is_array($databaseConfig) ||
+                !array_key_exists($key, $databaseConfig)
+            ) {
+                $databaseConfigValid = false;
+                break;
+            }
+        }
+
+        $addResult(
+            $databaseConfigValid ? 'PASS' : 'FAIL',
+            'Local database configuration',
+            $databaseConfigValid
+                ? 'Required configuration fields are present.'
+                : 'Database configuration is invalid or incomplete.'
+        );
+    } catch (Throwable) {
+        $addResult(
+            'FAIL',
+            'Local database configuration',
+            'The configuration file could not be loaded.'
+        );
+    }
+}
+
+if ($databaseConfigValid && $pdoMysqlAvailable) {
+    try {
+        require_once $root . '/app/Core/Database.php';
+
+        \QMenuFy\Core\Database::connection();
+
+        $addResult('PASS', 'Database connection');
+    } catch (Throwable) {
+        $addResult(
+            'WARN',
+            'Database connection',
+            'Connection failed. Check MariaDB status and credentials.'
+        );
+    }
+} elseif (!$databaseConfigValid) {
+    $addResult(
+        'WARN',
+        'Database connection',
+        'Skipped because database configuration is not ready.'
+    );
+} else {
+    $addResult(
+        'WARN',
+        'Database connection',
+        'Skipped because PDO MySQL is unavailable.'
+    );
+}
+
+$uploadsPath = $root . '/public/uploads';
+
+if (!is_dir($uploadsPath)) {
+    $addResult(
+        'WARN',
+        'Upload directory',
+        'public/uploads directory does not exist.'
+    );
+} elseif (!is_writable($uploadsPath)) {
+    $addResult(
+        'FAIL',
+        'Upload directory',
+        'public/uploads is not writable by PHP.'
+    );
+} else {
+    $addResult('PASS', 'Upload directory');
 }
 
 echo "------------------------------------\n";
 
-if ($failed) {
-    echo "Some checks failed.\n";
+$failures = 0;
+$warnings = 0;
+$passes = 0;
+
+foreach ($results as $result) {
+    echo '[' . $result['status'] . '] ' . $result['name'];
+
+    if ($result['details'] !== '') {
+        echo ' - ' . $result['details'];
+    }
+
+    echo PHP_EOL;
+
+    if ($result['status'] === 'FAIL') {
+        $failures++;
+    } elseif ($result['status'] === 'WARN') {
+        $warnings++;
+    } else {
+        $passes++;
+    }
+}
+
+echo "------------------------------------\n";
+echo "PASS: {$passes} | WARN: {$warnings} | FAIL: {$failures}\n";
+
+if ($failures > 0) {
+    echo "System check failed.\n";
     exit(1);
 }
 
+if ($warnings > 0) {
+    echo "System check completed with warnings.\n";
+    exit(0);
+}
+
 echo "All system checks passed.\n";
+exit(0);

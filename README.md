@@ -1,4 +1,4 @@
-# QMenuFy 2.3.1
+# QMenuFy 2.3.2
 
 QMenuFy is a lightweight QR digital menu platform for restaurants.
 
@@ -112,3 +112,4 @@ Email: info@qmenufy.com
 
 2.2.5 - Public marketing website, SEO metadata, Open Graph image, sitemap and robots.txt.
 2.3.1 - Active application version alignment and stale version reference cleanup.
+2.3.2 - Updated system environment and configuration checks.
