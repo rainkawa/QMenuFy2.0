@@ -22,14 +22,8 @@ if (!\QMenuFy\Core\PublicUrl::isValidSlug($slug)) {
 
 $restaurantQuery = $pdo->prepare(
     'SELECT
-        id,
-        name,
-        slug,
-        description,
-        logo_path,
-        phone,
-        address,
-        default_language
+        id, name, slug, description, logo_path,
+        phone, address, default_language
      FROM restaurants
      WHERE slug = :slug
        AND status = "active"
@@ -61,47 +55,55 @@ if (!in_array($language, $allowedLanguages, true)) {
 $translations = [
     'sq' => [
         'menu' => 'Menuja',
-        'description' => 'Mirë se vini',
-        'categories' => 'Kategoritë',
+        'welcome' => 'Mirë se vini',
         'empty' => 'Menuja është ende bosh.',
         'uncategorized' => 'Të tjera',
-        'no_description' => '',
         'contact' => 'Kontakti',
-        'price' => 'Çmimi',
-        'empty_category' => 'Nuk ka produkte në këtë kategori.',
+        'search' => 'Kërko produkte...',
+        'search_empty' => 'Nuk u gjet asnjë produkt.',
+        'products' => 'produkte',
+        'all' => 'Të gjitha',
+        'clear' => 'Pastro kërkimin',
+        'call' => 'Telefono',
     ],
     'en' => [
         'menu' => 'Menu',
-        'description' => 'Welcome',
-        'categories' => 'Categories',
+        'welcome' => 'Welcome',
         'empty' => 'The menu is currently empty.',
         'uncategorized' => 'Other',
-        'no_description' => '',
         'contact' => 'Contact',
-        'price' => 'Price',
-        'empty_category' => 'No products in this category yet.',
+        'search' => 'Search products...',
+        'search_empty' => 'No products found.',
+        'products' => 'products',
+        'all' => 'All',
+        'clear' => 'Clear search',
+        'call' => 'Call',
     ],
     'tr' => [
         'menu' => 'Menü',
-        'description' => 'Hoş geldiniz',
-        'categories' => 'Kategoriler',
+        'welcome' => 'Hoş geldiniz',
         'empty' => 'Menü henüz boş.',
         'uncategorized' => 'Diğer',
-        'no_description' => '',
         'contact' => 'İletişim',
-        'price' => 'Fiyat',
-        'empty_category' => 'Bu kategoride henüz ürün yok.',
+        'search' => 'Ürün ara...',
+        'search_empty' => 'Ürün bulunamadı.',
+        'products' => 'ürün',
+        'all' => 'Tümü',
+        'clear' => 'Aramayı temizle',
+        'call' => 'Ara',
     ],
     'de' => [
         'menu' => 'Speisekarte',
-        'description' => 'Willkommen',
-        'categories' => 'Kategorien',
+        'welcome' => 'Willkommen',
         'empty' => 'Die Speisekarte ist noch leer.',
         'uncategorized' => 'Sonstiges',
-        'no_description' => '',
         'contact' => 'Kontakt',
-        'price' => 'Preis',
-        'empty_category' => 'Noch keine Produkte in dieser Kategorie.',
+        'search' => 'Produkte suchen...',
+        'search_empty' => 'Keine Produkte gefunden.',
+        'products' => 'Produkte',
+        'all' => 'Alle',
+        'clear' => 'Suche löschen',
+        'call' => 'Anrufen',
     ],
 ];
 
@@ -172,6 +174,7 @@ $groups = [];
 
 foreach ($categories as $category) {
     $groups[(string) $category['id']] = [
+        'id' => 'category-' . (int) $category['id'],
         'name' => $category['category_name'],
         'description' => $category['category_description'],
         'products' => [],
@@ -184,6 +187,7 @@ foreach ($products as $product) {
 
         if (!isset($groups[$key])) {
             $groups[$key] = [
+                'id' => 'category-uncategorized',
                 'name' => $t['uncategorized'],
                 'description' => '',
                 'products' => [],
@@ -199,6 +203,8 @@ foreach ($products as $product) {
 
     $groups[$key]['products'][] = $product;
 }
+
+$totalProducts = count($products);
 ?>
 <!DOCTYPE html>
 <html lang="<?= menu_e($language) ?>">
@@ -208,32 +214,48 @@ foreach ($products as $product) {
 
     <meta name="description"
           content="<?= menu_e($restaurant['description'] ?: $restaurant['name']) ?>">
-
     <meta name="robots" content="index,follow">
 
     <title><?= menu_e($restaurant['name']) ?> - <?= menu_e($t['menu']) ?></title>
 
     <style>
+        :root {
+            color-scheme: dark;
+            font-family: Inter, system-ui, -apple-system, sans-serif;
+            background: #09090f;
+            color: #f5f3ff;
+        }
+
         * {
             box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 115px;
         }
 
         body {
             margin: 0;
             min-height: 100vh;
-            background: #09090f;
-            color: #f5f3ff;
-            font-family: system-ui, -apple-system, sans-serif;
+            background:
+                radial-gradient(ellipse at 50% 0%, #21143d 0%, transparent 48%),
+                #09090f;
         }
 
         a {
             color: inherit;
         }
 
+        button,
+        input {
+            font: inherit;
+        }
+
         .container {
             width: min(760px, 100%);
             margin: auto;
-            padding: 24px 18px 50px;
+            padding: 20px 18px 45px;
         }
 
         .top {
@@ -242,7 +264,7 @@ foreach ($products as $product) {
             align-items: center;
             gap: 12px;
             flex-wrap: wrap;
-            margin-bottom: 25px;
+            margin-bottom: 22px;
         }
 
         .brand {
@@ -259,12 +281,13 @@ foreach ($products as $product) {
         }
 
         .languages a {
-            padding: 6px 9px;
+            padding: 7px 10px;
             border: 1px solid #302a40;
             border-radius: 7px;
             color: #aaa3ba;
-            font-size: 12px;
+            font-size: 11px;
             text-decoration: none;
+            transition: .2s;
         }
 
         .languages a.selected {
@@ -274,9 +297,9 @@ foreach ($products as $product) {
         }
 
         .hero {
-            padding: 30px 22px;
+            padding: 34px 22px;
             border: 1px solid #30283f;
-            border-radius: 16px;
+            border-radius: 17px;
             background: linear-gradient(145deg, #191326, #11101a);
             text-align: center;
         }
@@ -292,6 +315,7 @@ foreach ($products as $product) {
             color: #aaa3ba;
             font-size: 14px;
             line-height: 1.7;
+            overflow-wrap: anywhere;
         }
 
         .hero .address {
@@ -299,16 +323,111 @@ foreach ($products as $product) {
             font-size: 12px;
         }
 
+        .menu-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin: 27px 0 14px;
+        }
+
+        .menu-heading h2 {
+            margin: 0;
+            font-size: 21px;
+        }
+
+        .product-count {
+            color: #9993a8;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 14px 45px 14px 15px;
+            border: 1px solid #383047;
+            border-radius: 11px;
+            outline: none;
+            background: #11101a;
+            color: #f5f3ff;
+            font-size: 14px;
+            transition: border-color .2s;
+        }
+
+        .search-box input:focus {
+            border-color: #8b5cf6;
+        }
+
+        .search-box input::placeholder {
+            color: #777185;
+        }
+
+        .search-icon {
+            position: absolute;
+            top: 50%;
+            right: 15px;
+            transform: translateY(-50%);
+            color: #a78bfa;
+            pointer-events: none;
+        }
+
+        .category-nav {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 12px 0;
+            margin: 0 -18px 12px;
+            padding-left: 18px;
+            padding-right: 18px;
+            background: rgba(9, 9, 15, .94);
+            border-bottom: 1px solid #211d2b;
+            scrollbar-width: thin;
+            scrollbar-color: #51436e transparent;
+        }
+
+        .category-nav a {
+            flex: 0 0 auto;
+            padding: 9px 13px;
+            border: 1px solid #302a40;
+            border-radius: 20px;
+            color: #c4b5fd;
+            background: #11101a;
+            font-size: 12px;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .category-nav a:hover,
+        .category-nav a:focus {
+            border-color: #8b5cf6;
+            background: #211735;
+        }
+
+        .category-section {
+            padding-top: 8px;
+            margin-bottom: 25px;
+            scroll-margin-top: 90px;
+        }
+
         .section-title {
-            margin: 32px 0 13px;
+            margin: 15px 0 12px;
             padding-bottom: 10px;
             border-bottom: 1px solid #30283f;
             color: #c4b5fd;
             font-size: 19px;
+            overflow-wrap: anywhere;
         }
 
         .category-description {
-            margin: -3px 0 13px;
+            margin: -2px 0 12px;
             color: #9993a8;
             font-size: 13px;
             line-height: 1.6;
@@ -316,74 +435,83 @@ foreach ($products as $product) {
             overflow-wrap: anywhere;
         }
 
-        .category-empty {
-            padding: 15px;
-            border: 1px dashed #383047;
-            border-radius: 9px;
-            color: #777185;
-            font-size: 13px;
+        .product-list {
+            display: flex;
+            flex-direction: column;
         }
 
-        .product {
+        .product-card {
             display: flex;
-            justify-content: space-between;
-            gap: 16px;
-            padding: 17px 0;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+            padding: 15px 0;
             border-bottom: 1px solid #211d2b;
         }
 
-        .product-info {
-            min-width: 0;
+        .product-card:last-child {
+            border-bottom: 0;
         }
 
         .product-image {
             display: block;
-            width: 112px;
-            height: 92px;
-            flex: 0 0 112px;
+            width: 104px;
+            height: 94px;
+            flex: 0 0 104px;
             object-fit: cover;
-            border-radius: 9px;
             border: 1px solid #30283f;
+            border-radius: 10px;
+            background: #11101a;
         }
 
-        @media(max-width: 480px) {
-            .product-image {
-                width: 88px;
-                height: 78px;
-                flex-basis: 88px;
-            }
+        .product-info {
+            flex: 1;
+            min-width: 0;
         }
 
-
-        .product h3 {
+        .product-info h3 {
             margin: 0 0 6px;
-            font-size: 16px;
+            color: #f5f3ff;
+            font-size: 15px;
+            line-height: 1.4;
             overflow-wrap: anywhere;
         }
 
-        .product p {
+        .product-info p {
             margin: 0;
             color: #9993a8;
-            font-size: 13px;
+            font-size: 12px;
             line-height: 1.6;
             white-space: pre-line;
             overflow-wrap: anywhere;
         }
 
         .price {
-            flex-shrink: 0;
+            flex: 0 0 auto;
             color: #c4b5fd;
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 800;
             white-space: nowrap;
         }
 
-        .empty {
-            padding: 28px 15px;
+        .category-empty,
+        .empty,
+        .search-empty {
+            padding: 18px 15px;
             border: 1px dashed #383047;
-            border-radius: 12px;
-            color: #aaa3ba;
+            border-radius: 11px;
+            color: #9993a8;
+            font-size: 13px;
             text-align: center;
+        }
+
+        .empty {
+            padding: 30px 15px;
+        }
+
+        .search-empty {
+            display: none;
+            margin-top: 15px;
         }
 
         .contact {
@@ -406,7 +534,26 @@ foreach ($products as $product) {
         }
 
         .contact a {
-            color: #c4b5fd;
+            display: inline-block;
+            margin-top: 5px;
+            padding: 10px 14px;
+            border: 1px solid #51436e;
+            border-radius: 8px;
+            color: #ddd6fe;
+            background: #211735;
+            font-size: 13px;
+            text-decoration: none;
+        }
+
+        .back-top {
+            display: block;
+            width: fit-content;
+            margin: 25px auto 0;
+            padding: 9px 14px;
+            border: 1px solid #302a40;
+            border-radius: 20px;
+            color: #aaa3ba;
+            font-size: 12px;
             text-decoration: none;
         }
 
@@ -416,11 +563,62 @@ foreach ($products as $product) {
             font-size: 11px;
             text-align: center;
         }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media(max-width: 480px) {
+            .container {
+                padding: 16px 14px 35px;
+            }
+
+            .hero {
+                padding: 27px 17px;
+            }
+
+            .category-nav {
+                margin-left: -14px;
+                margin-right: -14px;
+                padding-left: 14px;
+                padding-right: 14px;
+            }
+
+            .product-card {
+                gap: 10px;
+            }
+
+            .product-image {
+                width: 82px;
+                height: 78px;
+                flex-basis: 82px;
+            }
+
+            .product-info h3 {
+                font-size: 14px;
+            }
+
+            .price {
+                font-size: 12px;
+            }
+        }
+
+        @media(prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+
+            *,
+            *::before,
+            *::after {
+                transition-duration: .01ms !important;
+            }
+        }
     </style>
 </head>
 <body>
 
-<main class="container">
+<main class="container" id="top">
 
     <header class="top">
         <div class="brand">QMENUFY</div>
@@ -441,6 +639,8 @@ foreach ($products as $product) {
 
         <?php if (!empty($restaurant['description'])): ?>
             <p><?= nl2br(menu_e($restaurant['description'])) ?></p>
+        <?php else: ?>
+            <p><?= menu_e($t['welcome']) ?></p>
         <?php endif; ?>
 
         <?php if (!empty($restaurant['address'])): ?>
@@ -448,77 +648,220 @@ foreach ($products as $product) {
         <?php endif; ?>
     </section>
 
-    <h2 class="section-title"><?= menu_e($t['menu']) ?></h2>
+    <div class="menu-heading">
+        <h2><?= menu_e($t['menu']) ?></h2>
+        <span class="product-count" id="product-count">
+            <?= $totalProducts ?> <?= menu_e($t['products']) ?>
+        </span>
+    </div>
+
+    <?php if ($totalProducts > 0): ?>
+        <div class="search-box">
+            <input
+                type="search"
+                id="menu-search"
+                placeholder="<?= menu_e($t['search']) ?>"
+                aria-label="<?= menu_e($t['search']) ?>"
+                autocomplete="off"
+            >
+            <span class="search-icon" aria-hidden="true">⌕</span>
+        </div>
+    <?php endif; ?>
 
     <?php if (!$groups): ?>
         <div class="empty"><?= menu_e($t['empty']) ?></div>
     <?php else: ?>
 
-        <?php foreach ($groups as $group): ?>
-            <section>
-                <h2 class="section-title">
+        <nav class="category-nav" aria-label="<?= menu_e($t['menu']) ?>">
+            <?php foreach ($groups as $group): ?>
+                <a href="#<?= menu_e($group['id']) ?>">
                     <?= menu_e($group['name']) ?>
-                </h2>
+                </a>
+            <?php endforeach; ?>
+        </nav>
 
-                <?php if (!empty($group['description'])): ?>
-                    <p class="category-description">
-                        <?= nl2br(menu_e($group['description'])) ?>
-                    </p>
-                <?php endif; ?>
+        <div id="menu-groups">
+            <?php foreach ($groups as $group): ?>
+                <section
+                    class="category-section"
+                    id="<?= menu_e($group['id']) ?>"
+                    data-category
+                >
+                    <h2 class="section-title">
+                        <?= menu_e($group['name']) ?>
+                    </h2>
 
-                <?php if (!$group['products']): ?>
-                    <div class="category-empty">
-                        <?= menu_e($t['empty_category']) ?>
-                    </div>
-                <?php else: ?>
+                    <?php if (!empty($group['description'])): ?>
+                        <p class="category-description">
+                            <?= nl2br(menu_e($group['description'])) ?>
+                        </p>
+                    <?php endif; ?>
 
-                    <?php foreach ($group['products'] as $product): ?>
-                        <article class="product">
-                            <?php if (!empty($product['image_path'])): ?>
-                                <img
-                                    class="product-image"
-                                    src="<?= menu_e($product['image_path']) ?>"
-                                    alt="<?= menu_e($product['name']) ?>"
-                                    loading="lazy"
+                    <?php if (!$group['products']): ?>
+                        <div class="category-empty">
+                            <?php
+                            $emptyText = [
+                                'sq' => 'Nuk ka produkte në këtë kategori.',
+                                'en' => 'No products in this category yet.',
+                                'tr' => 'Bu kategoride henüz ürün yok.',
+                                'de' => 'Noch keine Produkte in dieser Kategorie.',
+                            ];
+                            ?>
+                            <?= menu_e($emptyText[$language]) ?>
+                        </div>
+                    <?php else: ?>
+                        <div class="product-list">
+                            <?php foreach ($group['products'] as $product): ?>
+                                <article
+                                    class="product-card"
+                                    data-product
+                                    data-search="<?= menu_e(
+                                        mb_strtolower(
+                                            $product['name'] . ' ' .
+                                            ($product['description'] ?? ''),
+                                            'UTF-8'
+                                        )
+                                    ) ?>"
                                 >
-                            <?php endif; ?>
+                                    <?php if (!empty($product['image_path'])): ?>
+                                        <img
+                                            class="product-image"
+                                            src="<?= menu_e($product['image_path']) ?>"
+                                            alt="<?= menu_e($product['name']) ?>"
+                                            loading="lazy"
+                                        >
+                                    <?php endif; ?>
 
-                            <div class="product-info">
-                                <h3><?= menu_e($product['name']) ?></h3>
+                                    <div class="product-info">
+                                        <h3><?= menu_e($product['name']) ?></h3>
 
-                                <?php if (!empty($product['description'])): ?>
-                                    <p><?= menu_e($product['description']) ?></p>
-                                <?php endif; ?>
-                            </div>
+                                        <?php if (!empty($product['description'])): ?>
+                                            <p><?= menu_e($product['description']) ?></p>
+                                        <?php endif; ?>
+                                    </div>
 
-                            <div class="price">
-                                <?= menu_e(number_format((float) $product['price'], 2, '.', '')) ?>
-                            </div>
-                        </article>
-                    <?php endforeach; ?>
+                                    <div class="price">
+                                        <?= menu_e(number_format(
+                                            (float) $product['price'],
+                                            2,
+                                            '.',
+                                            ''
+                                        )) ?>
+                                    </div>
+                                </article>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
+                </section>
+            <?php endforeach; ?>
+        </div>
 
-                <?php endif; ?>
-            </section>
-        <?php endforeach; ?>
-
+        <div class="search-empty" id="search-empty">
+            <?= menu_e($t['search_empty']) ?>
+        </div>
     <?php endif; ?>
 
     <?php if (!empty($restaurant['phone'])): ?>
         <section class="contact">
             <h2><?= menu_e($t['contact']) ?></h2>
-            <p>
-                <a href="tel:<?= menu_e($restaurant['phone']) ?>">
-                    <?= menu_e($restaurant['phone']) ?>
-                </a>
-            </p>
+            <p><?= menu_e($restaurant['phone']) ?></p>
+            <a href="tel:<?= menu_e($restaurant['phone']) ?>">
+                <?= menu_e($t['call']) ?>
+            </a>
         </section>
     <?php endif; ?>
+
+    <a class="back-top" href="#top">↑ <?= menu_e($t['menu']) ?></a>
 
     <footer>
         <?= menu_e($restaurant['name']) ?> · QMenuFy
     </footer>
 
 </main>
+
+<script>
+(function () {
+    'use strict';
+
+    const search = document.getElementById('menu-search');
+
+    if (!search) {
+        return;
+    }
+
+    const products = Array.from(
+        document.querySelectorAll('[data-product]')
+    );
+
+    const categories = Array.from(
+        document.querySelectorAll('[data-category]')
+    );
+
+    const count = document.getElementById('product-count');
+    const empty = document.getElementById('search-empty');
+
+    const productLabel = <?= json_encode(
+        $t['products'],
+        JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+    ) ?>;
+
+    const normalize = function (value) {
+        return value
+            .toLocaleLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .trim();
+    };
+
+    search.addEventListener('input', function () {
+        const query = normalize(search.value);
+        let visibleCount = 0;
+
+        products.forEach(function (product) {
+            const content = normalize(
+                product.getAttribute('data-search') || ''
+            );
+
+            const visible = content.includes(query);
+
+            product.hidden = !visible;
+
+            if (visible) {
+                visibleCount++;
+            }
+        });
+
+        categories.forEach(function (category) {
+            const categoryProducts = Array.from(
+                category.querySelectorAll('[data-product]')
+            );
+
+            const hasVisibleProduct = categoryProducts.some(
+                function (product) {
+                    return !product.hidden;
+                }
+            );
+
+            const originallyEmpty = categoryProducts.length === 0;
+
+            category.hidden = query !== '' &&
+                !hasVisibleProduct &&
+                !originallyEmpty;
+        });
+
+        if (count) {
+            count.textContent = visibleCount + ' ' + productLabel;
+        }
+
+        if (empty) {
+            empty.style.display =
+                query !== '' && visibleCount === 0
+                    ? 'block'
+                    : 'none';
+        }
+    });
+})();
+</script>
 
 </body>
 </html>

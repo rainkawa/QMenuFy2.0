@@ -55,7 +55,7 @@ $checks = [
         str_contains($menu, "'uncategorized'"),
 
     'Empty category message is rendered' =>
-        str_contains($menu, 'empty_category'),
+        str_contains($menu, 'category-empty') && str_contains($menu, 'No products in this category yet.'),
 
     'Category description is rendered' =>
         str_contains($menu, 'category-description'),
@@ -81,8 +81,8 @@ $checks = [
     'HTML output remains escaped' =>
         str_contains($menu, 'htmlspecialchars'),
 
-    'Application version is 2.1.3' =>
-        str_contains($config, "'version' => '2.1.3'"),
+    'Application version is 2.1.4' =>
+        str_contains($config, "'version' => '2.1.4'"),
 
     'Category database table remains present' =>
         str_contains($schema, 'CREATE TABLE IF NOT EXISTS categories'),
