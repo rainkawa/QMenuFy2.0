@@ -339,10 +339,11 @@ $qrExists = is_file($qrFile);
                 address and default menu language.
             </p>
             <p><a href="/admin/settings.php">Open restaurant settings</a></p>
+            <p><a href="/support.php">Contact support</a></p>
         </section>
     </section>
 
-    <footer>QMenuFy 2.0.7 · Restaurant administration</footer>
+    <footer>QMenuFy 2.1.7 · Restaurant administration</footer>
 </main>
 </body>
 </html>

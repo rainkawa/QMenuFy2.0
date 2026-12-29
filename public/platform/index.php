@@ -502,6 +502,11 @@ $csrfToken = Csrf::token();
         </div>
 
         <section class="section">
+            <h2>Support</h2>
+            <p class="muted">Contact QMenuFy support via WhatsApp or email.</p>
+            <p><a class="menu-link" href="/support.php">Open support center</a></p>
+        </section>
+        <section class="section">
             <h2>Create restaurant</h2>
             <p class="muted">
                 Create a restaurant and its manager account together.
@@ -713,7 +718,7 @@ $csrfToken = Csrf::token();
         </section>
     </section>
 
-    <footer>QMenuFy 2.1.5 · Platform administration</footer>
+    <footer>QMenuFy 2.1.7 · Platform administration</footer>
 </main>
 </body>
 </html>
