@@ -87,7 +87,7 @@ $user = Auth::user();
             <?php endif; ?>
         </section>
 
-        <footer>QMenuFy 2.0.1</footer>
+        <footer>QMenuFy 2.1.8 · <a href="/privacy.php">Privacy</a> · <a href="/terms.php">Terms</a></footer>
     </main>
 </body>
 </html>
