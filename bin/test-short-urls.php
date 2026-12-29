@@ -42,7 +42,7 @@ $checks['Apache rewrite routes restaurant slug'] =
     str_contains($rewrite, 'menu.php?slug=$1');
 
 $checks['Version is 2.0.10'] =
-    str_contains($config, "'version' => '2.0.10'");
+    str_contains($config, "'version' => '2.1.6'");
 
 $failed = false;
 

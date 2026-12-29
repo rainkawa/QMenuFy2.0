@@ -60,7 +60,7 @@ $checks = [
     'Platform panel has QR generation form' =>
         str_contains($platformCode, '/platform/qr.php'),
     'Application version is 2.0.10' =>
-        str_contains($configCode, "'version' => '2.0.10'"),
+        str_contains($configCode, "'version' => '2.1.6'"),
     'Public base URL configuration exists' =>
         str_contains($configCode, "'public_base_url'"),
 ];

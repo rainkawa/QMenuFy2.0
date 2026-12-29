@@ -4,15 +4,30 @@ declare(strict_types=1);
 
 date_default_timezone_set('Europe/Belgrade');
 
+$isHttps = isset($_SERVER['HTTPS']) &&
+    $_SERVER['HTTPS'] !== '' &&
+    strtolower((string) $_SERVER['HTTPS']) !== 'off';
+
+if (!headers_sent()) {
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: DENY');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+    header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+
+    if ($isHttps) {
+        header('Strict-Transport-Security: max-age=31536000');
+    }
+}
+
 ini_set('session.use_strict_mode', '1');
 ini_set('session.use_only_cookies', '1');
+ini_set('session.use_trans_sid', '0');
 ini_set('session.cookie_httponly', '1');
 
 session_set_cookie_params([
     'lifetime' => 0,
     'path' => '/',
-    'secure' => !empty($_SERVER['HTTPS']) &&
-        $_SERVER['HTTPS'] !== 'off',
+    'secure' => $isHttps,
     'httponly' => true,
     'samesite' => 'Lax',
 ]);

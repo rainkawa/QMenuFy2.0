@@ -95,7 +95,7 @@ $checks = [
         str_contains($page, 'htmlspecialchars'),
 
     'Application version is 2.1.5' =>
-        str_contains($config, "'version' => '2.1.5'"),
+        str_contains($config, "'version' => '2.1.6'"),
 ];
 
 $failed = false;

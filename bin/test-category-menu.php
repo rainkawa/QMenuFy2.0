@@ -82,7 +82,7 @@ $checks = [
         str_contains($menu, 'htmlspecialchars'),
 
     'Application version is 2.1.5' =>
-        str_contains($config, "'version' => '2.1.5'"),
+        str_contains($config, "'version' => '2.1.6'"),
 
     'Category database table remains present' =>
         str_contains($schema, 'CREATE TABLE IF NOT EXISTS categories'),

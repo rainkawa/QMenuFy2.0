@@ -6,6 +6,8 @@ namespace QMenuFy\Core;
 
 final class Auth
 {
+    private const SESSION_TIMEOUT = 1800;
+
     public static function attempt(string $email, string $password): bool
     {
         $pdo = Database::connection();
@@ -33,13 +35,29 @@ final class Auth
         }
 
         if (
-            $user['role'] === 'restaurant' &&
-            $user['restaurant_id'] === null
+            !in_array($user['role'], ['platform_admin', 'restaurant'], true) ||
+            (
+                $user['role'] === 'restaurant' &&
+                $user['restaurant_id'] === null
+            )
         ) {
             return false;
         }
 
-        session_regenerate_id(true);
+        if (
+            $user['role'] === 'restaurant' &&
+            !self::isRestaurantActive($pdo, (int) $user['restaurant_id'])
+        ) {
+            return false;
+        }
+
+        if (!session_regenerate_id(true)) {
+            return false;
+        }
+
+        Csrf::regenerate();
+
+        $_SESSION['last_activity'] = time();
 
         $_SESSION['user'] = [
             'id' => (int) $user['id'],
@@ -62,9 +80,36 @@ final class Auth
         return true;
     }
 
+    private static function isRestaurantActive(
+        \PDO $pdo,
+        int $restaurantId
+    ): bool {
+        $statement = $pdo->prepare(
+            'SELECT status
+             FROM restaurants
+             WHERE id = :id
+             LIMIT 1'
+        );
+
+        $statement->execute(['id' => $restaurantId]);
+
+        return $statement->fetchColumn() === 'active';
+    }
+
     public static function check(): bool
     {
         if (empty($_SESSION['user']['id'])) {
+            return false;
+        }
+
+        $lastActivity = $_SESSION['last_activity'] ?? null;
+
+        if (
+            !is_int($lastActivity) ||
+            $lastActivity > time() ||
+            (time() - $lastActivity) > self::SESSION_TIMEOUT
+        ) {
+            self::logout();
             return false;
         }
 
@@ -94,20 +139,33 @@ final class Auth
             if (
                 !$user ||
                 $user['user_status'] !== 'active' ||
-                !in_array($user['role'], ['platform_admin', 'restaurant'], true)
+                !in_array(
+                    $user['role'],
+                    ['platform_admin', 'restaurant'],
+                    true
+                )
             ) {
-                unset($_SESSION['user']);
+                self::logout();
                 return false;
             }
 
-            if ($user['role'] === 'restaurant') {
-                if (
+            if (
+                $user['role'] === 'restaurant' &&
+                (
                     $user['restaurant_id'] === null ||
                     $user['restaurant_status'] !== 'active'
-                ) {
-                    unset($_SESSION['user']);
-                    return false;
-                }
+                )
+            ) {
+                self::logout();
+                return false;
+            }
+
+            if (
+                $user['role'] === 'platform_admin' &&
+                $user['restaurant_id'] !== null
+            ) {
+                self::logout();
+                return false;
             }
 
             $_SESSION['user'] = [
@@ -120,10 +178,12 @@ final class Auth
                 'role' => $user['role'],
             ];
 
+            $_SESSION['last_activity'] = time();
+
             return true;
         } catch (\Throwable $exception) {
             error_log($exception->getMessage());
-            unset($_SESSION['user']);
+            self::logout();
             return false;
         }
     }
@@ -154,12 +214,14 @@ final class Auth
                     'path' => $params['path'],
                     'domain' => $params['domain'],
                     'secure' => $params['secure'],
-                    'httponly' => $params['httponly'],
+                    'httponly' => true,
                     'samesite' => 'Lax',
                 ]
             );
         }
 
-        session_destroy();
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_destroy();
+        }
     }
 }
