@@ -3,10 +3,12 @@
 declare(strict_types=1);
 
 require dirname(__DIR__, 2) . '/app/bootstrap.php';
+require_once dirname(__DIR__, 2) . '/app/Core/PublicUrl.php';
 
 use QMenuFy\Core\Auth;
 use QMenuFy\Core\Csrf;
 use QMenuFy\Core\Database;
+use QMenuFy\Core\PublicUrl;
 
 if (!Auth::hasRole('platform_admin')) {
     http_response_code(Auth::check() ? 403 : 401);
@@ -35,6 +37,8 @@ if (!$restaurantId || $restaurantId < 1) {
 }
 
 try {
+    $appConfig = require dirname(__DIR__, 2) . '/config/app.php';
+
     $pdo = Database::connection();
 
     $query = $pdo->prepare(
@@ -56,24 +60,10 @@ try {
         exit('Suspended restaurants cannot receive a QR code.');
     }
 
-    $host = (string) ($_SERVER['HTTP_HOST'] ?? '');
-
-    if (
-        $host === '' ||
-        !preg_match('/^[a-zA-Z0-9.-]+(?::[0-9]{1,5})?$/', $host)
-    ) {
-        throw new RuntimeException('Invalid application host.');
-    }
-
-    $https = (
-        !empty($_SERVER['HTTPS']) &&
-        strtolower((string) $_SERVER['HTTPS']) !== 'off'
+    $menuUrl = PublicUrl::menuUrl(
+        (string) $restaurant['slug'],
+        (string) ($appConfig['public_base_url'] ?? '')
     );
-
-    $scheme = $https ? 'https' : 'http';
-
-    $menuUrl = $scheme . '://' . $host .
-        '/menu.php?slug=' . rawurlencode($restaurant['slug']);
 
     $apiUrl = 'https://api.qrserver.com/v1/create-qr-code/' .
         '?size=1200x1200&format=png&ecc=H&data=' .
@@ -84,7 +74,7 @@ try {
             'method' => 'GET',
             'timeout' => 25,
             'follow_location' => 0,
-            'header' => "User-Agent: QMenuFy/2.0.7\r\n",
+            'header' => "User-Agent: QMenuFy/2.0.8\r\n",
         ],
         'ssl' => [
             'verify_peer' => true,
@@ -119,9 +109,7 @@ try {
         throw new RuntimeException('Cannot create QR storage directory.');
     }
 
-    $target = $directory . '/restaurant-' .
-        (int) $restaurantId . '.png';
-
+    $target = $directory . '/restaurant-' . (int) $restaurantId . '.png';
     $temporary = $target . '.new';
 
     if (file_put_contents($temporary, $image, LOCK_EX) === false) {
@@ -138,5 +126,5 @@ try {
 } catch (Throwable $exception) {
     error_log('QMenuFy QR generation: ' . $exception->getMessage());
     http_response_code(500);
-    exit('QR generation failed. Check server logs and try again.');
+    exit('QR generation failed. Check server logs and application configuration.');
 }
