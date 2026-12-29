@@ -107,18 +107,24 @@ $productQuery = $pdo->prepare(
     'SELECT
         p.id,
         p.category_id,
-        p.name,
-        p.description,
+        COALESCE(NULLIF(pt.name, \'\'), p.name) AS name,
+        COALESCE(NULLIF(pt.description, \'\'), p.description) AS description,
         p.price,
         p.image_path,
         p.sort_order,
-        c.name AS category_name,
+        COALESCE(NULLIF(ct.name, \'\'), c.name) AS category_name,
         c.sort_order AS category_sort_order
      FROM products p
+     LEFT JOIN product_translations pt
+        ON pt.product_id = p.id
+       AND pt.language_code = :product_language
      LEFT JOIN categories c
         ON c.id = p.category_id
        AND c.restaurant_id = p.restaurant_id
        AND c.is_active = 1
+     LEFT JOIN category_translations ct
+        ON ct.category_id = c.id
+       AND ct.language_code = :category_language
      WHERE p.restaurant_id = :restaurant_id
        AND p.is_available = 1
        AND (
@@ -133,6 +139,8 @@ $productQuery = $pdo->prepare(
 );
 
 $productQuery->execute([
+    'product_language' => $language,
+    'category_language' => $language,
     'restaurant_id' => (int) $restaurant['id'],
 ]);
 

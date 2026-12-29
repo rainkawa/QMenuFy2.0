@@ -350,6 +350,7 @@ $qrExists = is_file($qrFile);
             <p class="muted">Manage categories and products or open your public menu.</p>
             <p><a href="/admin/categories.php">Manage categories</a></p>
             <p><a href="/admin/products.php">Manage products</a></p>
+            <p><a href="/admin/translations.php">Manage translations</a></p>
             <p><a href="/menu.php?slug=<?= rawurlencode($restaurant['slug']) ?>" target="_blank" rel="noopener">Open public menu</a></p>
         </section>
 
