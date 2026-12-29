@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 echo "========================================\n";
-echo " QMenuFy 2.1.1 TRANSLATION TEST\n";
+echo " QMenuFy 2.1.2 TRANSLATION TEST\n";
 echo "========================================\n";
 
 $root = dirname(__DIR__);
@@ -110,8 +110,8 @@ $checks = [
     'Dashboard links to translation management' =>
         str_contains($dashboard, '/admin/translations.php'),
 
-    'Application version is 2.1.1' =>
-        str_contains($config, "'version' => '2.1.1'"),
+    'Application version is 2.1.2' =>
+        str_contains($config, "'version' => '2.1.2'"),
 ];
 
 $failed = false;

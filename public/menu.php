@@ -68,6 +68,7 @@ $translations = [
         'no_description' => '',
         'contact' => 'Kontakti',
         'price' => 'Çmimi',
+        'empty_category' => 'Nuk ka produkte në këtë kategori.',
     ],
     'en' => [
         'menu' => 'Menu',
@@ -78,6 +79,7 @@ $translations = [
         'no_description' => '',
         'contact' => 'Contact',
         'price' => 'Price',
+        'empty_category' => 'No products in this category yet.',
     ],
     'tr' => [
         'menu' => 'Menü',
@@ -88,6 +90,7 @@ $translations = [
         'no_description' => '',
         'contact' => 'İletişim',
         'price' => 'Fiyat',
+        'empty_category' => 'Bu kategoride henüz ürün yok.',
     ],
     'de' => [
         'menu' => 'Speisekarte',
@@ -98,10 +101,35 @@ $translations = [
         'no_description' => '',
         'contact' => 'Kontakt',
         'price' => 'Preis',
+        'empty_category' => 'Noch keine Produkte in dieser Kategorie.',
     ],
 ];
 
 $t = $translations[$language];
+
+$categoryQuery = $pdo->prepare(
+    'SELECT
+        c.id,
+        c.name,
+        c.description,
+        c.sort_order,
+        COALESCE(NULLIF(ct.name, \'\'), c.name) AS category_name,
+        COALESCE(NULLIF(ct.description, \'\'), c.description) AS category_description
+     FROM categories c
+     LEFT JOIN category_translations ct
+        ON ct.category_id = c.id
+       AND ct.language_code = :language
+     WHERE c.restaurant_id = :restaurant_id
+       AND c.is_active = 1
+     ORDER BY c.sort_order ASC, c.id ASC'
+);
+
+$categoryQuery->execute([
+    'language' => $language,
+    'restaurant_id' => (int) $restaurant['id'],
+]);
+
+$categories = $categoryQuery->fetchAll();
 
 $productQuery = $pdo->prepare(
     'SELECT
@@ -111,20 +139,15 @@ $productQuery = $pdo->prepare(
         COALESCE(NULLIF(pt.description, \'\'), p.description) AS description,
         p.price,
         p.image_path,
-        p.sort_order,
-        COALESCE(NULLIF(ct.name, \'\'), c.name) AS category_name,
-        c.sort_order AS category_sort_order
+        p.sort_order
      FROM products p
      LEFT JOIN product_translations pt
         ON pt.product_id = p.id
-       AND pt.language_code = :product_language
+       AND pt.language_code = :language
      LEFT JOIN categories c
         ON c.id = p.category_id
        AND c.restaurant_id = p.restaurant_id
        AND c.is_active = 1
-     LEFT JOIN category_translations ct
-        ON ct.category_id = c.id
-       AND ct.language_code = :category_language
      WHERE p.restaurant_id = :restaurant_id
        AND p.is_available = 1
        AND (
@@ -139,8 +162,7 @@ $productQuery = $pdo->prepare(
 );
 
 $productQuery->execute([
-    'product_language' => $language,
-    'category_language' => $language,
+    'language' => $language,
     'restaurant_id' => (int) $restaurant['id'],
 ]);
 
@@ -148,21 +170,35 @@ $products = $productQuery->fetchAll();
 
 $groups = [];
 
-foreach ($products as $product) {
-    $key = $product['category_id'] === null
-        ? 'uncategorized'
-        : (string) $product['category_id'];
+foreach ($categories as $category) {
+    $groups[(string) $category['id']] = [
+        'name' => $category['category_name'],
+        'description' => $category['category_description'],
+        'products' => [],
+    ];
+}
 
-    if (!isset($groups[$key])) {
-        $groups[$key] = [
-            'name' => $product['category_name'] ?? $t['uncategorized'],
-            'products' => [],
-        ];
+foreach ($products as $product) {
+    if ($product['category_id'] === null) {
+        $key = 'uncategorized';
+
+        if (!isset($groups[$key])) {
+            $groups[$key] = [
+                'name' => $t['uncategorized'],
+                'description' => '',
+                'products' => [],
+            ];
+        }
+    } else {
+        $key = (string) $product['category_id'];
+
+        if (!isset($groups[$key])) {
+            continue;
+        }
     }
 
     $groups[$key]['products'][] = $product;
 }
-
 ?>
 <!DOCTYPE html>
 <html lang="<?= menu_e($language) ?>">
@@ -269,6 +305,23 @@ foreach ($products as $product) {
             border-bottom: 1px solid #30283f;
             color: #c4b5fd;
             font-size: 19px;
+        }
+
+        .category-description {
+            margin: -3px 0 13px;
+            color: #9993a8;
+            font-size: 13px;
+            line-height: 1.6;
+            white-space: pre-line;
+            overflow-wrap: anywhere;
+        }
+
+        .category-empty {
+            padding: 15px;
+            border: 1px dashed #383047;
+            border-radius: 9px;
+            color: #777185;
+            font-size: 13px;
         }
 
         .product {
@@ -397,7 +450,7 @@ foreach ($products as $product) {
 
     <h2 class="section-title"><?= menu_e($t['menu']) ?></h2>
 
-    <?php if (!$products): ?>
+    <?php if (!$groups): ?>
         <div class="empty"><?= menu_e($t['empty']) ?></div>
     <?php else: ?>
 
@@ -407,29 +460,44 @@ foreach ($products as $product) {
                     <?= menu_e($group['name']) ?>
                 </h2>
 
-                <?php foreach ($group['products'] as $product): ?>
-                    <article class="product">
-                        <?php if (!empty($product['image_path'])): ?>
-                            <img
-                                class="product-image"
-                                src="<?= menu_e($product['image_path']) ?>"
-                                alt="<?= menu_e($product['name']) ?>"
-                                loading="lazy"
-                            >
-                        <?php endif; ?>
-                        <div class="product-info">
-                            <h3><?= menu_e($product['name']) ?></h3>
+                <?php if (!empty($group['description'])): ?>
+                    <p class="category-description">
+                        <?= nl2br(menu_e($group['description'])) ?>
+                    </p>
+                <?php endif; ?>
 
-                            <?php if (!empty($product['description'])): ?>
-                                <p><?= menu_e($product['description']) ?></p>
+                <?php if (!$group['products']): ?>
+                    <div class="category-empty">
+                        <?= menu_e($t['empty_category']) ?>
+                    </div>
+                <?php else: ?>
+
+                    <?php foreach ($group['products'] as $product): ?>
+                        <article class="product">
+                            <?php if (!empty($product['image_path'])): ?>
+                                <img
+                                    class="product-image"
+                                    src="<?= menu_e($product['image_path']) ?>"
+                                    alt="<?= menu_e($product['name']) ?>"
+                                    loading="lazy"
+                                >
                             <?php endif; ?>
-                        </div>
 
-                        <div class="price">
-                            <?= menu_e(number_format((float) $product['price'], 2, '.', '')) ?>
-                        </div>
-                    </article>
-                <?php endforeach; ?>
+                            <div class="product-info">
+                                <h3><?= menu_e($product['name']) ?></h3>
+
+                                <?php if (!empty($product['description'])): ?>
+                                    <p><?= menu_e($product['description']) ?></p>
+                                <?php endif; ?>
+                            </div>
+
+                            <div class="price">
+                                <?= menu_e(number_format((float) $product['price'], 2, '.', '')) ?>
+                            </div>
+                        </article>
+                    <?php endforeach; ?>
+
+                <?php endif; ?>
             </section>
         <?php endforeach; ?>
 
