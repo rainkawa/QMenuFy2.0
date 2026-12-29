@@ -533,7 +533,7 @@ $csrfToken = Csrf::token();
         </form>
     </section>
 
-    <footer>QMenuFy 2.2.4.1 · Platform management</footer>
+    <footer>QMenuFy 2.2.5 · Platform management</footer>
 </main>
 </body>
 </html>

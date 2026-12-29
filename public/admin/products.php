@@ -819,7 +819,7 @@ foreach ($successMessages as $key => $message) {
         </section>
     </section>
 
-    <footer>QMenuFy 2.2.4.1 · Product management</footer>
+    <footer>QMenuFy 2.2.5 · Product management</footer>
 </main>
 </body>
 </html>
