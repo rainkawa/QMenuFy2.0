@@ -150,6 +150,11 @@ $productCount->execute(['id' => $restaurantId]);
 
 $csrfToken = Csrf::token();
 
+$qrFile = dirname(__DIR__) .
+    '/uploads/qr/restaurant-' . $restaurantId . '.png';
+
+$qrExists = is_file($qrFile);
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -373,6 +378,26 @@ $csrfToken = Csrf::token();
         </section>
 
         <section class="section">
+            <h2>Restaurant QR code</h2>
+            <p class="muted">
+                Your QR code is managed by the QMenuFy platform administrator.
+                You can download the existing code, but cannot create or replace it.
+            </p>
+
+            <?php if ($qrExists): ?>
+                <p class="muted">Your QR code is ready.</p>
+                <a class="primary" href="/admin/qr.php">
+                    Download QR code (PNG)
+                </a>
+            <?php else: ?>
+                <p class="muted">
+                    Your QR code has not been created yet.
+                    Please contact the platform administrator.
+                </p>
+            <?php endif; ?>
+        </section>
+
+        <section class="section">
             <h2>Edit restaurant profile</h2>
             <p class="muted">
                 Changes apply only to your restaurant.
@@ -423,7 +448,7 @@ $csrfToken = Csrf::token();
         </section>
     </section>
 
-    <footer>QMenuFy 2.0.6 · Restaurant administration</footer>
+    <footer>QMenuFy 2.0.7 · Restaurant administration</footer>
 </main>
 </body>
 </html>

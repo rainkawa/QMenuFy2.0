@@ -218,6 +218,8 @@ if (isset($_GET['created'])) {
     $success = 'Restaurant and manager account created successfully.';
 } elseif (isset($_GET['updated'])) {
     $success = 'Restaurant status updated successfully.';
+} elseif (isset($_GET['qr']) && $_GET['qr'] === 'generated') {
+    $success = 'QR code generated successfully.';
 }
 
 $restaurants = $pdo->query(
@@ -511,6 +513,33 @@ $csrfToken = Csrf::token();
                     </p>
 
                     <div class="actions">
+                        <?php
+                        $qrPath = dirname(__DIR__) .
+                            '/uploads/qr/restaurant-' .
+                            (int) $restaurant['id'] . '.png';
+                        ?>
+
+                        <?php if (is_file($qrPath)): ?>
+                            <p class="muted">QR code: generated</p>
+                            <a href="/uploads/qr/restaurant-<?= (int) $restaurant['id'] ?>.png"
+                               target="_blank" rel="noopener">Preview QR</a>
+                        <?php else: ?>
+                            <p class="muted">QR code: not generated</p>
+                        <?php endif; ?>
+
+                        <?php if ($restaurant['status'] === 'active'): ?>
+                            <form method="POST" action="/platform/qr.php"
+                                  onsubmit="return confirm('Generate or replace this restaurant QR code? Existing printed QR codes will remain valid only if the menu URL stays unchanged. Continue?');">
+                                <input type="hidden" name="_csrf_token"
+                                       value="<?= e($csrfToken) ?>">
+                                <input type="hidden" name="restaurant_id"
+                                       value="<?= (int) $restaurant['id'] ?>">
+                                <button class="small-button" type="submit">
+                                    <?= is_file($qrPath) ? 'Regenerate QR' : 'Generate QR' ?>
+                                </button>
+                            </form>
+                        <?php endif; ?>
+
                         <form method="POST" action="/platform/">
                             <input type="hidden" name="_csrf_token" value="<?= e($csrfToken) ?>">
                             <input type="hidden" name="action" value="change_status">

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 echo "====================================\n";
-echo " QMenuFy 2.0.4 SYSTEM CHECK\n";
+echo " QMenuFy 2.0.7 SYSTEM CHECK\n";
 echo "====================================\n";
 
 $checks = [
@@ -22,6 +22,9 @@ $checks = [
     'Product management test' => is_file(__DIR__ . '/test-products.php'),
     'Public menu page' => is_file(__DIR__ . '/../public/menu.php'),
     'Public menu test' => is_file(__DIR__ . '/test-public-menu.php'),
+    'Platform QR generation endpoint' => is_file(__DIR__ . '/../public/platform/qr.php'),
+    'Restaurant QR download endpoint' => is_file(__DIR__ . '/../public/admin/qr.php'),
+    'QR management test' => is_file(__DIR__ . '/test-qr.php'),
     'Admin creation CLI' => is_file(__DIR__ . '/create-admin.php'),
     'Restaurant panel test' => is_file(__DIR__ . '/test-restaurant-panel.php'),
     'Category management test' => is_file(__DIR__ . '/test-categories.php'),
