@@ -1,4 +1,4 @@
-# QMenuFy 2.2.0
+# QMenuFy 2.2.1
 
 QMenuFy is a lightweight QR digital menu platform for restaurants.
 
@@ -13,12 +13,30 @@ QMenuFy is a lightweight QR digital menu platform for restaurants.
 
 - Platform-managed restaurant accounts
 - Restaurant-specific public menu URLs
-- QR code management by platform administrators
+- Locally generated QR codes
+- Print-ready 1200 × 1200 PNG QR files
+- QR generation restricted to platform administrators
+- Restaurant-specific QR downloads
 - Product and category management
 - Product images
 - Albanian, English, Turkish and German translations
 - Restaurant-specific data isolation
 - WhatsApp and email support
+
+## QR generation
+
+QR codes are generated locally by the bundled PHP QR Code encoder.
+
+- No external QR generation API is used.
+- QR content uses the configured HTTPS public URL.
+- Error correction level: H.
+- PNG output: 1200 × 1200 pixels.
+- Four-module quiet zone is included.
+- QR generation is available only to platform administrators.
+- Restaurant accounts can only download their existing QR code.
+
+The bundled PHP QR Code library is distributed under the GNU LGPL version 3.
+Its license is included at `app/ThirdParty/LICENSE`.
 
 ## Requirements
 
@@ -27,6 +45,7 @@ QMenuFy is a lightweight QR digital menu platform for restaurants.
 - PDO MySQL extension
 - Fileinfo extension
 - Mbstring extension
+- Zlib extension
 - Apache with mod_rewrite, or compatible web server
 
 ## Development
@@ -87,4 +106,4 @@ Email: info@qmenufy.com
 
 ## Version
 
-2.2.0 - Launch preparation.
+2.2.1 - Local QR generation and print-ready PNG output.

@@ -3,12 +3,12 @@
 declare(strict_types=1);
 
 require dirname(__DIR__, 2) . '/app/bootstrap.php';
-require_once dirname(__DIR__, 2) . '/app/Core/PublicUrl.php';
 
 use QMenuFy\Core\Auth;
 use QMenuFy\Core\Csrf;
 use QMenuFy\Core\Database;
 use QMenuFy\Core\PublicUrl;
+use QMenuFy\Core\QrCode;
 
 if (!Auth::hasRole('platform_admin')) {
     http_response_code(Auth::check() ? 403 : 401);
@@ -47,7 +47,11 @@ try {
          WHERE id = :id
          LIMIT 1'
     );
-    $query->execute(['id' => $restaurantId]);
+
+    $query->execute([
+        'id' => $restaurantId,
+    ]);
+
     $restaurant = $query->fetch();
 
     if (!$restaurant) {
@@ -65,40 +69,6 @@ try {
         (string) ($appConfig['public_base_url'] ?? '')
     );
 
-    $apiUrl = 'https://api.qrserver.com/v1/create-qr-code/' .
-        '?size=1200x1200&format=png&ecc=H&data=' .
-        rawurlencode($menuUrl);
-
-    $context = stream_context_create([
-        'http' => [
-            'method' => 'GET',
-            'timeout' => 25,
-            'follow_location' => 0,
-            'header' => "User-Agent: QMenuFy/2.2.0\r\n",
-        ],
-        'ssl' => [
-            'verify_peer' => true,
-            'verify_peer_name' => true,
-        ],
-    ]);
-
-    $image = @file_get_contents($apiUrl, false, $context);
-
-    if ($image === false || strlen($image) < 100) {
-        throw new RuntimeException('QR image service is unavailable.');
-    }
-
-    $imageInfo = @getimagesizefromstring($image);
-
-    if (
-        $imageInfo === false ||
-        ($imageInfo['mime'] ?? '') !== 'image/png' ||
-        ($imageInfo[0] ?? 0) !== 1200 ||
-        ($imageInfo[1] ?? 0) !== 1200
-    ) {
-        throw new RuntimeException('QR service returned an invalid image.');
-    }
-
     $directory = dirname(__DIR__) . '/uploads/qr';
 
     if (
@@ -109,22 +79,21 @@ try {
         throw new RuntimeException('Cannot create QR storage directory.');
     }
 
-    $target = $directory . '/restaurant-' . (int) $restaurantId . '.png';
-    $temporary = $target . '.new';
+    $target = $directory .
+        '/restaurant-' . (int) $restaurantId . '.png';
 
-    if (file_put_contents($temporary, $image, LOCK_EX) === false) {
-        throw new RuntimeException('Cannot save QR image.');
-    }
-
-    if (!rename($temporary, $target)) {
-        @unlink($temporary);
-        throw new RuntimeException('Cannot activate QR image.');
-    }
+    QrCode::generate($menuUrl, $target);
 
     header('Location: /platform/?qr=generated');
     exit;
 } catch (Throwable $exception) {
-    error_log('QMenuFy QR generation: ' . $exception->getMessage());
+    error_log(
+        'QMenuFy local QR generation: ' .
+        $exception->getMessage()
+    );
+
     http_response_code(500);
-    exit('QR generation failed. Check server logs and application configuration.');
+    exit(
+        'QR generation failed. Check server logs and public URL configuration.'
+    );
 }

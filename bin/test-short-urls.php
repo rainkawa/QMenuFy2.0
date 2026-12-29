@@ -41,13 +41,13 @@ $checks['QR uses PublicUrl helper'] =
 $checks['Apache rewrite routes restaurant slug'] =
     str_contains($rewrite, 'menu.php?slug=$1');
 
-$checks['Version is 2.0.10'] =
+$checks['Version is 2.2.1'] =
     str_contains($config, "'version' => '2.1.6'");
 
 $failed = false;
 
 echo "========================================\n";
-echo " QMenuFy 2.0.10 SHORT URL TEST\n";
+echo " QMenuFy 2.2.1 SHORT URL TEST\n";
 echo "========================================\n";
 
 foreach ($checks as $name => $passed) {

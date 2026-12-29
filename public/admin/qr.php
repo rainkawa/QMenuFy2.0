@@ -29,7 +29,7 @@ if (!is_file($file)) {
 }
 
 header('Content-Type: image/png');
-header('Content-Disposition: attachment; filename="qmenufy-qr-' . $restaurantId . '.png"');
+header('Content-Disposition: attachment; filename="qmenufy-qr-1200px-' . $restaurantId . '.png"');
 header('Content-Length: ' . (string) filesize($file));
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: private, no-store, max-age=0');

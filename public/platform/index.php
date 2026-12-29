@@ -681,9 +681,13 @@ $csrfToken = Csrf::token();
                         ?>
 
                         <?php if (is_file($qrPath)): ?>
-                            <p class="muted">QR code: generated</p>
+                            <p class="muted">QR code: generated · 1200 × 1200 pixels</p>
                             <a href="/uploads/qr/restaurant-<?= (int) $restaurant['id'] ?>.png"
-                               target="_blank" rel="noopener">Preview QR</a>
+                               download="qmenufy-restaurant-<?= (int) $restaurant['id'] ?>-qr-1200.png">Download print-ready PNG</a>
+                            <p>
+                                <a href="/uploads/qr/restaurant-<?= (int) $restaurant['id'] ?>.png"
+                                   target="_blank" rel="noopener">Preview QR</a>
+                            </p>
                         <?php else: ?>
                             <p class="muted">QR code: not generated</p>
                         <?php endif; ?>
@@ -696,7 +700,7 @@ $csrfToken = Csrf::token();
                                 <input type="hidden" name="restaurant_id"
                                        value="<?= (int) $restaurant['id'] ?>">
                                 <button class="small-button" type="submit">
-                                    <?= is_file($qrPath) ? 'Regenerate QR' : 'Generate QR' ?>
+                                    <?= is_file($qrPath) ? 'Regenerate 1200 × 1200 QR' : 'Generate 1200 × 1200 QR' ?>
                                 </button>
                             </form>
                         <?php endif; ?>
@@ -725,7 +729,7 @@ $csrfToken = Csrf::token();
         </section>
     </section>
 
-    <footer>QMenuFy 2.2.0 · Platform administration · <a href="/privacy.php">Privacy</a> · <a href="/terms.php">Terms</a></footer>
+    <footer>QMenuFy 2.2.1 · Platform administration · <a href="/privacy.php">Privacy</a> · <a href="/terms.php">Terms</a></footer>
 </main>
 </body>
 </html>

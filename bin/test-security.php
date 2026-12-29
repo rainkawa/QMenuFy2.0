@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 echo "========================================\n";
-echo " QMenuFy 2.2.0 SECURITY TEST\n";
+echo " QMenuFy 2.2.1 SECURITY TEST\n";
 echo "========================================\n";
 
 $root = dirname(__DIR__);
@@ -90,8 +90,8 @@ $checks = [
         str_contains($platform, "Auth::hasRole('platform_admin')"),
     'Restaurant panel requires restaurant role' =>
         str_contains($admin, "Auth::hasRole('restaurant')"),
-    'Application version is 2.2.0' =>
-        str_contains($config, "'version' => '2.2.0'"),
+    'Application version is 2.2.1' =>
+        str_contains($config, "'version' => '2.2.1'"),
 ];
 
 $failed = false;
