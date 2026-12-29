@@ -192,7 +192,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $pdo->commit();
 
-            header('Location: /platform/?updated=1');
+            header(
+                'Location: /platform/?updated=1&status=' .
+                rawurlencode($newStatus)
+            );
             exit;
         }
 
@@ -214,7 +217,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 if (isset($_GET['created'])) {
     $success = 'Restaurant and manager account created successfully.';
 } elseif (isset($_GET['updated'])) {
-    $success = 'Restaurant status updated successfully.';
+    $updatedStatus = (string) ($_GET['status'] ?? '');
+
+    if ($updatedStatus === 'suspended') {
+        $success = 'Restaurant and manager account suspended successfully.';
+    } elseif ($updatedStatus === 'active') {
+        $success = 'Restaurant and manager account activated successfully.';
+    } else {
+        $success = 'Restaurant status updated successfully.';
+    }
 } elseif (isset($_GET['qr']) && $_GET['qr'] === 'generated') {
     $success = 'QR code generated successfully.';
 }
@@ -229,8 +240,13 @@ $restaurants = $pdo->query(
         r.default_language,
         r.status,
         r.created_at,
+        r.updated_at AS restaurant_updated_at,
         u.name AS manager_name,
-        u.email AS manager_email
+        u.email AS manager_email,
+        u.status AS manager_status,
+        u.created_at AS manager_created_at,
+        u.updated_at AS manager_updated_at,
+        u.last_login_at AS manager_last_login_at
      FROM restaurants r
      LEFT JOIN users u
         ON u.restaurant_id = r.id
@@ -657,6 +673,34 @@ $csrfToken = Csrf::token();
                         Email: <?= e($restaurant['manager_email'] ?? 'Not assigned') ?>
                     </p>
                     <p class="muted">
+                        Manager account:
+                        <span class="status">
+                            <?= e($restaurant['manager_status'] ?? 'Not assigned') ?>
+                        </span>
+                    </p>
+                    <p class="muted">
+                        Restaurant created:
+                        <?= e(date('Y-m-d H:i', strtotime((string) $restaurant['created_at']))) ?>
+                    </p>
+                    <p class="muted">
+                        Restaurant updated:
+                        <?= e(date('Y-m-d H:i', strtotime((string) $restaurant['restaurant_updated_at']))) ?>
+                    </p>
+                    <?php if (!empty($restaurant['manager_created_at'])): ?>
+                        <p class="muted">
+                            Manager account created:
+                            <?= e(date('Y-m-d H:i', strtotime((string) $restaurant['manager_created_at']))) ?>
+                        </p>
+                    <?php endif; ?>
+                    <p class="muted">
+                        Manager last login:
+                        <?php if (!empty($restaurant['manager_last_login_at'])): ?>
+                            <?= e(date('Y-m-d H:i', strtotime((string) $restaurant['manager_last_login_at']))) ?>
+                        <?php else: ?>
+                            Never
+                        <?php endif; ?>
+                    </p>
+                    <p class="muted">
                         Language: <?= e($restaurant['default_language']) ?>
                         <?php if ($restaurant['phone']): ?>
                             · Phone: <?= e($restaurant['phone']) ?>
@@ -729,7 +773,7 @@ $csrfToken = Csrf::token();
         </section>
     </section>
 
-    <footer>QMenuFy 2.2.2 · Platform administration · <a href="/privacy.php">Privacy</a> · <a href="/terms.php">Terms</a></footer>
+    <footer>QMenuFy 2.2.4 · Platform administration · <a href="/privacy.php">Privacy</a> · <a href="/terms.php">Terms</a></footer>
 </main>
 </body>
 </html>

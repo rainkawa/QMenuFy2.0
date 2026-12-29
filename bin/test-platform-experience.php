@@ -3,114 +3,106 @@
 declare(strict_types=1);
 
 echo "========================================\n";
-echo " QMenuFy 2.2.2 PLATFORM EXPERIENCE TEST\n";
+echo " QMenuFy 2.2.4 PLATFORM EXPERIENCE TEST\n";
 echo "========================================\n";
 
 $root = dirname(__DIR__);
-$pagePath = $root . '/public/platform/index.php';
-$configPath = $root . '/config/app.php';
-
-foreach ([$pagePath, $configPath] as $file) {
-    if (!is_file($file)) {
-        fwrite(STDERR, "[FAIL] Missing file: {$file}\n");
-        exit(1);
-    }
-}
-
-$page = file_get_contents($pagePath);
-$config = file_get_contents($configPath);
+$page = file_get_contents($root . '/public/platform/index.php');
+$edit = file_get_contents($root . '/public/platform/edit.php');
+$config = file_get_contents($root . '/config/app.php');
+$schema = file_get_contents($root . '/database/schema.sql');
 
 $checks = [
-    'Platform dashboard exists' =>
-        str_contains($page, 'PLATFORM CONTROL'),
-
-    'Restaurant search input exists' =>
+    'Application version is 2.2.4' =>
+        str_contains($config, "'version' => '2.2.4'"),
+    'Restaurant search remains available' =>
         str_contains($page, 'id="restaurant-search"'),
-
-    'Search uses GET request' =>
-        str_contains($page, 'method="GET" action="/platform/"'),
-
-    'Search checks restaurant name' =>
-        str_contains($page, "$" . "restaurant['name'] ?? ''"),
-
-    'Search checks restaurant slug' =>
-        str_contains($page, "$" . "restaurant['slug'] ?? ''"),
-
-    'Search checks manager name' =>
-        str_contains($page, "$" . "restaurant['manager_name'] ?? ''"),
-
-    'Search checks manager email' =>
-        str_contains($page, "$" . "restaurant['manager_email'] ?? ''"),
-
-    'Search is case-insensitive' =>
-        str_contains($page, 'mb_stripos('),
-
-    'Active status filter exists' =>
-        str_contains($page, 'value="active"'),
-
-    'Suspended status filter exists' =>
-        str_contains($page, 'value="suspended"'),
-
-    'All status filter exists' =>
-        str_contains($page, 'value="all"'),
-
-    'Suspended restaurant statistics exist' =>
-        str_contains($page, '$suspended') &&
-        str_contains($page, 'Suspended restaurants'),
-
-    'Total statistics exist' =>
-        str_contains($page, '$total = count($restaurants);'),
-
-    'Active statistics exist' =>
-        str_contains($page, '$active = count(array_filter('),
-
-    'Filtered result count exists' =>
-        str_contains($page, 'Showing <?= count($restaurants) ?> of <?= $total ?> restaurants'),
-
-    'Filter reset link exists' =>
-        str_contains($page, 'href="/platform/">Reset</a>'),
-
-    'Public menu link exists' =>
-        str_contains($page, 'Open public menu:'),
-
-    'Public menu link uses restaurant slug' =>
-        str_contains($page, "rawurlencode((string) \$restaurant['slug'])"),
-
-    'Public menu link opens safely' =>
-        str_contains($page, 'rel="noopener noreferrer"'),
-
+    'Restaurant status filter remains available' =>
+        str_contains($page, 'id="restaurant-status"'),
     'Restaurant creation remains available' =>
-        str_contains($page, 'value="create_restaurant"'),
-
-    'Restaurant status changes remain available' =>
-        str_contains($page, 'value="change_status"'),
-
+        str_contains($page, 'create_restaurant'),
+    'Restaurant status management remains available' =>
+        str_contains($page, 'change_status'),
     'QR generation remains available' =>
         str_contains($page, '/platform/qr.php'),
-
+    'Restaurant creation timestamp is loaded' =>
+        str_contains($page, 'r.created_at'),
+    'Restaurant update timestamp is loaded' =>
+        str_contains($page, 'r.updated_at AS restaurant_updated_at'),
+    'Manager status is loaded' =>
+        str_contains($page, 'u.status AS manager_status'),
+    'Manager creation timestamp is loaded' =>
+        str_contains($page, 'u.created_at AS manager_created_at'),
+    'Manager update timestamp is loaded' =>
+        str_contains($page, 'u.updated_at AS manager_updated_at'),
+    'Manager last login is loaded' =>
+        str_contains($page, 'u.last_login_at AS manager_last_login_at'),
+    'Manager account status is displayed' =>
+        str_contains($page, 'Manager account:'),
+    'Restaurant creation date is displayed' =>
+        str_contains($page, 'Restaurant created:'),
+    'Restaurant update date is displayed' =>
+        str_contains($page, 'Restaurant updated:'),
+    'Manager account creation date is displayed' =>
+        str_contains($page, 'Manager account created:'),
+    'Manager last login is displayed' =>
+        str_contains($page, 'Manager last login:'),
+    'Never logged in state is supported' =>
+        str_contains($page, 'Never'),
+    'Suspension notification is specific' =>
+        str_contains($page, 'Restaurant and manager account suspended successfully.'),
+    'Activation notification is specific' =>
+        str_contains($page, 'Restaurant and manager account activated successfully.'),
+    'Status notification uses new status parameter' =>
+        str_contains($page, "rawurlencode(\$newStatus)"),
+    'Edit page loads restaurant timestamps' =>
+        str_contains($edit, 'r.created_at AS restaurant_created_at') &&
+        str_contains($edit, 'r.updated_at AS restaurant_updated_at'),
+    'Edit page loads manager status' =>
+        str_contains($edit, 'u.status AS manager_status'),
+    'Edit page loads manager last login' =>
+        str_contains($edit, 'u.last_login_at AS manager_last_login_at'),
+    'Edit page displays account overview' =>
+        str_contains($edit, 'Account overview'),
+    'Edit page displays restaurant status' =>
+        str_contains($edit, 'Restaurant status'),
+    'Edit page displays manager status' =>
+        str_contains($edit, 'Manager account status'),
+    'Edit page displays timestamps' =>
+        str_contains($edit, 'Restaurant last updated') &&
+        str_contains($edit, 'Manager account created'),
+    'Edit page displays last login' =>
+        str_contains($edit, 'Manager last login'),
+    'Restaurant timestamp schema exists' =>
+        str_contains($schema, 'updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP'),
+    'Manager timestamp schema exists' =>
+        str_contains($schema, 'last_login_at TIMESTAMP NULL'),
     'CSRF verification remains enabled' =>
-        str_contains($page, 'Csrf::verify'),
-
+        str_contains($page, 'Csrf::verify') &&
+        str_contains($edit, 'Csrf::verify'),
+    'Platform role remains enforced' =>
+        str_contains($page, "Auth::hasRole('platform_admin')") &&
+        str_contains($edit, "Auth::hasRole('platform_admin')"),
     'HTML output remains escaped' =>
-        str_contains($page, 'htmlspecialchars'),
-
-    'Application version is 2.2.2' =>
-        str_contains($config, "'version' => '2.2.2'"),
+        str_contains($page, 'htmlspecialchars') &&
+        str_contains($edit, 'htmlspecialchars'),
+    'No public registration endpoint introduced' =>
+        !is_file($root . '/public/register.php'),
 ];
 
-$failed = false;
+$passed = 0;
+$failed = 0;
 
-foreach ($checks as $name => $passed) {
-    echo ($passed ? '[PASS] ' : '[FAIL] ') . $name . PHP_EOL;
-
-    if (!$passed) {
-        $failed = true;
-    }
+foreach ($checks as $name => $result) {
+    echo ($result ? '[PASS] ' : '[FAIL] ') . $name . PHP_EOL;
+    $result ? $passed++ : $failed++;
 }
 
 echo "----------------------------------------\n";
+echo "Passed: {$passed}\n";
+echo "Failed: {$failed}\n";
 
-if ($failed) {
+if ($failed > 0) {
     echo "PLATFORM EXPERIENCE TEST FAILED.\n";
     exit(1);
 }

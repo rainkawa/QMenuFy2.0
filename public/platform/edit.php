@@ -46,9 +46,15 @@ $statement = $pdo->prepare(
         r.address,
         r.default_language,
         r.status,
+        r.created_at AS restaurant_created_at,
+        r.updated_at AS restaurant_updated_at,
         u.id AS manager_id,
         u.name AS manager_name,
-        u.email AS manager_email
+        u.email AS manager_email,
+        u.status AS manager_status,
+        u.created_at AS manager_created_at,
+        u.updated_at AS manager_updated_at,
+        u.last_login_at AS manager_last_login_at
      FROM restaurants r
      LEFT JOIN users u
         ON u.restaurant_id = r.id
@@ -369,6 +375,62 @@ $csrfToken = Csrf::token();
                    value="<?= management_e($csrfToken) ?>">
 
             <section class="section">
+                <h2>Account overview</h2>
+
+                <div class="grid">
+                    <div class="field">
+                        <label>Restaurant status</label>
+                        <p class="muted">
+                            <?= management_e($restaurant['status']) ?>
+                        </p>
+                    </div>
+
+                    <div class="field">
+                        <label>Manager account status</label>
+                        <p class="muted">
+                            <?= management_e($restaurant['manager_status'] ?? 'Not assigned') ?>
+                        </p>
+                    </div>
+
+                    <div class="field">
+                        <label>Restaurant created</label>
+                        <p class="muted">
+                            <?= management_e(date('Y-m-d H:i', strtotime((string) $restaurant['restaurant_created_at']))) ?>
+                        </p>
+                    </div>
+
+                    <div class="field">
+                        <label>Restaurant last updated</label>
+                        <p class="muted">
+                            <?= management_e(date('Y-m-d H:i', strtotime((string) $restaurant['restaurant_updated_at']))) ?>
+                        </p>
+                    </div>
+
+                    <div class="field">
+                        <label>Manager account created</label>
+                        <p class="muted">
+                            <?php if (!empty($restaurant['manager_created_at'])): ?>
+                                <?= management_e(date('Y-m-d H:i', strtotime((string) $restaurant['manager_created_at']))) ?>
+                            <?php else: ?>
+                                Not available
+                            <?php endif; ?>
+                        </p>
+                    </div>
+
+                    <div class="field">
+                        <label>Manager last login</label>
+                        <p class="muted">
+                            <?php if (!empty($restaurant['manager_last_login_at'])): ?>
+                                <?= management_e(date('Y-m-d H:i', strtotime((string) $restaurant['manager_last_login_at']))) ?>
+                            <?php else: ?>
+                                Never
+                            <?php endif; ?>
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section">
                 <h2>Restaurant information</h2>
 
                 <div class="field">
@@ -460,7 +522,7 @@ $csrfToken = Csrf::token();
         </form>
     </section>
 
-    <footer>QMenuFy 2.2.0 · Platform management</footer>
+    <footer>QMenuFy 2.2.4 · Platform management</footer>
 </main>
 </body>
 </html>
