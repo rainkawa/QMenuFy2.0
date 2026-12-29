@@ -666,6 +666,13 @@ $csrfToken = Csrf::token();
                         <span class="status"><?= e($restaurant['status']) ?></span>
                     </p>
 
+                    <p>
+                        <a class="menu-link"
+                           href="/platform/edit.php?id=<?= (int) $restaurant['id'] ?>">
+                            Edit restaurant and manager
+                        </a>
+                    </p>
+
                     <div class="actions">
                         <?php
                         $qrPath = dirname(__DIR__) .
@@ -718,7 +725,7 @@ $csrfToken = Csrf::token();
         </section>
     </section>
 
-    <footer>QMenuFy 2.1.8 · Platform administration · <a href="/privacy.php">Privacy</a> · <a href="/terms.php">Terms</a></footer>
+    <footer>QMenuFy 2.1.9 · Platform administration · <a href="/privacy.php">Privacy</a> · <a href="/terms.php">Terms</a></footer>
 </main>
 </body>
 </html>

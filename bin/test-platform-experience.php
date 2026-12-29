@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 echo "========================================\n";
-echo " QMenuFy 2.1.5 PLATFORM EXPERIENCE TEST\n";
+echo " QMenuFy 2.1.9 PLATFORM EXPERIENCE TEST\n";
 echo "========================================\n";
 
 $root = dirname(__DIR__);
@@ -94,8 +94,8 @@ $checks = [
     'HTML output remains escaped' =>
         str_contains($page, 'htmlspecialchars'),
 
-    'Application version is 2.1.5' =>
-        str_contains($config, "'version' => '2.1.6'"),
+    'Application version is 2.1.9' =>
+        str_contains($config, "'version' => '2.1.9'"),
 ];
 
 $failed = false;
