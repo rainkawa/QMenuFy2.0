@@ -285,7 +285,7 @@ $qrExists = is_file($qrFile);
             <p><a href="/admin/products.php">Manage products</a></p>
             <p><a href="/admin/translations.php">Manage translations</a></p>
             <p><a href="/admin/settings.php">Restaurant settings</a></p>
-            <p><a href="/menu.php?slug=<?= rawurlencode($restaurant['slug']) ?>" target="_blank" rel="noopener">Open public menu</a></p>
+            <p><a href="/<?= rawurlencode($restaurant['slug']) ?>" target="_blank" rel="noopener">Open public menu</a></p>
         </section>
 
         <section class="section">
@@ -298,7 +298,7 @@ $qrExists = is_file($qrFile);
 
             <div class="info-row">
                 <span class="muted">Public menu address</span>
-                <strong>/menu.php?slug=<?= e($restaurant['slug']) ?></strong>
+                <strong>/<?= e($restaurant['slug']) ?></strong>
             </div>
 
             <div class="info-row">
@@ -343,7 +343,7 @@ $qrExists = is_file($qrFile);
         </section>
     </section>
 
-    <footer>QMenuFy 2.1.8 · Restaurant administration · <a href="/privacy.php">Privacy</a> · <a href="/terms.php">Terms</a></footer>
+    <footer>QMenuFy 2.2.0 · Restaurant administration · <a href="/privacy.php">Privacy</a> · <a href="/terms.php">Terms</a></footer>
 </main>
 </body>
 </html>

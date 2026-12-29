@@ -6,6 +6,7 @@ require dirname(__DIR__) . '/app/bootstrap.php';
 
 use QMenuFy\Core\Auth;
 use QMenuFy\Core\Csrf;
+use QMenuFy\Core\LoginRateLimiter;
 
 if (Auth::check()) {
     header('Location: /');
@@ -20,8 +21,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $email = trim((string) ($_POST['email'] ?? ''));
         $password = (string) ($_POST['password'] ?? '');
+        $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+        $rateLimitKey = LoginRateLimiter::key($email, $ip);
 
-        if (
+        try {
+            $remaining = LoginRateLimiter::remaining($rateLimitKey);
+
+            if ($remaining > 0) {
+                $error = 'Too many failed attempts. Try again later.';
+            }
+        } catch (Throwable $exception) {
+            error_log($exception->getMessage());
+            $error = 'Unable to sign in. Please try again later.';
+        }
+
+        if ($error !== null) {
+            // Rate limit or storage error.
+        } elseif (
             !filter_var($email, FILTER_VALIDATE_EMAIL) ||
             $password === '' ||
             strlen($email) > 190
@@ -30,10 +46,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             try {
                 if (Auth::attempt($email, $password)) {
+                    LoginRateLimiter::clear($rateLimitKey);
                     header('Location: /');
                     exit;
                 }
 
+                LoginRateLimiter::failed($rateLimitKey);
                 $error = 'Invalid email or password.';
             } catch (Throwable $exception) {
                 error_log($exception->getMessage());

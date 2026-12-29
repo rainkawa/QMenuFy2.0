@@ -1,39 +1,90 @@
-# QMenuFy 2.0
+# QMenuFy 2.2.0
 
-Lightweight QR digital menu platform.
+QMenuFy is a lightweight QR digital menu platform for restaurants.
 
 ## Technology
+
 - PHP 8+
 - MariaDB
 - PDO
 - HTML, CSS and Vanilla JavaScript
 
-## Development server
+## Features
 
-Run from the project root:
+- Platform-managed restaurant accounts
+- Restaurant-specific public menu URLs
+- QR code management by platform administrators
+- Product and category management
+- Product images
+- Albanian, English, Turkish and German translations
+- Restaurant-specific data isolation
+- WhatsApp and email support
+
+## Requirements
+
+- PHP 8.1 or newer
+- MariaDB 10.5+ or compatible MySQL
+- PDO MySQL extension
+- Fileinfo extension
+- Mbstring extension
+- Apache with mod_rewrite, or compatible web server
+
+## Development
+
+From the project root:
 
     php -S 127.0.0.1:8000 -t public public/router.php
 
-Open http://127.0.0.1:8000
+Open:
 
-## Restaurant menu URLs
+    http://127.0.0.1:8000
 
-Restaurant menus use clean URLs:
-https://example.com/restaurant-slug
+## Database setup
 
-Apache hosting uses public/.htaccess.
-The PHP development server uses public/router.php.
+1. Create a MariaDB database.
+2. Import `database/schema.sql`.
+3. Copy `config/database.example.php` to `config/database.php`.
+4. Set the database credentials in `config/database.php`.
+
+The real `config/database.php` file must never be committed.
 
 ## Public URL configuration
 
-Set public_base_url in config/app.php to the HTTPS origin.
+Set `public_base_url` in `config/app.php` to the HTTPS origin.
+
+Example:
+
+    'public_base_url' => 'https://example.com',
+
 Do not include a path, query string or fragment.
 
-## Database
+## Production deployment
 
-Configure config/database.php.
-Start MariaDB and import database/schema.sql.
+- Point the web server document root to the `public/` directory.
+- Enable HTTPS.
+- Enable Apache rewrite rules if using Apache.
+- Configure PHP error logging.
+- Set `environment` to `production` in `config/app.php`.
+- Set the correct `public_base_url`.
+- Keep `config/database.php` outside version control.
+- Ensure the project root `storage/` directory is writable by PHP.
+- Ensure `public/uploads/` is writable by PHP.
+- Never expose the project root, database credentials or log files publicly.
+- Configure regular database and uploaded-file backups.
+
+For Nginx, configure equivalent clean URL routing and deny PHP execution in upload directories. `.htaccess` is not read by Nginx.
+
+## Login protection
+
+Failed login attempts are rate-limited per IP and email combination.
+Rate limit data is stored in the project-level `storage/` directory, outside `public/`.
+
+## Support
+
+WhatsApp: +383 49 317 381
+
+Email: info@qmenufy.com
 
 ## Version
 
-2.0.10 - QR and clean URL completion.
+2.2.0 - Launch preparation.

@@ -74,7 +74,7 @@ try {
             'method' => 'GET',
             'timeout' => 25,
             'follow_location' => 0,
-            'header' => "User-Agent: QMenuFy/2.0.10\r\n",
+            'header' => "User-Agent: QMenuFy/2.2.0\r\n",
         ],
         'ssl' => [
             'verify_peer' => true,

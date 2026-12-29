@@ -3,3 +3,6 @@
 /.env
 *.log
 .DS_Store
+
+# Runtime login rate-limit data
+/storage/rate-limit/

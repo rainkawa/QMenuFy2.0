@@ -41,5 +41,6 @@ require_once __DIR__ . '/Core/Auth.php';
 require_once __DIR__ . '/Core/Csrf.php';
 require_once __DIR__ . '/Core/PublicUrl.php';
 require_once __DIR__ . '/Core/ProductImage.php';
+require_once __DIR__ . '/Core/LoginRateLimiter.php';
 
 return require dirname(__DIR__) . '/config/app.php';

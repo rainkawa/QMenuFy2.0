@@ -309,6 +309,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException('Invalid product ID.');
             }
 
+            $find = $pdo->prepare(
+                'SELECT image_path
+                 FROM products
+                 WHERE id = :id
+                   AND restaurant_id = :restaurant_id
+                 LIMIT 1'
+            );
+
+            $find->execute([
+                'id' => $id,
+                'restaurant_id' => $restaurantId,
+            ]);
+
+            $product = $find->fetch();
+
+            if (!$product) {
+                throw new RuntimeException('Product not found.');
+            }
+
             $delete = $pdo->prepare(
                 'DELETE FROM products
                  WHERE id = :id
@@ -323,6 +342,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($delete->rowCount() !== 1) {
                 throw new RuntimeException('Product not found.');
             }
+
+            ProductImage::delete(
+                $product['image_path'] ?? null,
+                $restaurantId
+            );
 
             header('Location: /admin/products.php?deleted=1');
             exit;
