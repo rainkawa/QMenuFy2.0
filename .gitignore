@@ -6,3 +6,6 @@
 
 # Runtime login rate-limit data
 /storage/rate-limit/
+
+/public/uploads/qr/*.png
+/public/uploads/qr/*.tmp

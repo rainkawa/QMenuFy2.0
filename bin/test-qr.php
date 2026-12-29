@@ -9,7 +9,7 @@ use QMenuFy\Core\PublicUrl;
 use QMenuFy\Core\QrCode;
 
 echo "========================================\n";
-echo " QMenuFy 2.2.1 LOCAL QR TEST\n";
+echo " QMenuFy 2.2.1.1 LOCAL QR TEST\n";
 echo "========================================\n";
 
 $root = dirname(__DIR__);
@@ -31,6 +31,8 @@ $adminPage = file_get_contents($admin);
 $bootstrapCode = file_get_contents($bootstrap);
 $configCode = file_get_contents($config);
 $serviceCode = file_get_contents($service);
+$gitignoreCode = file_get_contents($root . '/.gitignore');
+
 
 $passed = 0;
 $failed = 0;
@@ -48,8 +50,8 @@ function check(string $name, bool $result): void
     }
 }
 
-check('Application version is 2.2.1',
-    str_contains($configCode, "'version' => '2.2.1'"));
+check('Application version is 2.2.1.1',
+    str_contains($configCode, "'version' => '2.2.1.1'"));
 
 check('Local QR encoder library exists', is_file($library));
 check('QR encoder license exists', is_file($license));
@@ -108,6 +110,18 @@ check('Restaurant panel only downloads QR',
 
 check('Platform panel can generate QR',
     str_contains($platformPage, '/platform/qr.php'));
+
+check('Generated QR PNG files are ignored by Git',
+    str_contains($gitignoreCode, '/public/uploads/qr/*.png'));
+
+check('Temporary QR files are ignored by Git',
+    str_contains($gitignoreCode, '/public/uploads/qr/*.tmp'));
+
+check('Restaurant dashboard footer shows current version',
+    str_contains($adminPage, 'QMenuFy 2.2.1.1 · Restaurant administration'));
+
+check('Platform dashboard footer shows current version',
+    str_contains($platformPage, 'QMenuFy 2.2.1.1 · Platform administration'));
 
 check('Platform page offers print-ready download',
     str_contains($platformPage, 'download='));

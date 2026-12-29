@@ -1,4 +1,4 @@
-# QMenuFy 2.2.1
+# QMenuFy 2.2.1.1
 
 QMenuFy is a lightweight QR digital menu platform for restaurants.
 
@@ -106,4 +106,4 @@ Email: info@qmenufy.com
 
 ## Version
 
-2.2.1 - Local QR generation and print-ready PNG output.
+2.2.1.1 - Local QR generation and print-ready PNG output.

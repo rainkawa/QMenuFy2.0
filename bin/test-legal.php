@@ -16,7 +16,7 @@ $app = require $root . '/config/app.php';
 $privacyPath = $root . '/public/privacy.php';
 $termsPath = $root . '/public/terms.php';
 
-check('Application version is 2.2.0', ($app['version'] ?? null) === '2.2.0');
+check('Application version is 2.2.1.1', ($app['version'] ?? null) === '2.2.1.1');
 check('Privacy page exists', is_file($privacyPath));
 check('Terms page exists', is_file($termsPath));
 
