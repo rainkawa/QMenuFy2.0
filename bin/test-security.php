@@ -45,6 +45,20 @@ $checks = [
         str_contains($auth, "restaurant_status'] !== 'active'"),
     'Restaurant login checks restaurant status' =>
         str_contains($auth, 'isRestaurantActive'),
+    'Platform admin login rejects restaurant assignment' =>
+        (
+            ($attemptStart = strpos($auth, 'public static function attempt(')) !== false &&
+            ($attemptEnd = strpos($auth, 'private static function isRestaurantActive(')) !== false &&
+            $attemptEnd > $attemptStart &&
+            str_contains(
+                substr($auth, $attemptStart, $attemptEnd - $attemptStart),
+                "\$user['role'] === 'platform_admin'"
+            ) &&
+            str_contains(
+                substr($auth, $attemptStart, $attemptEnd - $attemptStart),
+                "\$user['restaurant_id'] !== null"
+            )
+        ),
     'Session data is cleared on logout' =>
         str_contains($auth, '$_SESSION = [];'),
     'Session is destroyed on logout' =>

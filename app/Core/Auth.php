@@ -39,6 +39,10 @@ final class Auth
             (
                 $user['role'] === 'restaurant' &&
                 $user['restaurant_id'] === null
+            ) ||
+            (
+                $user['role'] === 'platform_admin' &&
+                $user['restaurant_id'] !== null
             )
         ) {
             return false;
