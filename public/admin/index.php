@@ -341,6 +341,12 @@ $csrfToken = Csrf::token();
         </div>
 
         <section class="section">
+            <h2>Menu management</h2>
+            <p class="muted">Manage your restaurant menu categories.</p>
+            <a href="/admin/categories.php">Manage categories</a>
+        </section>
+
+        <section class="section">
             <h2>Restaurant information</h2>
 
             <div class="info-row">
@@ -415,7 +421,7 @@ $csrfToken = Csrf::token();
         </section>
     </section>
 
-    <footer>QMenuFy 2.0.3 · Restaurant administration</footer>
+    <footer>QMenuFy 2.0.4 · Restaurant administration</footer>
 </main>
 </body>
 </html>

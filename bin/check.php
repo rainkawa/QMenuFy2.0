@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 echo "====================================\n";
-echo " QMenuFy 2.0.3 SYSTEM CHECK\n";
+echo " QMenuFy 2.0.4 SYSTEM CHECK\n";
 echo "====================================\n";
 
 $checks = [
@@ -17,15 +17,16 @@ $checks = [
     'Logout endpoint' => is_file(__DIR__ . '/../public/logout.php'),
     'Platform dashboard' => is_file(__DIR__ . '/../public/platform/index.php'),
     'Restaurant dashboard' => is_file(__DIR__ . '/../public/admin/index.php'),
+    'Category management page' => is_file(__DIR__ . '/../public/admin/categories.php'),
     'Admin creation CLI' => is_file(__DIR__ . '/create-admin.php'),
     'Restaurant panel test' => is_file(__DIR__ . '/test-restaurant-panel.php'),
+    'Category management test' => is_file(__DIR__ . '/test-categories.php'),
 ];
 
 $failed = false;
 
 foreach ($checks as $name => $passed) {
     echo ($passed ? '[PASS] ' : '[FAIL] ') . $name . PHP_EOL;
-
     if (!$passed) {
         $failed = true;
     }
