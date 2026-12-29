@@ -692,6 +692,12 @@ $csrfToken = Csrf::token();
                             <?= e(date('Y-m-d H:i', strtotime((string) $restaurant['manager_created_at']))) ?>
                         </p>
                     <?php endif; ?>
+                    <?php if (!empty($restaurant['manager_updated_at'])): ?>
+                        <p class="muted">
+                            Manager account updated:
+                            <?= e(date('Y-m-d H:i', strtotime((string) $restaurant['manager_updated_at']))) ?>
+                        </p>
+                    <?php endif; ?>
                     <p class="muted">
                         Manager last login:
                         <?php if (!empty($restaurant['manager_last_login_at'])): ?>
@@ -773,7 +779,7 @@ $csrfToken = Csrf::token();
         </section>
     </section>
 
-    <footer>QMenuFy 2.2.4 · Platform administration · <a href="/privacy.php">Privacy</a> · <a href="/terms.php">Terms</a></footer>
+    <footer>QMenuFy 2.2.4.1 · Platform administration · <a href="/privacy.php">Privacy</a> · <a href="/terms.php">Terms</a></footer>
 </main>
 </body>
 </html>

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 echo "========================================\n";
-echo " QMenuFy 2.2.4 MENU DISPLAY SETTINGS REGRESSION TEST\n";
+echo " QMenuFy 2.2.4.1 MENU DISPLAY SETTINGS REGRESSION TEST\n";
 echo "========================================\n";
 
 $root = dirname(__DIR__);
@@ -15,8 +15,8 @@ $schema = file_get_contents($root . '/database/schema.sql');
 $migration = file_get_contents($root . '/database/migrate-2.2.3.sql');
 
 $checks = [
-    'Application version is 2.2.4' =>
-        str_contains($config, "'version' => '2.2.4'"),
+    'Application version is 2.2.4.1' =>
+        str_contains($config, "'version' => '2.2.4.1'"),
 
     'Currency column exists' =>
         str_contains($schema, 'currency_code CHAR(3)'),

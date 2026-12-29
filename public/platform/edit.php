@@ -418,6 +418,17 @@ $csrfToken = Csrf::token();
                     </div>
 
                     <div class="field">
+                        <label>Manager account last updated</label>
+                        <p class="muted">
+                            <?php if (!empty($restaurant['manager_updated_at'])): ?>
+                                <?= management_e(date('Y-m-d H:i', strtotime((string) $restaurant['manager_updated_at']))) ?>
+                            <?php else: ?>
+                                Not available
+                            <?php endif; ?>
+                        </p>
+                    </div>
+
+                    <div class="field">
                         <label>Manager last login</label>
                         <p class="muted">
                             <?php if (!empty($restaurant['manager_last_login_at'])): ?>
@@ -522,7 +533,7 @@ $csrfToken = Csrf::token();
         </form>
     </section>
 
-    <footer>QMenuFy 2.2.4 · Platform management</footer>
+    <footer>QMenuFy 2.2.4.1 · Platform management</footer>
 </main>
 </body>
 </html>

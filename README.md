@@ -1,4 +1,4 @@
-# QMenuFy 2.2.4
+# QMenuFy 2.2.4.1
 
 QMenuFy is a lightweight QR digital menu platform for restaurants.
 
@@ -110,4 +110,4 @@ Email: info@qmenufy.com
 
 ## Version
 
-2.2.4 - Platform experience, account status and activity timestamps.
+2.2.4.1 - Platform account activity details, timestamp display and maintenance fixes.

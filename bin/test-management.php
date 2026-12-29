@@ -24,8 +24,8 @@ $platform = file_get_contents($platformPath);
 $config = file_get_contents($configPath);
 
 $checks = [
-    'Application version is 2.2.4' =>
-        str_contains($config, "'version' => '2.2.4'"),
+    'Application version is 2.2.4.1' =>
+        str_contains($config, "'version' => '2.2.4.1'"),
 
     'Management page exists' =>
         is_file($editPath),

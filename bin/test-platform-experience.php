@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 echo "========================================\n";
-echo " QMenuFy 2.2.4 PLATFORM EXPERIENCE TEST\n";
+echo " QMenuFy 2.2.4.1 PLATFORM EXPERIENCE TEST\n";
 echo "========================================\n";
 
 $root = dirname(__DIR__);
@@ -13,8 +13,8 @@ $config = file_get_contents($root . '/config/app.php');
 $schema = file_get_contents($root . '/database/schema.sql');
 
 $checks = [
-    'Application version is 2.2.4' =>
-        str_contains($config, "'version' => '2.2.4'"),
+    'Application version is 2.2.4.1' =>
+        str_contains($config, "'version' => '2.2.4.1'"),
     'Restaurant search remains available' =>
         str_contains($page, 'id="restaurant-search"'),
     'Restaurant status filter remains available' =>
@@ -45,6 +45,8 @@ $checks = [
         str_contains($page, 'Restaurant updated:'),
     'Manager account creation date is displayed' =>
         str_contains($page, 'Manager account created:'),
+    'Manager account update date is displayed' =>
+        str_contains($page, 'Manager account updated:'),
     'Manager last login is displayed' =>
         str_contains($page, 'Manager last login:'),
     'Never logged in state is supported' =>
@@ -54,7 +56,7 @@ $checks = [
     'Activation notification is specific' =>
         str_contains($page, 'Restaurant and manager account activated successfully.'),
     'Status notification uses new status parameter' =>
-        str_contains($page, "rawurlencode(\$newStatus)"),
+        str_contains($page, 'rawurlencode($newStatus)'),
     'Edit page loads restaurant timestamps' =>
         str_contains($edit, 'r.created_at AS restaurant_created_at') &&
         str_contains($edit, 'r.updated_at AS restaurant_updated_at'),
@@ -71,6 +73,8 @@ $checks = [
     'Edit page displays timestamps' =>
         str_contains($edit, 'Restaurant last updated') &&
         str_contains($edit, 'Manager account created'),
+    'Edit page displays manager update timestamp' =>
+        str_contains($edit, 'Manager account last updated'),
     'Edit page displays last login' =>
         str_contains($edit, 'Manager last login'),
     'Restaurant timestamp schema exists' =>
