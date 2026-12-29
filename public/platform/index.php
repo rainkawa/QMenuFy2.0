@@ -1,0 +1,541 @@
+<?php
+
+declare(strict_types=1);
+
+require dirname(__DIR__, 2) . '/app/bootstrap.php';
+
+use QMenuFy\Core\Auth;
+use QMenuFy\Core\Csrf;
+use QMenuFy\Core\Database;
+
+if (!Auth::hasRole('platform_admin')) {
+    if (Auth::check()) {
+        http_response_code(403);
+        exit('Access denied.');
+    }
+
+    header('Location: /login.php');
+    exit;
+}
+
+$pdo = Database::connection();
+$error = null;
+$success = null;
+
+function e(mixed $value): string
+{
+    return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!Csrf::verify($_POST['_csrf_token'] ?? null)) {
+        http_response_code(403);
+        exit('Invalid security token.');
+    }
+
+    $action = $_POST['action'] ?? '';
+
+    try {
+        if ($action === 'create_restaurant') {
+            $restaurantName = trim((string) ($_POST['restaurant_name'] ?? ''));
+            $slug = strtolower(trim((string) ($_POST['slug'] ?? '')));
+            $description = trim((string) ($_POST['description'] ?? ''));
+            $phone = trim((string) ($_POST['phone'] ?? ''));
+            $address = trim((string) ($_POST['address'] ?? ''));
+            $defaultLanguage = (string) ($_POST['default_language'] ?? 'sq');
+
+            $managerName = trim((string) ($_POST['manager_name'] ?? ''));
+            $email = strtolower(trim((string) ($_POST['email'] ?? '')));
+            $password = (string) ($_POST['password'] ?? '');
+
+            if (
+                $restaurantName === '' ||
+                strlen($restaurantName) > 150
+            ) {
+                throw new RuntimeException('Invalid restaurant name.');
+            }
+
+            if (
+                !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug) ||
+                strlen($slug) > 180
+            ) {
+                throw new RuntimeException(
+                    'Slug must contain lowercase letters, numbers and hyphens.'
+                );
+            }
+
+            if (
+                $managerName === '' ||
+                mb_strlen($managerName) > 120
+            ) {
+                throw new RuntimeException('Invalid manager name.');
+            }
+
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 190) {
+                throw new RuntimeException('Invalid email address.');
+            }
+
+            if (strlen($password) < 12) {
+                throw new RuntimeException(
+                    'Password must contain at least 12 characters.'
+                );
+            }
+
+            if (!in_array($defaultLanguage, ['sq', 'en', 'tr', 'de'], true)) {
+                throw new RuntimeException('Invalid default language.');
+            }
+
+            if (strlen($description) > 10000 || strlen($phone) > 30 || strlen($address) > 255) {
+                throw new RuntimeException('One or more fields are too long.');
+            }
+
+            $pdo->beginTransaction();
+
+            $restaurantCheck = $pdo->prepare(
+                'SELECT id FROM restaurants WHERE slug = :slug LIMIT 1'
+            );
+            $restaurantCheck->execute(['slug' => $slug]);
+
+            if ($restaurantCheck->fetch()) {
+                throw new RuntimeException('This restaurant slug is already in use.');
+            }
+
+            $userCheck = $pdo->prepare(
+                'SELECT id FROM users WHERE email = :email LIMIT 1'
+            );
+            $userCheck->execute(['email' => $email]);
+
+            if ($userCheck->fetch()) {
+                throw new RuntimeException('This email address is already registered.');
+            }
+
+            $restaurantInsert = $pdo->prepare(
+                'INSERT INTO restaurants
+                    (name, slug, description, phone, address, default_language, status)
+                 VALUES
+                    (:name, :slug, :description, :phone, :address, :language, "active")'
+            );
+
+            $restaurantInsert->execute([
+                'name' => $restaurantName,
+                'slug' => $slug,
+                'description' => $description !== '' ? $description : null,
+                'phone' => $phone !== '' ? $phone : null,
+                'address' => $address !== '' ? $address : null,
+                'language' => $defaultLanguage,
+            ]);
+
+            $restaurantId = (int) $pdo->lastInsertId();
+
+            $userInsert = $pdo->prepare(
+                'INSERT INTO users
+                    (restaurant_id, name, email, password_hash, role, status)
+                 VALUES
+                    (:restaurant_id, :name, :email, :password_hash, "restaurant", "active")'
+            );
+
+            $userInsert->execute([
+                'restaurant_id' => $restaurantId,
+                'name' => $managerName,
+                'email' => $email,
+                'password_hash' => password_hash($password, PASSWORD_DEFAULT),
+            ]);
+
+            $pdo->commit();
+
+            header('Location: /platform/?created=1');
+            exit;
+        }
+
+        if ($action === 'change_status') {
+            $restaurantId = filter_var(
+                $_POST['restaurant_id'] ?? null,
+                FILTER_VALIDATE_INT
+            );
+
+            $newStatus = (string) ($_POST['status'] ?? '');
+
+            if (!$restaurantId || !in_array($newStatus, ['active', 'suspended'], true)) {
+                throw new RuntimeException('Invalid restaurant status request.');
+            }
+
+            $pdo->beginTransaction();
+
+            $updateRestaurant = $pdo->prepare(
+                'UPDATE restaurants SET status = :status WHERE id = :id'
+            );
+
+            $updateRestaurant->execute([
+                'status' => $newStatus,
+                'id' => $restaurantId,
+            ]);
+
+            if ($updateRestaurant->rowCount() === 0) {
+                $exists = $pdo->prepare(
+                    'SELECT id FROM restaurants WHERE id = :id'
+                );
+                $exists->execute(['id' => $restaurantId]);
+
+                if (!$exists->fetch()) {
+                    throw new RuntimeException('Restaurant not found.');
+                }
+            }
+
+            $updateUsers = $pdo->prepare(
+                'UPDATE users
+                 SET status = :status
+                 WHERE restaurant_id = :restaurant_id
+                   AND role = "restaurant"'
+            );
+
+            $updateUsers->execute([
+                'status' => $newStatus,
+                'restaurant_id' => $restaurantId,
+            ]);
+
+            $pdo->commit();
+
+            header('Location: /platform/?updated=1');
+            exit;
+        }
+
+        throw new RuntimeException('Unknown action.');
+    } catch (Throwable $exception) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+
+        if ($exception instanceof PDOException) {
+            error_log($exception->getMessage());
+            $error = 'Database operation failed. Check the supplied information.';
+        } else {
+            $error = $exception->getMessage();
+        }
+    }
+}
+
+if (isset($_GET['created'])) {
+    $success = 'Restaurant and manager account created successfully.';
+} elseif (isset($_GET['updated'])) {
+    $success = 'Restaurant status updated successfully.';
+}
+
+$restaurants = $pdo->query(
+    'SELECT
+        r.id,
+        r.name,
+        r.slug,
+        r.phone,
+        r.address,
+        r.default_language,
+        r.status,
+        r.created_at,
+        u.name AS manager_name,
+        u.email AS manager_email
+     FROM restaurants r
+     LEFT JOIN users u
+        ON u.restaurant_id = r.id
+        AND u.role = "restaurant"
+     ORDER BY r.id DESC'
+)->fetchAll();
+
+$total = count($restaurants);
+$active = count(array_filter(
+    $restaurants,
+    static fn(array $restaurant): bool => $restaurant['status'] === 'active'
+));
+
+$user = Auth::user();
+$csrfToken = Csrf::token();
+
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platform - QMenuFy</title>
+    <link rel="stylesheet" href="/assets/css/app.css">
+    <style>
+        .panel { padding: 28px 0 50px; }
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .panel-header h1 {
+            font-size: 32px;
+            letter-spacing: -1px;
+        }
+        .muted { color: #9999aa; font-size: 13px; }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            margin: 24px 0;
+        }
+        .stat, .section {
+            border: 1px solid #29253a;
+            border-radius: 12px;
+            background: #11101a;
+            padding: 20px;
+        }
+        .stat strong {
+            display: block;
+            margin-top: 8px;
+            font-size: 28px;
+        }
+        .section { margin-top: 20px; }
+        .section h2 { font-size: 20px; margin-top: 0; }
+        .field { margin: 14px 0; }
+        .field label {
+            display: block;
+            margin-bottom: 7px;
+            color: #c4b5fd;
+            font-size: 13px;
+        }
+        .field input, .field textarea, .field select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #383349;
+            border-radius: 8px;
+            background: #09090f;
+            color: white;
+            font: inherit;
+        }
+        .field textarea { min-height: 75px; resize: vertical; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0 14px;
+        }
+        .primary, .small-button {
+            padding: 12px 17px;
+            border: 0;
+            border-radius: 8px;
+            background: #8b5cf6;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .small-button {
+            padding: 8px 11px;
+            font-size: 12px;
+        }
+        .danger { background: #713b48; }
+        .success, .error {
+            margin: 16px 0;
+            padding: 13px;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+        .success { border: 1px solid #286044; color: #86efac; }
+        .error { border: 1px solid #713b48; color: #fca5a5; }
+        .restaurant {
+            padding: 17px 0;
+            border-top: 1px solid #29253a;
+        }
+        .restaurant:first-of-type { border-top: 0; }
+        .restaurant h3 { margin: 0 0 7px; font-size: 17px; }
+        .restaurant p { margin: 5px 0; }
+        .status {
+            display: inline-block;
+            padding: 5px 9px;
+            border: 1px solid #51436e;
+            border-radius: 20px;
+            color: #c4b5fd;
+            font-size: 11px;
+        }
+        .actions { margin-top: 12px; }
+        .actions form { display: inline-block; }
+        .logout {
+            background: transparent;
+            color: #c4b5fd;
+            border: 1px solid #51436e;
+            padding: 9px 13px;
+            border-radius: 8px;
+        }
+        @media(max-width: 560px) {
+            .grid { grid-template-columns: 1fr; }
+            .stats { gap: 8px; }
+            .stat { padding: 14px; }
+            .section { padding: 16px; }
+        }
+    </style>
+</head>
+<body>
+<main class="container">
+    <div class="brand">QMenuFy<span>2.0</span></div>
+
+    <section class="panel">
+        <div class="panel-header">
+            <div>
+                <p class="eyebrow">PLATFORM CONTROL</p>
+                <h1>Dashboard</h1>
+                <p class="muted">
+                    Signed in as <?= e($user['name']) ?>
+                </p>
+            </div>
+
+            <form method="POST" action="/logout.php">
+                <input type="hidden" name="_csrf_token" value="<?= e($csrfToken) ?>">
+                <button class="logout" type="submit">Sign out</button>
+            </form>
+        </div>
+
+        <?php if ($success !== null): ?>
+            <div class="success"><?= e($success) ?></div>
+        <?php endif; ?>
+
+        <?php if ($error !== null): ?>
+            <div class="error"><?= e($error) ?></div>
+        <?php endif; ?>
+
+        <div class="stats">
+            <div class="stat">
+                <span class="muted">Total restaurants</span>
+                <strong><?= $total ?></strong>
+            </div>
+            <div class="stat">
+                <span class="muted">Active restaurants</span>
+                <strong><?= $active ?></strong>
+            </div>
+        </div>
+
+        <section class="section">
+            <h2>Create restaurant</h2>
+            <p class="muted">
+                Create a restaurant and its manager account together.
+            </p>
+
+            <form method="POST" action="/platform/">
+                <input type="hidden" name="_csrf_token" value="<?= e($csrfToken) ?>">
+                <input type="hidden" name="action" value="create_restaurant">
+
+                <div class="grid">
+                    <div class="field">
+                        <label for="restaurant_name">Restaurant name *</label>
+                        <input id="restaurant_name" name="restaurant_name"
+                               maxlength="150" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="slug">Public menu slug *</label>
+                        <input id="slug" name="slug" maxlength="180"
+                               pattern="[a-z0-9]+(-[a-z0-9]+)*"
+                               placeholder="example-restaurant" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="manager_name">Manager name *</label>
+                        <input id="manager_name" name="manager_name"
+                               maxlength="120" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="email">Manager email *</label>
+                        <input id="email" name="email" type="email"
+                               maxlength="190" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="password">Initial password *</label>
+                        <input id="password" name="password" type="password"
+                               minlength="12" autocomplete="new-password" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="default_language">Default language</label>
+                        <select id="default_language" name="default_language">
+                            <option value="sq">Albanian</option>
+                            <option value="en">English</option>
+                            <option value="tr">Turkish</option>
+                            <option value="de">German</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="phone">Phone</label>
+                    <input id="phone" name="phone" maxlength="30">
+                </div>
+
+                <div class="field">
+                    <label for="address">Address</label>
+                    <input id="address" name="address" maxlength="255">
+                </div>
+
+                <div class="field">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description"
+                              maxlength="10000"></textarea>
+                </div>
+
+                <button class="primary" type="submit">
+                    Create restaurant
+                </button>
+            </form>
+        </section>
+
+        <section class="section">
+            <h2>Restaurants</h2>
+            <p class="muted">Manage existing restaurant accounts.</p>
+
+            <?php if (!$restaurants): ?>
+                <p class="muted">No restaurants have been created yet.</p>
+            <?php endif; ?>
+
+            <?php foreach ($restaurants as $restaurant): ?>
+                <article class="restaurant">
+                    <h3><?= e($restaurant['name']) ?></h3>
+                    <p class="muted">
+                        ID: <?= (int) $restaurant['id'] ?>
+                        · Slug: <?= e($restaurant['slug']) ?>
+                    </p>
+                    <p class="muted">
+                        Manager: <?= e($restaurant['manager_name'] ?? 'Not assigned') ?>
+                    </p>
+                    <p class="muted">
+                        Email: <?= e($restaurant['manager_email'] ?? 'Not assigned') ?>
+                    </p>
+                    <p class="muted">
+                        Language: <?= e($restaurant['default_language']) ?>
+                        <?php if ($restaurant['phone']): ?>
+                            · Phone: <?= e($restaurant['phone']) ?>
+                        <?php endif; ?>
+                    </p>
+                    <p>
+                        <span class="status"><?= e($restaurant['status']) ?></span>
+                    </p>
+
+                    <div class="actions">
+                        <form method="POST" action="/platform/">
+                            <input type="hidden" name="_csrf_token" value="<?= e($csrfToken) ?>">
+                            <input type="hidden" name="action" value="change_status">
+                            <input type="hidden" name="restaurant_id"
+                                   value="<?= (int) $restaurant['id'] ?>">
+
+                            <?php if ($restaurant['status'] === 'active'): ?>
+                                <input type="hidden" name="status" value="suspended">
+                                <button class="small-button danger" type="submit">
+                                    Suspend
+                                </button>
+                            <?php else: ?>
+                                <input type="hidden" name="status" value="active">
+                                <button class="small-button" type="submit">
+                                    Activate
+                                </button>
+                            <?php endif; ?>
+                        </form>
+                    </div>
+                </article>
+            <?php endforeach; ?>
+        </section>
+    </section>
+
+    <footer>QMenuFy 2.0.2 · Platform administration</footer>
+</main>
+</body>
+</html>
