@@ -342,12 +342,10 @@ $csrfToken = Csrf::token();
 
         <section class="section">
             <h2>Menu management</h2>
-            <p class="muted">Manage your restaurant menu categories.</p>
-            <a href="/admin/categories.php">Manage categories</a>
-        </section>
-
-            <p class="muted">Manage your restaurant menu products.</p>
-            <a href="/admin/products.php">Manage products</a>
+            <p class="muted">Manage categories and products or open your public menu.</p>
+            <p><a href="/admin/categories.php">Manage categories</a></p>
+            <p><a href="/admin/products.php">Manage products</a></p>
+            <p><a href="/menu.php?slug=<?= rawurlencode($restaurant['slug']) ?>" target="_blank" rel="noopener">Open public menu</a></p>
         </section>
 
         <section class="section">
@@ -360,7 +358,7 @@ $csrfToken = Csrf::token();
 
             <div class="info-row">
                 <span class="muted">Public menu address</span>
-                <strong>/menu/<?= e($restaurant['slug']) ?></strong>
+                <strong>/menu.php?slug=<?= e($restaurant['slug']) ?></strong>
             </div>
 
             <div class="info-row">
@@ -425,7 +423,7 @@ $csrfToken = Csrf::token();
         </section>
     </section>
 
-    <footer>QMenuFy 2.0.4 · Restaurant administration</footer>
+    <footer>QMenuFy 2.0.6 · Restaurant administration</footer>
 </main>
 </body>
 </html>
