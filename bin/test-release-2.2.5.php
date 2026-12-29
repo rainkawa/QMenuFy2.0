@@ -15,11 +15,65 @@ function check(string $label, bool $condition): void
         . $label . PHP_EOL;
 }
 
+function readFileContent(string $relativePath): string
+{
+    global $root;
+
+    $path = $root . '/' . $relativePath;
+
+    if (!is_file($path)) {
+        return '';
+    }
+
+    $content = file_get_contents($path);
+
+    return is_string($content) ? $content : '';
+}
+
 $app = require $root . '/config/app.php';
+
+$qr = readFileContent('app/ThirdParty/phpqrcode.php');
+$home = readFileContent('public/index.php');
+$admin = readFileContent('public/admin/index.php');
+$platform = readFileContent('public/platform/index.php');
+$readme = readFileContent('README.md');
 
 check(
     'Application version is 2.2.5',
     ($app['version'] ?? null) === '2.2.5'
+);
+
+check(
+    'Homepage fallback version is current',
+    str_contains($home, "?? '2.2.5'")
+);
+
+check(
+    'Restaurant dashboard footer is current',
+    str_contains($admin, 'QMenuFy 2.2.5 · Restaurant administration')
+);
+
+check(
+    'Platform dashboard footer is current',
+    str_contains($platform, 'QMenuFy 2.2.5 · Platform administration')
+);
+
+check(
+    'QRimage PNG colors have compatible defaults',
+    str_contains(
+        $qr,
+        '$back_color = 0xFFFFFF, $fore_color = 0x000000'
+    ) &&
+    str_contains($qr, 'public static function png(')
+);
+
+check(
+    'QRvect SVG colors have compatible defaults',
+    str_contains(
+        $qr,
+        '$back_color = 0xFFFFFF, $fore_color = 0x000000'
+    ) &&
+    str_contains($qr, 'public static function svg(')
 );
 
 check(
@@ -55,7 +109,7 @@ check(
 check(
     'Router supports sitemap',
     str_contains(
-        file_get_contents($root . '/public/router.php'),
+        readFileContent('public/router.php'),
         "decodedPath === '/sitemap.xml'"
     )
 );
@@ -63,39 +117,32 @@ check(
 check(
     'Router supports robots',
     str_contains(
-        file_get_contents($root . '/public/router.php'),
+        readFileContent('public/router.php'),
         "decodedPath === '/robots.txt'"
     )
 );
 
+$htaccess = readFileContent('public/.htaccess');
+
 check(
     'Apache sitemap rewrite exists',
-    str_contains(
-        file_get_contents($root . '/public/.htaccess'),
-        'sitemap.php [END]'
-    )
+    str_contains($htaccess, 'sitemap.php [END]')
 );
 
 check(
     'Apache robots rewrite exists',
-    str_contains(
-        file_get_contents($root . '/public/.htaccess'),
-        'robots.php [END]'
-    )
+    str_contains($htaccess, 'robots.php [END]')
 );
 
 check(
     'Restaurant URL routing remains available',
-    str_contains(
-        file_get_contents($root . '/public/.htaccess'),
-        'menu.php?slug=$1'
-    )
+    str_contains($htaccess, 'menu.php?slug=$1')
 );
 
 check(
     'Privacy page shows version 2.2.5',
     str_contains(
-        file_get_contents($root . '/public/privacy.php'),
+        readFileContent('public/privacy.php'),
         'QMenuFy 2.2.5'
     )
 );
@@ -103,26 +150,47 @@ check(
 check(
     'Terms page shows version 2.2.5',
     str_contains(
-        file_get_contents($root . '/public/terms.php'),
+        readFileContent('public/terms.php'),
         'QMenuFy 2.2.5'
     )
 );
 
 check(
     'README identifies version 2.2.5',
-    str_contains(
-        file_get_contents($root . '/README.md'),
-        '# QMenuFy 2.2.5'
-    )
+    str_contains($readme, '# QMenuFy 2.2.5')
+);
+
+check(
+    'README documents public website release',
+    str_contains($readme, 'Public marketing website')
 );
 
 check(
     'Database configuration remains ignored',
     str_contains(
-        file_get_contents($root . '/.gitignore'),
+        readFileContent('.gitignore'),
         '/config/database.php'
     )
 );
+
+$testFiles = [
+    'bin/test-translations.php',
+    'bin/test-security.php',
+    'bin/test-category-menu.php',
+    'bin/test-management.php',
+    'bin/test-qr.php',
+    'bin/test-menu.php',
+];
+
+foreach ($testFiles as $file) {
+    $content = readFileContent($file);
+
+    check(
+        basename($file) . ' has no stale version references',
+        !str_contains($content, '2.2.2') &&
+        !str_contains($content, '2.2.4.1')
+    );
+}
 
 $failed = count(array_filter(
     $checks,
@@ -130,12 +198,12 @@ $failed = count(array_filter(
 ));
 
 echo PHP_EOL;
-echo '======================================' . PHP_EOL;
+echo '========================================' . PHP_EOL;
 echo ' RELEASE TEST: '
     . (count($checks) - $failed)
     . '/'
     . count($checks)
     . ' PASSED' . PHP_EOL;
-echo '======================================' . PHP_EOL;
+echo '========================================' . PHP_EOL;
 
 exit($failed === 0 ? 0 : 1);

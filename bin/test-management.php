@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 echo "========================================\n";
-echo " QMenuFy 2.2.2 MANAGEMENT TEST\n";
+echo " QMenuFy 2.2.5 MANAGEMENT TEST\n";
 echo "========================================\n";
 
 $root = dirname(__DIR__);
@@ -24,8 +24,8 @@ $platform = file_get_contents($platformPath);
 $config = file_get_contents($configPath);
 
 $checks = [
-    'Application version is 2.2.4.1' =>
-        str_contains($config, "'version' => '2.2.4.1'"),
+    'Application version is 2.2.5' =>
+        str_contains($config, "'version' => '2.2.5'"),
 
     'Management page exists' =>
         is_file($editPath),

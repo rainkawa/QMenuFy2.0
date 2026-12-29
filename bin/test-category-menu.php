@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 echo "========================================\n";
-echo " QMenuFy 2.2.4.1 CATEGORY MENU REGRESSION TEST\n";
+echo " QMenuFy 2.2.5 CATEGORY MENU REGRESSION TEST\n";
 echo "========================================\n";
 
 $root = dirname(__DIR__);
@@ -81,8 +81,8 @@ $checks = [
     'HTML output remains escaped' =>
         str_contains($menu, 'htmlspecialchars'),
 
-    'Application version is 2.2.4.1' =>
-        str_contains($config, "'version' => '2.2.4.1'"),
+    'Application version is 2.2.5' =>
+        str_contains($config, "'version' => '2.2.5'"),
 
     'Category database table remains present' =>
         str_contains($schema, 'CREATE TABLE IF NOT EXISTS categories'),
