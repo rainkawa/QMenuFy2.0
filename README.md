@@ -1,9 +1,8 @@
 # QMenuFy 2.0
 
-A lightweight digital QR menu platform.
+Lightweight QR digital menu platform.
 
 ## Technology
-
 - PHP 8+
 - MariaDB
 - PDO
@@ -11,19 +10,30 @@ A lightweight digital QR menu platform.
 
 ## Development server
 
-```bash
-php -S 127.0.0.1:8000 -t public
-```
+Run from the project root:
+
+    php -S 127.0.0.1:8000 -t public public/router.php
+
+Open http://127.0.0.1:8000
+
+## Restaurant menu URLs
+
+Restaurant menus use clean URLs:
+https://example.com/restaurant-slug
+
+Apache hosting uses public/.htaccess.
+The PHP development server uses public/router.php.
+
+## Public URL configuration
+
+Set public_base_url in config/app.php to the HTTPS origin.
+Do not include a path, query string or fragment.
 
 ## Database
 
-1. Configure `config/database.php`.
-2. Start MariaDB.
-3. Import `database/schema.sql`.
+Configure config/database.php.
+Start MariaDB and import database/schema.sql.
 
-## Project status
+## Version
 
-Version: 2.0.0
-
-Initial project foundation.
-# QMenuFy2.0
+2.0.10 - QR and clean URL completion.

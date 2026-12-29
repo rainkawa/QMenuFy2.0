@@ -55,10 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException('Invalid restaurant name.');
             }
 
-            if (
-                !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug) ||
-                strlen($slug) > 180
-            ) {
+            if (!\QMenuFy\Core\PublicUrl::isValidSlug($slug)) {
                 throw new RuntimeException(
                     'Slug must contain lowercase letters, numbers and hyphens.'
                 );

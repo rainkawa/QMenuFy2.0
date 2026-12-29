@@ -6,18 +6,38 @@ namespace QMenuFy\Core;
 
 final class PublicUrl
 {
-    public static function menuUrl(string $slug, string $baseUrl): string
-    {
-        $baseUrl = trim($baseUrl);
+    private const RESERVED_SLUGS = [
+        'admin', 'platform', 'login', 'logout',
+        'menu', 'menu-php', 'index', 'index-php',
+        'router', 'router-php', 'assets', 'uploads',
+        'storage', 'api', 'robots', 'robots-txt',
+        'favicon', 'favicon-ico', 'sitemap',
+        'sitemap-xml', 'health', 'status',
+    ];
 
-        if ($baseUrl === '') {
-            throw new \RuntimeException(
-                'Public base URL is not configured. Set public_base_url in config/app.php.'
-            );
+    public static function isValidSlug(string $slug): bool
+    {
+        if (
+            $slug === '' ||
+            strlen($slug) > 180 ||
+            !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)
+        ) {
+            return false;
         }
 
-        if (strlen($baseUrl) > 255) {
-            throw new \RuntimeException('Public base URL is too long.');
+        return !in_array($slug, self::RESERVED_SLUGS, true);
+    }
+
+    public static function menuUrl(string $slug, string $baseUrl): string
+    {
+        if (!self::isValidSlug($slug)) {
+            throw new \RuntimeException('Invalid restaurant menu slug.');
+        }
+
+        $baseUrl = trim($baseUrl);
+
+        if ($baseUrl === '' || strlen($baseUrl) > 255) {
+            throw new \RuntimeException('Public base URL is missing or too long.');
         }
 
         $parts = parse_url($baseUrl);
@@ -33,7 +53,7 @@ final class PublicUrl
             (isset($parts['path']) && !in_array($parts['path'], ['', '/'], true))
         ) {
             throw new \RuntimeException(
-                'Public base URL must be a clean HTTPS origin, such as https://example.com.'
+                'Public base URL must be a clean HTTPS origin.'
             );
         }
 
@@ -48,14 +68,9 @@ final class PublicUrl
         }
 
         if (isset($parts['port']) && (int) $parts['port'] !== 443) {
-            throw new \RuntimeException('Public base URL must use the standard HTTPS port.');
+            throw new \RuntimeException('Public base URL must use standard HTTPS port.');
         }
 
-        if (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)) {
-            throw new \RuntimeException('Invalid restaurant menu slug.');
-        }
-
-        return 'https://' . $host .
-            '/menu.php?slug=' . rawurlencode($slug);
+        return 'https://' . $host . '/' . rawurlencode($slug);
     }
 }

@@ -68,7 +68,7 @@ $checks = [
         str_contains($page, 'htmlspecialchars'),
 
     'Invalid slug is rejected' =>
-        str_contains($page, 'preg_match'),
+        str_contains($page, 'PublicUrl::isValidSlug($slug)'),
 
     'No customer authentication required' =>
         !str_contains($page, 'Auth::check()'),

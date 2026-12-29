@@ -24,5 +24,6 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 require_once __DIR__ . '/Core/Database.php';
 require_once __DIR__ . '/Core/Auth.php';
 require_once __DIR__ . '/Core/Csrf.php';
+require_once __DIR__ . '/Core/PublicUrl.php';
 
 return require dirname(__DIR__) . '/config/app.php';

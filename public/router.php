@@ -2,14 +2,8 @@
 
 declare(strict_types=1);
 
-/**
- * QMenuFy 2.0.9
- * PHP built-in server router
- */
-
-$publicRoot = __DIR__;
+$publicRoot = realpath(__DIR__);
 $uri = $_SERVER['REQUEST_URI'] ?? '/';
-
 $path = parse_url($uri, PHP_URL_PATH);
 
 if (!is_string($path) || $path === '') {
@@ -28,31 +22,24 @@ if (
     exit('Bad Request');
 }
 
-/*
- * Let PHP serve existing files and directories normally.
- */
-$file = realpath($publicRoot . $decodedPath);
-$realRoot = realpath($publicRoot);
-
-if (
-    $file !== false &&
-    $realRoot !== false &&
-    str_starts_with($file, $realRoot . DIRECTORY_SEPARATOR) &&
-    is_file($file)
-) {
-    return false;
-}
-
-/*
- * Root URL: serve homepage.
- */
 if ($decodedPath === '/') {
     return false;
 }
 
-/*
- * Only one-segment restaurant slugs are accepted.
- */
+$requested = realpath($publicRoot . $decodedPath);
+
+if (
+    $requested !== false &&
+    $publicRoot !== false &&
+    (
+        $requested === $publicRoot ||
+        str_starts_with($requested, $publicRoot . DIRECTORY_SEPARATOR)
+    ) &&
+    (is_file($requested) || is_dir($requested))
+) {
+    return false;
+}
+
 $slug = trim($decodedPath, '/');
 
 if (
@@ -73,4 +60,4 @@ if (!\QMenuFy\Core\PublicUrl::isValidSlug($slug)) {
 
 $_GET['slug'] = $slug;
 
-require $publicRoot . '/menu.php';
+require __DIR__ . '/menu.php';

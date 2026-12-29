@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 echo "========================================\n";
-echo " QMenuFy v2.0.8 QR MANAGEMENT TEST\n";
+echo " QMenuFy v2.0.10 QR MANAGEMENT TEST\n";
 echo "========================================\n";
 
 $root = dirname(__DIR__);
@@ -59,8 +59,8 @@ $checks = [
         !str_contains($adminCode, '/platform/qr.php'),
     'Platform panel has QR generation form' =>
         str_contains($platformCode, '/platform/qr.php'),
-    'Application version is 2.0.8' =>
-        str_contains($configCode, "'version' => '2.0.8'"),
+    'Application version is 2.0.10' =>
+        str_contains($configCode, "'version' => '2.0.10'"),
     'Public base URL configuration exists' =>
         str_contains($configCode, "'public_base_url'"),
 ];

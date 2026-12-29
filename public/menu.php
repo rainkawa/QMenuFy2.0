@@ -15,11 +15,7 @@ function menu_e(mixed $value): string
 
 $slug = trim((string) ($_GET['slug'] ?? ''));
 
-if (
-    $slug === '' ||
-    strlen($slug) > 180 ||
-    !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)
-) {
+if (!\QMenuFy\Core\PublicUrl::isValidSlug($slug)) {
     http_response_code(404);
     exit('Menu not found.');
 }
@@ -352,7 +348,7 @@ foreach ($products as $product) {
         <nav class="languages" aria-label="Language">
             <?php foreach ($allowedLanguages as $code): ?>
                 <a
-                    href="?slug=<?= rawurlencode($slug) ?>&amp;lang=<?= menu_e($code) ?>"
+                    href="/<?= menu_e($slug) ?>?lang=<?= menu_e($code) ?>"
                     class="<?= $language === $code ? 'selected' : '' ?>"
                     <?= $language === $code ? 'aria-current="page"' : '' ?>
                 ><?= strtoupper(menu_e($code)) ?></a>

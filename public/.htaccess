@@ -1,0 +1,10 @@
+Options -Indexes
+RewriteEngine On
+
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [END]
+
+RewriteRule ^(admin|platform|assets|uploads|login\.php|logout\.php|menu\.php|index\.php|router\.php|robots\.txt|favicon\.ico)(/|$) - [END,NC]
+
+RewriteRule ^([a-z0-9]+(?:-[a-z0-9]+)*)/?$ menu.php?slug=$1 [QSA,END]
