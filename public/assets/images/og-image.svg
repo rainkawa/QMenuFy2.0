@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#100d1c"/>
+      <stop offset="1" stop-color="#24133c"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a78bfa"/>
+      <stop offset="1" stop-color="#7c3aed"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="1030" cy="100" r="260" fill="#7c3aed" opacity=".10"/>
+  <circle cx="100" cy="600" r="300" fill="#8b5cf6" opacity=".08"/>
+
+  <rect x="90" y="105" width="86" height="86" rx="22" fill="url(#accent)"/>
+  <path d="M113 128h17v17h-17z M139 128h17v17h-17z M113 154h17v17h-17z M139 154h17v17h-17z"
+        fill="#fff"/>
+  <path d="M155 128v17h-16v-17 M113 171h17v-17"
+        fill="none" stroke="#fff" stroke-width="5"/>
+
+  <text x="200" y="166" fill="#ffffff" font-family="Arial, sans-serif"
+        font-size="64" font-weight="700">QMenuFy</text>
+
+  <text x="90" y="320" fill="#ffffff" font-family="Arial, sans-serif"
+        font-size="58" font-weight="700">Digital QR Menu</text>
+  <text x="90" y="395" fill="#c4b5fd" font-family="Arial, sans-serif"
+        font-size="36">A simpler way to manage your restaurant menu.</text>
+
+  <rect x="90" y="465" width="270" height="4" rx="2" fill="url(#accent)"/>
+  <text x="90" y="530" fill="#a1a1aa" font-family="Arial, sans-serif"
+        font-size="25">QR menus · Product management · Multiple languages</text>
+
+  <g transform="translate(875 235)">
+    <rect width="205" height="205" rx="24" fill="#ffffff" opacity=".96"/>
+    <g fill="#211432">
+      <path d="M28 28h55v55H28z M122 28h55v55h-55z M28 122h55v55H28z"/>
+      <path d="M42 42h27v27H42z M136 42h27v27h-27z M42 136h27v27H42z" fill="#fff"/>
+      <path d="M105 105h20v20h-20z M137 105h18v18h-18z M105 137h18v18h-18z M155 137h22v22h-22z M137 165h18v12h-18z M165 105h12v20h-12z"/>
+    </g>
+  </g>
+</svg>

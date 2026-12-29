@@ -22,6 +22,20 @@ if (
     exit('Bad Request');
 }
 
+/*
+ * SEO endpoints for PHP built-in development server.
+ * Apache uses the equivalent rules in .htaccess.
+ */
+if ($decodedPath === '/sitemap.xml') {
+    require __DIR__ . '/sitemap.php';
+    exit;
+}
+
+if ($decodedPath === '/robots.txt') {
+    require __DIR__ . '/robots.php';
+    exit;
+}
+
 if ($decodedPath === '/') {
     return false;
 }

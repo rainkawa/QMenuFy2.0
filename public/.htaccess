@@ -1,10 +1,17 @@
 Options -Indexes
 RewriteEngine On
 
+# SEO endpoints
+RewriteRule ^sitemap\.xml$ sitemap.php [END]
+RewriteRule ^robots\.txt$ robots.php [END]
+
+# Existing files and directories
 RewriteCond %{REQUEST_FILENAME} -f [OR]
 RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^ - [END]
 
-RewriteRule ^(admin|platform|assets|uploads|login\.php|logout\.php|menu\.php|index\.php|router\.php|robots\.txt|favicon\.ico)(/|$) - [END,NC]
+# Existing application routes
+RewriteRule ^(admin|platform|assets|uploads|login\.php|logout\.php|menu\.php|index\.php|router\.php|favicon\.ico)(/|$) - [END,NC]
 
+# Public restaurant menu URLs - preserve existing QR links
 RewriteRule ^([a-z0-9]+(?:-[a-z0-9]+)*)/?$ menu.php?slug=$1 [QSA,END]
