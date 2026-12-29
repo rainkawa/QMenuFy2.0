@@ -346,6 +346,10 @@ $csrfToken = Csrf::token();
             <a href="/admin/categories.php">Manage categories</a>
         </section>
 
+            <p class="muted">Manage your restaurant menu products.</p>
+            <a href="/admin/products.php">Manage products</a>
+        </section>
+
         <section class="section">
             <h2>Restaurant information</h2>
 
