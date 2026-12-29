@@ -36,75 +36,8 @@ function e(mixed $value): string
 $error = null;
 $success = null;
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!Csrf::verify($_POST['_csrf_token'] ?? null)) {
-        http_response_code(403);
-        exit('Invalid security token.');
-    }
-
-    if (($_POST['action'] ?? '') !== 'update_profile') {
-        http_response_code(400);
-        exit('Unknown action.');
-    }
-
-    $name = trim((string) ($_POST['name'] ?? ''));
-    $description = trim((string) ($_POST['description'] ?? ''));
-    $phone = trim((string) ($_POST['phone'] ?? ''));
-    $address = trim((string) ($_POST['address'] ?? ''));
-    $language = (string) ($_POST['default_language'] ?? '');
-
-    try {
-        if ($name === '' || mb_strlen($name) > 150) {
-            throw new RuntimeException('Restaurant name is required and must be under 150 characters.');
-        }
-
-        if (strlen($description) > 10000) {
-            throw new RuntimeException('Description is too long.');
-        }
-
-        if (strlen($phone) > 30) {
-            throw new RuntimeException('Phone number is too long.');
-        }
-
-        if (strlen($address) > 255) {
-            throw new RuntimeException('Address is too long.');
-        }
-
-        if (!in_array($language, ['sq', 'en', 'tr', 'de'], true)) {
-            throw new RuntimeException('Invalid language selection.');
-        }
-
-        $update = $pdo->prepare(
-            'UPDATE restaurants
-             SET name = :name,
-                 description = :description,
-                 phone = :phone,
-                 address = :address,
-                 default_language = :language
-             WHERE id = :restaurant_id
-               AND status = "active"'
-        );
-
-        $update->execute([
-            'name' => $name,
-            'description' => $description !== '' ? $description : null,
-            'phone' => $phone !== '' ? $phone : null,
-            'address' => $address !== '' ? $address : null,
-            'language' => $language,
-            'restaurant_id' => $restaurantId,
-        ]);
-
-        header('Location: /admin/?saved=1');
-        exit;
-    } catch (Throwable $exception) {
-        if ($exception instanceof PDOException) {
-            error_log($exception->getMessage());
-            $error = 'Unable to save restaurant information.';
-        } else {
-            $error = $exception->getMessage();
-        }
-    }
-}
+$error = null;
+$success = null;
 
 if (isset($_GET['saved'])) {
     $success = 'Restaurant information updated successfully.';
@@ -351,6 +284,7 @@ $qrExists = is_file($qrFile);
             <p><a href="/admin/categories.php">Manage categories</a></p>
             <p><a href="/admin/products.php">Manage products</a></p>
             <p><a href="/admin/translations.php">Manage translations</a></p>
+            <p><a href="/admin/settings.php">Restaurant settings</a></p>
             <p><a href="/menu.php?slug=<?= rawurlencode($restaurant['slug']) ?>" target="_blank" rel="noopener">Open public menu</a></p>
         </section>
 
@@ -399,53 +333,12 @@ $qrExists = is_file($qrFile);
         </section>
 
         <section class="section">
-            <h2>Edit restaurant profile</h2>
+            <h2>Restaurant settings</h2>
             <p class="muted">
-                Changes apply only to your restaurant.
+                Update your restaurant name, contact information,
+                address and default menu language.
             </p>
-
-            <form method="POST" action="/admin/">
-                <input type="hidden" name="_csrf_token" value="<?= e($csrfToken) ?>">
-                <input type="hidden" name="action" value="update_profile">
-
-                <div class="field">
-                    <label for="name">Restaurant name</label>
-                    <input id="name" name="name" maxlength="150"
-                           value="<?= e($restaurant['name']) ?>" required>
-                </div>
-
-                <div class="field">
-                    <label for="description">Description</label>
-                    <textarea id="description" name="description"
-                              maxlength="10000"><?= e($restaurant['description']) ?></textarea>
-                </div>
-
-                <div class="field">
-                    <label for="phone">Phone</label>
-                    <input id="phone" name="phone" maxlength="30"
-                           value="<?= e($restaurant['phone']) ?>">
-                </div>
-
-                <div class="field">
-                    <label for="address">Address</label>
-                    <input id="address" name="address" maxlength="255"
-                           value="<?= e($restaurant['address']) ?>">
-                </div>
-
-                <div class="field">
-                    <label for="default_language">Default menu language</label>
-                    <select id="default_language" name="default_language">
-                        <option value="sq" <?= $restaurant['default_language'] === 'sq' ? 'selected' : '' ?>>Albanian</option>
-                        <option value="en" <?= $restaurant['default_language'] === 'en' ? 'selected' : '' ?>>English</option>
-                        <option value="tr" <?= $restaurant['default_language'] === 'tr' ? 'selected' : '' ?>>Turkish</option>
-                        <option value="de" <?= $restaurant['default_language'] === 'de' ? 'selected' : '' ?>>German</option>
-                    </select>
-                </div>
-
-                <button class="primary" type="submit">
-                    Save changes
-                </button>
-            </form>
+            <p><a href="/admin/settings.php">Open restaurant settings</a></p>
         </section>
     </section>
 
