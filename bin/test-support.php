@@ -28,8 +28,8 @@ $restaurant = file_get_contents($files['restaurant']);
 $platform = file_get_contents($files['platform']);
 
 $checks = [
-    'Application version is 2.2.2' =>
-        str_contains($config, "'version' => '2.2.2'"),
+    'Application version is 2.3.9' =>
+        str_contains($config, "'version' => '2.3.9'"),
 
     'WhatsApp number is configured' =>
         str_contains($config, "'whatsapp' => '38349317381'"),

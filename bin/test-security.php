@@ -141,8 +141,8 @@ $checks = [
         str_contains($qrCode, 'random_bytes'),
     'QR generation activates files atomically' =>
         str_contains($qrCode, 'rename($temporary, $targetPath)'),
-    'Application version is 2.2.5' =>
-        str_contains($config, "'version' => '2.2.5'"),
+    'Application version is 2.3.9' =>
+        str_contains($config, "'version' => '2.3.9'"),
 ];
 
 $failed = false;

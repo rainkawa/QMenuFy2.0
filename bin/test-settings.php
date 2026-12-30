@@ -87,8 +87,8 @@ $checks = [
     'Restaurant table remains present' =>
         str_contains($schema, 'CREATE TABLE IF NOT EXISTS restaurants'),
 
-    'Application version is 2.3.8' =>
-        str_contains($config, "'version' => '2.3.8'"),
+    'Application version is 2.3.9' =>
+        str_contains($config, "'version' => '2.3.9'"),
 ];
 
 $failed = false;

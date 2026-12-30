@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 echo "========================================\n";
-echo " QMenuFy 2.3.8 MANAGEMENT TEST\n";
+echo " QMenuFy 2.3.9 MANAGEMENT TEST\n";
 echo "========================================\n";
 
 $root = dirname(__DIR__);
@@ -24,8 +24,8 @@ $platform = file_get_contents($platformPath);
 $config = file_get_contents($configPath);
 
 $checks = [
-    'Application version is 2.3.8' =>
-        str_contains($config, "'version' => '2.3.8'"),
+    'Application version is 2.3.9' =>
+        str_contains($config, "'version' => '2.3.9'"),
 
     'Management page exists' =>
         is_file($editPath),
@@ -188,8 +188,77 @@ $checks['Dashboard links to password page'] =
         '/admin/password.php'
     );
 
-$checks['Application version is 2.3.8'] =
-    str_contains($config, "'version' => '2.3.8'");
+$checks['Application version is 2.3.9'] =
+    str_contains($config, "'version' => '2.3.9'");
+
+
+$accountPath = $root . '/public/admin/account.php';
+$accountPage = is_file($accountPath)
+    ? file_get_contents($accountPath)
+    : '';
+
+$adminDashboard = file_get_contents($root . '/public/admin/index.php');
+$systemCheck = file_get_contents($root . '/bin/check.php');
+
+$checks['Account management page exists'] =
+    is_file($accountPath);
+
+$checks['Account page requires restaurant role'] =
+    str_contains($accountPage, "Auth::hasRole('restaurant')");
+
+$checks['Account page verifies CSRF'] =
+    str_contains($accountPage, 'Csrf::verify');
+
+$checks['Account lookup is scoped to own user'] =
+    str_contains($accountPage, 'WHERE id = :user_id') &&
+    str_contains($accountPage, 'AND restaurant_id = :restaurant_id') &&
+    str_contains($accountPage, 'AND role = "restaurant"');
+
+$checks['Account name validation is enforced'] =
+    str_contains($accountPage, 'mb_strlen($name) > 120');
+
+$checks['Email format validation is enforced'] =
+    str_contains($accountPage, 'FILTER_VALIDATE_EMAIL');
+
+$checks['Email length validation is enforced'] =
+    str_contains($accountPage, 'strlen($email) > 190');
+
+$checks['Current password is required'] =
+    str_contains($accountPage, '$currentPassword ===');
+
+$checks['Current password is verified'] =
+    str_contains($accountPage, 'password_verify(');
+
+$checks['Duplicate email address is checked'] =
+    str_contains($accountPage, 'id <> :user_id');
+
+$checks['Account update is scoped to own restaurant user'] =
+    str_contains($accountPage, 'WHERE id = :user_id') &&
+    str_contains($accountPage, 'AND restaurant_id = :restaurant_id') &&
+    str_contains($accountPage, 'AND status = "active"');
+
+$checks['Account update protects against concurrent changes'] =
+    str_contains($accountPage, 'AND password_hash = :current_hash') &&
+    str_contains($accountPage, 'AND name = :current_name') &&
+    str_contains($accountPage, 'AND email = :current_email');
+
+$checks['Session ID is regenerated after account update'] =
+    str_contains($accountPage, 'session_regenerate_id(true)');
+
+$checks['CSRF token is regenerated after account update'] =
+    str_contains($accountPage, 'Csrf::regenerate()');
+
+$checks['Account page escapes HTML output'] =
+    str_contains($accountPage, 'htmlspecialchars');
+
+$checks['Dashboard links to account management'] =
+    str_contains($adminDashboard, '/admin/account.php');
+
+$checks['System check includes account management page'] =
+    str_contains($systemCheck, "'Restaurant account management' => 'public/admin/account.php'");
+
+$checks['Application version is 2.3.9'] =
+    str_contains($config, "'version' => '2.3.9'");
 
 $failed = false;
 

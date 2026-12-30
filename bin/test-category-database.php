@@ -251,7 +251,7 @@ try {
         $sortedIds[1] === $categoryA1
     );
 
-    // Create products to test category deletion behavior.
+    // Create a product belonging to restaurant A and category A1.
     $insertProduct = $pdo->prepare(
         'INSERT INTO products (restaurant_id, category_id, name, price)
          VALUES (:restaurant_id, :category_id, :name, :price)'
@@ -266,61 +266,37 @@ try {
 
     $productA = (int) $pdo->lastInsertId();
 
-    // The schema permits a product to reference another restaurant's category.
-    // The category deletion guard must detect and block this situation.
-    $insertProduct->execute([
-        'restaurant_id' => $restaurantA,
-        'category_id' => $categoryB1,
-        'name' => 'Foreign Category Reference Test',
-        'price' => '5.00',
-    ]);
+    // The composite foreign key must reject another restaurant's category.
+    $foreignReferenceRejected = false;
 
-    $foreignReferenceProduct = (int) $pdo->lastInsertId();
-
-    $foreignCheck = $pdo->prepare(
-        'SELECT COUNT(*)
-         FROM products
-         WHERE category_id = :category_id
-           AND restaurant_id <> :restaurant_id'
-    );
-
-    $foreignCheck->execute([
-        'category_id' => $categoryB1,
-        'restaurant_id' => $restaurantB,
-    ]);
-
-    $foreignCount = (int) $foreignCheck->fetchColumn();
-
-    $check('Cross-restaurant product reference is detected',
-        $foreignReferenceProduct > 0 && $foreignCount === 1
-    );
-
-    // Verify the deletion guard prevents deleting the referenced category.
-    $deleteAllowed = $foreignCount === 0;
-
-    if ($deleteAllowed) {
-        $deleteForeignCategory = $pdo->prepare(
-            'DELETE FROM categories
-             WHERE id = :id AND restaurant_id = :restaurant_id'
-        );
-
-        $deleteForeignCategory->execute([
-            'id' => $categoryB1,
-            'restaurant_id' => $restaurantB,
+    try {
+        $insertProduct->execute([
+            'restaurant_id' => $restaurantA,
+            'category_id' => $categoryB1,
+            'name' => 'Foreign Category Reference Test',
+            'price' => '5.00',
         ]);
+    } catch (PDOException $exception) {
+        $foreignReferenceRejected = true;
     }
 
-    $categoryExists = $pdo->prepare(
-        'SELECT COUNT(*) FROM categories WHERE id = :id'
+    $check('Cross-restaurant product category reference is rejected',
+        $foreignReferenceRejected
     );
 
-    $categoryExists->execute(['id' => $categoryB1]);
-
-    $check('Referenced category deletion is blocked',
-        !$deleteAllowed && (int) $categoryExists->fetchColumn() === 1
+    // Match the application behavior: detach products before deleting a category.
+    $detachProducts = $pdo->prepare(
+        'UPDATE products
+         SET category_id = NULL
+         WHERE restaurant_id = :restaurant_id
+           AND category_id = :category_id'
     );
 
-    // Delete A1's own category and verify ON DELETE SET NULL.
+    $detachProducts->execute([
+        'restaurant_id' => $restaurantA,
+        'category_id' => $categoryA1,
+    ]);
+
     $deleteOwn = $pdo->prepare(
         'DELETE FROM categories
          WHERE id = :id AND restaurant_id = :restaurant_id'
@@ -331,13 +307,14 @@ try {
         'restaurant_id' => $restaurantA,
     ]);
 
+
     $productCategory = $pdo->prepare(
         'SELECT category_id FROM products WHERE id = :id'
     );
 
     $productCategory->execute(['id' => $productA]);
 
-    $check('Deleting a category uncategorizes its products',
+    $check('Deleting a category detaches its own products',
         $deleteOwn->rowCount() === 1 &&
         $productCategory->fetchColumn() === null
     );
@@ -347,6 +324,10 @@ try {
         'id' => $categoryB1,
         'restaurant_id' => $restaurantA,
     ]);
+
+    $categoryExists = $pdo->prepare(
+        'SELECT COUNT(*) FROM categories WHERE id = :id'
+    );
 
     $categoryExists->execute(['id' => $categoryB1]);
 

@@ -69,6 +69,7 @@ $requiredFiles = [
     'Category management' => 'public/admin/categories.php',
     'Product management' => 'public/admin/products.php',
     'Restaurant settings' => 'public/admin/settings.php',
+    'Restaurant account management' => 'public/admin/account.php',
     'Restaurant translations' => 'public/admin/translations.php',
     'Restaurant QR download' => 'public/admin/qr.php',
 

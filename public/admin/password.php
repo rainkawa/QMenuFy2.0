@@ -310,7 +310,7 @@ function password_page_e(mixed $value): string
         </div>
     </section>
 
-    <footer>QMenuFy 2.3.8 · Account security</footer>
+    <footer>QMenuFy 2.3.9 · Account security</footer>
 </main>
 </body>
 </html>
