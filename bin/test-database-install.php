@@ -95,6 +95,27 @@ if (
         str_contains($systemCheck, "'/storage'") &&
         str_contains($systemCheck, "'Storage directory'") &&
         str_contains($systemCheck, 'is_writable($storagePath)');
+
+    $checks['System check validates all database configuration value types'] =
+        str_contains($systemCheck, "foreach (['host', 'database', 'username', 'password', 'charset'] as " . '$key' . ")") &&
+        str_contains($systemCheck, 'is_string($databaseConfig[$key])');
+
+    $checks['System check validates database port type'] =
+        str_contains($systemCheck, 'is_int($port)') &&
+        str_contains($systemCheck, 'is_string($port)') &&
+        str_contains($systemCheck, 'ctype_digit($port)');
+
+    $checks['System check validates database port range'] =
+        str_contains($systemCheck, '(int) $port >= 1') &&
+        str_contains($systemCheck, '(int) $port <= 65535');
+
+    $checks['System check rejects empty database connection fields'] =
+        str_contains($systemCheck, "trim(" . '$databaseConfig' . "['host']) !== ''") &&
+        str_contains($systemCheck, "trim(" . '$databaseConfig' . "['database']) !== ''") &&
+        str_contains($systemCheck, "trim(" . '$databaseConfig' . "['username']) !== ''");
+
+    $checks['System check requires utf8mb4 charset'] =
+        str_contains($systemCheck, '$databaseConfig[\'charset\'] === \'utf8mb4\'');
 }
 
 if (
