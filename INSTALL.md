@@ -1,0 +1,265 @@
+# QMenuFy Installation and Update Guide
+
+This document describes fresh installation, production deployment and safe
+updates for QMenuFy.
+
+## 1. Server requirements
+
+- PHP 8.1 or newer
+- MariaDB 10.5+ or compatible MySQL
+- PDO and PDO MySQL extensions
+- Fileinfo extension
+- Mbstring extension
+- Zlib extension
+- Apache with mod_rewrite, or an equivalent web server
+- HTTPS enabled for production
+
+Run the system check after configuring the application:
+
+    php bin/check.php
+
+## 2. Fresh installation
+
+### Step 1: Upload the application
+
+Upload the project files to your server.
+
+Configure the web server document root to point to the project's `public/`
+directory. Do not expose the project root as the public document root.
+
+### Step 2: Create the database
+
+Create an empty MariaDB database and a dedicated database user.
+
+Grant that user the permissions required by the application, including
+the ability to create and alter tables during installation and upgrades.
+
+### Step 3: Configure the database connection
+
+Copy:
+
+    config/database.example.php
+
+to:
+
+    config/database.php
+
+Set the correct host, port, database name, username, password and charset.
+
+The real `config/database.php` contains private credentials. Never commit
+it to version control or place it inside the public web directory.
+
+### Step 4: Import the initial schema
+
+Import:
+
+    database/schema.sql
+
+into the newly created empty database.
+
+Do not import this initial schema over an existing production database.
+
+### Step 5: Configure the public URL
+
+Open `config/app.php` and set `public_base_url` to the HTTPS origin.
+
+Example:
+
+    'public_base_url' => 'https://example.com',
+
+Do not include a path, query string or fragment.
+
+Set the environment to production:
+
+    'environment' => 'production',
+
+### Step 6: Prepare writable directories
+
+Ensure PHP can write to:
+
+- `storage/`
+- `public/uploads/`
+
+Use the least permissive ownership and permissions that work with the
+server's PHP process. Do not make the entire project world-writable.
+
+### Step 7: Initialize migration tracking
+
+Run:
+
+    php bin/migrate.php up
+
+Then verify:
+
+    php bin/migrate.php status
+
+The migration runner records applied migration files. The initial schema
+is still imported separately from `database/schema.sql`.
+
+### Step 8: Create the platform administrator
+
+Use the CLI administrator creation command:
+
+    php bin/create-admin.php
+
+Follow the prompts. Use a strong, unique password.
+
+Do not create administrator accounts by manually inserting password
+values into the database.
+
+### Step 9: Verify the installation
+
+Run:
+
+    php bin/check.php
+
+Also verify the following in a browser:
+
+- Homepage loads over HTTPS.
+- Login and logout work.
+- Platform administrator can sign in.
+- Platform administrator can create and manage a restaurant.
+- Restaurant manager can sign in.
+- Restaurant public menu URL loads.
+- QR generation and restaurant QR download work.
+- Product images and restaurant logos upload correctly.
+- Privacy, terms and support pages load.
+
+## 3. Updating an existing installation
+
+### Step 1: Back up the database
+
+Create a complete database backup before updating.
+
+Example using `mysqldump`:
+
+    mysqldump -u DB_USER -p DB_NAME > qmenufy-backup.sql
+
+Replace `DB_USER` and `DB_NAME` with the actual database username and name.
+
+Confirm that the backup file exists and is not empty.
+
+### Step 2: Back up uploaded files and local configuration
+
+Back up:
+
+- `public/uploads/`
+- `config/database.php`
+- Any server-specific configuration changes
+
+Keep backups outside the public web directory.
+
+### Step 3: Update application files
+
+Deploy the new release files without overwriting the server's local
+`config/database.php`.
+
+Do not delete existing uploaded files or the `storage/` directory.
+
+If using Git, review the release changes before updating the production
+working copy.
+
+### Step 4: Apply database migrations
+
+From the project root, run:
+
+    php bin/migrate.php status
+
+Review pending migrations, then run:
+
+    php bin/migrate.php up
+
+Verify again:
+
+    php bin/migrate.php status
+
+Do not manually execute migration files that are already managed by the
+migration runner.
+
+Never edit a migration file after it has been applied. Create a new
+migration for subsequent database changes.
+
+### Step 5: Run system checks
+
+Run:
+
+    php bin/check.php
+
+Resolve any FAIL results before making the updated application available.
+
+WARN results should be reviewed, especially database connection and
+directory configuration warnings.
+
+### Step 6: Verify the updated application
+
+Test login, platform management, restaurant management, public menus,
+QR downloads, image uploads and support/legal pages.
+
+Review the PHP error log for unexpected errors.
+
+## 4. Migration safety
+
+- Always back up the database before production migrations.
+- Run migration commands from the project root.
+- Do not delete applied migration files.
+- Do not modify applied migration files.
+- Do not run historical one-off migration scripts automatically.
+- MariaDB/MySQL DDL operations may commit implicitly.
+- If a migration fails, inspect the database before attempting it again.
+- Keep the migration tracking table `schema_migrations`.
+
+The migration runner uses SHA-256 checksums and a database advisory lock.
+These protections do not replace database backups.
+
+## 5. Web server and security
+
+- Serve only the `public/` directory.
+- Enable HTTPS.
+- Configure clean URL routing for the selected web server.
+- Do not expose `.env`, configuration files, SQL dumps, logs or backups.
+- Do not allow PHP execution inside upload directories.
+- Keep PHP and MariaDB updated.
+- Use strong administrator passwords.
+- Restrict filesystem permissions.
+- Configure regular database and uploaded-file backups.
+
+Apache reads the project's `.htaccess` rules when `AllowOverride` is
+configured appropriately. Nginx does not read `.htaccess`; configure
+equivalent routing and access restrictions in the Nginx server block.
+
+## 6. Troubleshooting
+
+### Database connection fails
+
+Check that MariaDB is running and that `config/database.php` contains
+the correct connection details. Confirm that the configured database
+user has the required permissions.
+
+### Migration command fails
+
+Read the complete error message. Inspect the affected database tables
+before retrying. Do not delete migration tracking records to bypass an
+error.
+
+### Uploads fail
+
+Check that `public/uploads/` exists and is writable by the PHP process.
+Also verify PHP upload limits and available disk space.
+
+### Clean URLs fail
+
+Check Apache rewrite configuration or the equivalent Nginx routing rules.
+Confirm that the web server document root points to `public/`.
+
+## 7. Local development
+
+From the project root:
+
+    php -S 127.0.0.1:8000 -t public public/router.php
+
+Open:
+
+    http://127.0.0.1:8000
+
+Use a development database and never expose the local development server
+directly to the public internet.

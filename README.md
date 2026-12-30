@@ -1,6 +1,10 @@
-# QMenuFy 2.3.3
+# QMenuFy 2.3.4
 
 QMenuFy is a lightweight QR digital menu platform for restaurants.
+
+## Installation and updates
+
+See [INSTALL.md](INSTALL.md) for fresh installation, production deployment, database migration and update instructions.
 
 ## Technology
 
@@ -131,3 +135,4 @@ Email: info@qmenufy.com
 2.3.1 - Active application version alignment and stale version reference cleanup.
 2.3.2 - Updated system environment and configuration checks.
 2.3.3 - Centralized database migration runner and upgrade tracking.
+2.3.4 - Installation and update guide.

@@ -43,6 +43,7 @@ $requiredFiles = [
     'Application configuration' => 'config/app.php',
     'Database example configuration' => 'config/database.example.php',
     'Database schema' => 'database/schema.sql',
+    'Installation and update guide' => 'INSTALL.md',
 
     'Database class' => 'app/Core/Database.php',
     'Authentication class' => 'app/Core/Auth.php',
