@@ -64,6 +64,7 @@ $requiredFiles = [
     'Login page' => 'public/login.php',
     'Logout endpoint' => 'public/logout.php',
     'Public menu page' => 'public/menu.php',
+    'Browser compatibility test' => 'bin/test-browser-compatibility.php',
     'Public menu router' => 'public/router.php',
     'Sitemap endpoint' => 'public/sitemap.php',
     'Robots endpoint' => 'public/robots.php',

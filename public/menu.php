@@ -981,6 +981,16 @@ $totalProducts = count($products);
             cursor: pointer;
         }
 
+        /* Fallback for browsers without native modal dialog support. */
+        .product-dialog.is-fallback-open {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: block;
+            margin: auto;
+            box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .78);
+        }
+
         .category-empty,
         .empty,
         .search-empty {
@@ -1411,11 +1421,14 @@ $totalProducts = count($products);
     ) ?>;
 
     const normalize = function (value) {
-        return value
-            .toLocaleLowerCase()
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '')
-            .trim();
+        let normalized = String(value || '').toLocaleLowerCase();
+
+        if (typeof normalized.normalize === 'function') {
+            normalized = normalized.normalize('NFD');
+            normalized = normalized.replace(/[\u0300-\u036f]/g, '');
+        }
+
+        return normalized.trim();
     };
 
     search.addEventListener('input', function () {
@@ -1427,7 +1440,7 @@ $totalProducts = count($products);
                 product.getAttribute('data-search') || ''
             );
 
-            const visible = content.includes(query);
+            const visible = content.indexOf(query) !== -1;
 
             product.hidden = !visible;
 
@@ -1537,6 +1550,24 @@ $totalProducts = count($products);
 
     let lastTrigger = null;
 
+    function closeProductDialog() {
+        if (
+            typeof dialog.close === 'function' &&
+            !dialog.classList.contains('is-fallback-open')
+        ) {
+            dialog.close();
+            return;
+        }
+
+        dialog.removeAttribute('open');
+        dialog.classList.remove('is-fallback-open');
+        dialog.removeAttribute('aria-modal');
+
+        if (lastTrigger && typeof lastTrigger.focus === 'function') {
+            lastTrigger.focus();
+        }
+    }
+
     function openProduct(card) {
         lastTrigger = card;
 
@@ -1550,7 +1581,9 @@ $totalProducts = count($products);
 
         price.textContent = card.dataset.price || '';
 
-        allergenList.replaceChildren();
+        while (allergenList.firstChild) {
+            allergenList.removeChild(allergenList.firstChild);
+        }
 
         const allergenCodes = (card.dataset.allergens || '')
             .split(',')
@@ -1569,7 +1602,9 @@ $totalProducts = count($products);
 
         allergenSection.hidden = allergenCodes.length === 0;
 
-        dietList.replaceChildren();
+        while (dietList.firstChild) {
+            dietList.removeChild(dietList.firstChild);
+        }
 
         const dietCodes = (card.dataset.dietLabels || '')
             .split(',')
@@ -1603,6 +1638,12 @@ $totalProducts = count($products);
 
         if (typeof dialog.showModal === 'function') {
             dialog.showModal();
+        } else {
+            dialog.setAttribute('role', 'dialog');
+            dialog.setAttribute('aria-modal', 'true');
+            dialog.classList.add('is-fallback-open');
+            dialog.setAttribute('open', '');
+            closeButton.focus();
         }
     }
 
@@ -1620,12 +1661,22 @@ $totalProducts = count($products);
     });
 
     closeButton.addEventListener('click', function () {
-        dialog.close();
+        closeProductDialog();
     });
 
     dialog.addEventListener('click', function (event) {
         if (event.target === dialog) {
-            dialog.close();
+            closeProductDialog();
+        }
+    });
+
+    dialog.addEventListener('keydown', function (event) {
+        if (
+            event.key === 'Escape' &&
+            dialog.classList.contains('is-fallback-open')
+        ) {
+            event.preventDefault();
+            closeProductDialog();
         }
     });
 
