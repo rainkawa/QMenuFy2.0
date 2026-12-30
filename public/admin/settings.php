@@ -43,6 +43,8 @@ $statement = $pdo->prepare(
         name,
         slug,
         description,
+        seo_title,
+        seo_description,
         logo_path,
         phone,
         address,
@@ -168,6 +170,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $priceDecimals = (int) ($_POST['price_decimal_places'] ?? -1);
     $showProductImages = (string) ($_POST['show_product_images'] ?? '0') === '1' ? 1 : 0;
     $showContactInfo = (string) ($_POST['show_contact_info'] ?? '0') === '1' ? 1 : 0;
+    $seoTitle = trim((string) ($_POST['seo_title'] ?? ''));
+    $seoDescription = trim((string) ($_POST['seo_description'] ?? ''));
 
     try {
         if ($name === '' || mb_strlen($name) > 150) {
@@ -186,6 +190,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (mb_strlen($address) > 255) {
             throw new RuntimeException('Address is too long.');
+        }
+
+        if (mb_strlen($seoTitle) > 180) {
+            throw new RuntimeException('SEO title must not exceed 180 characters.');
+        }
+
+        if (mb_strlen($seoDescription) > 320) {
+            throw new RuntimeException('SEO description must not exceed 320 characters.');
         }
 
         if (!in_array($language, ['sq', 'en', 'tr', 'de'], true)) {
@@ -216,6 +228,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'UPDATE restaurants
              SET name = :name,
                  description = :description,
+                 seo_title = :seo_title,
+                 seo_description = :seo_description,
                  phone = :phone,
                  address = :address,
                  default_language = :language,
@@ -232,6 +246,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $update->execute([
             'name' => $name,
             'description' => $description !== '' ? $description : null,
+            'seo_title' => $seoTitle !== '' ? $seoTitle : null,
+            'seo_description' => $seoDescription !== '' ? $seoDescription : null,
             'phone' => $phone !== '' ? $phone : null,
             'address' => $address !== '' ? $address : null,
             'language' => $language,
@@ -256,6 +272,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $restaurant['name'] = $name;
         $restaurant['description'] = $description;
+        $restaurant['seo_title'] = $seoTitle;
+        $restaurant['seo_description'] = $seoDescription;
         $restaurant['phone'] = $phone;
         $restaurant['address'] = $address;
         $restaurant['default_language'] = $language;
@@ -488,6 +506,39 @@ $publicMenuPath = '/' . $restaurant['slug'];
                     <textarea id="description" name="description"
                               maxlength="10000"><?= settings_e($restaurant['description']) ?></textarea>
                 </div>
+
+                <section class="section">
+                    <h2>Search engine optimization</h2>
+                    <p class="muted">
+                        Set the title and description shown by search engines
+                        and when your menu is shared. Leave a field empty
+                        to use automatic restaurant information.
+                    </p>
+
+                    <div class="field">
+                        <label for="seo_title">SEO title</label>
+                        <input
+                            id="seo_title"
+                            name="seo_title"
+                            maxlength="180"
+                            value="<?= settings_e($restaurant['seo_title'] ?? '') ?>"
+                            placeholder="<?= settings_e($restaurant['name']) ?> - Menu"
+                        >
+                        <p class="muted">Maximum 180 characters.</p>
+                    </div>
+
+                    <div class="field">
+                        <label for="seo_description">SEO description</label>
+                        <textarea
+                            id="seo_description"
+                            name="seo_description"
+                            maxlength="320"
+                            rows="4"
+                            placeholder="Describe your restaurant and its menu."
+                        ><?= settings_e($restaurant['seo_description'] ?? '') ?></textarea>
+                        <p class="muted">Maximum 320 characters.</p>
+                    </div>
+                </section>
 
                 <div class="field">
                     <label for="phone">Phone</label>

@@ -7,6 +7,7 @@ require dirname(__DIR__) . '/app/bootstrap.php';
 use QMenuFy\Core\Database;
 
 $pdo = Database::connection();
+$appConfig = require dirname(__DIR__) . '/config/app.php';
 
 function menu_e(mixed $value): string
 {
@@ -22,7 +23,7 @@ if (!\QMenuFy\Core\PublicUrl::isValidSlug($slug)) {
 
 $restaurantQuery = $pdo->prepare(
     'SELECT
-        id, name, slug, description, logo_path,
+        id, name, slug, description, seo_title, seo_description, logo_path,
         phone, address, default_language,
         currency_code, currency_position, price_format,
         price_decimal_places, show_product_images, show_contact_info
@@ -110,6 +111,74 @@ $translations = [
 ];
 
 $t = $translations[$language];
+
+$seoTitle = trim((string) ($restaurant['seo_title'] ?? ''));
+
+if ($seoTitle === '') {
+    $seoTitle = $restaurant['name'] . ' - ' . $t['menu'];
+}
+
+$seoDescription = trim((string) ($restaurant['seo_description'] ?? ''));
+
+if ($seoDescription === '') {
+    $descriptionSource = trim(strip_tags(
+        (string) ($restaurant['description'] ?? '')
+    ));
+
+    if ($descriptionSource === '') {
+        $descriptionSource = $restaurant['name'] . ' - ' . $t['menu'];
+    }
+
+    $seoDescription = mb_substr(
+        preg_replace('/\\s+/u', ' ', $descriptionSource) ?? $descriptionSource,
+        0,
+        160,
+        'UTF-8'
+    );
+}
+
+$baseUrl = rtrim(
+    trim((string) ($appConfig['public_base_url'] ?? '')),
+    '/'
+);
+
+$baseUrlParts = $baseUrl !== '' ? parse_url($baseUrl) : false;
+
+$validBaseUrl = is_array($baseUrlParts)
+    && isset($baseUrlParts['scheme'], $baseUrlParts['host'])
+    && in_array(
+        strtolower((string) $baseUrlParts['scheme']),
+        ['http', 'https'],
+        true
+    );
+
+$canonicalUrl = null;
+$ogImageUrl = null;
+
+if ($validBaseUrl) {
+    $canonicalUrl = $baseUrl . '/' . rawurlencode($slug);
+
+    if ($language !== $defaultLanguage) {
+        $canonicalUrl .= '?lang=' . rawurlencode($language);
+    }
+
+    $logoPath = (string) ($restaurant['logo_path'] ?? '');
+
+    if (str_starts_with($logoPath, '/uploads/')) {
+        $ogImageUrl = $baseUrl . $logoPath;
+    } elseif (str_starts_with($logoPath, 'uploads/')) {
+        $ogImageUrl = $baseUrl . '/' . $logoPath;
+    }
+}
+
+$ogLocales = [
+    'sq' => 'sq_AL',
+    'en' => 'en_US',
+    'tr' => 'tr_TR',
+    'de' => 'de_DE',
+];
+
+$ogLocale = $ogLocales[$language] ?? 'en_US';
 
 $currencySymbols = [
     'EUR' => '€',
@@ -253,10 +322,37 @@ $totalProducts = count($products);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <meta name="description"
-          content="<?= menu_e($restaurant['description'] ?: $restaurant['name']) ?>">
+          content="<?= menu_e($seoDescription) ?>">
     <meta name="robots" content="index,follow">
 
-    <title><?= menu_e($restaurant['name']) ?> - <?= menu_e($t['menu']) ?></title>
+    <?php if ($canonicalUrl !== null): ?>
+        <link rel="canonical" href="<?= menu_e($canonicalUrl) ?>">
+    <?php endif; ?>
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="QMenuFy">
+    <meta property="og:title" content="<?= menu_e($seoTitle) ?>">
+    <meta property="og:description" content="<?= menu_e($seoDescription) ?>">
+    <meta property="og:locale" content="<?= menu_e($ogLocale) ?>">
+
+    <?php if ($canonicalUrl !== null): ?>
+        <meta property="og:url" content="<?= menu_e($canonicalUrl) ?>">
+    <?php endif; ?>
+
+    <?php if ($ogImageUrl !== null): ?>
+        <meta property="og:image" content="<?= menu_e($ogImageUrl) ?>">
+    <?php endif; ?>
+
+    <meta name="twitter:card"
+          content="<?= $ogImageUrl !== null ? 'summary_large_image' : 'summary' ?>">
+    <meta name="twitter:title" content="<?= menu_e($seoTitle) ?>">
+    <meta name="twitter:description" content="<?= menu_e($seoDescription) ?>">
+
+    <?php if ($ogImageUrl !== null): ?>
+        <meta name="twitter:image" content="<?= menu_e($ogImageUrl) ?>">
+    <?php endif; ?>
+
+    <title><?= menu_e($seoTitle) ?></title>
 
     <style>
         :root {

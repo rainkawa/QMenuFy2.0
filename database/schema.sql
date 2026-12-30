@@ -9,6 +9,8 @@ CREATE TABLE IF NOT EXISTS restaurants (
     name VARCHAR(150) NOT NULL,
     slug VARCHAR(180) NOT NULL UNIQUE,
     description TEXT NULL,
+    seo_title VARCHAR(180) NULL,
+    seo_description VARCHAR(320) NULL,
     logo_path VARCHAR(255) NULL,
     currency_code CHAR(3) NOT NULL DEFAULT 'EUR',
     currency_position ENUM('before', 'after') NOT NULL DEFAULT 'after',
