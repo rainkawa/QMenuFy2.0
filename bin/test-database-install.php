@@ -53,7 +53,7 @@ if (
 
     $checks['Database connection error does not expose PDO message'] =
         str_contains($databaseClass, "'Database connection failed.'") &&
-        !str_contains($databaseClass, "'Database connection failed: ' . \\$exception->getMessage()");
+        !str_contains($databaseClass, "'Database connection failed: '");
 
     $checks['System check verifies storage directory'] =
         str_contains($systemCheck, "'/storage'") &&
@@ -126,6 +126,21 @@ if (
     $checks['Migration lock is only acquired for up command'] =
         str_contains($migrate, "if (\$command === 'up')") &&
         str_contains($migrate, 'GET_LOCK');
+
+    $checks['Migration filenames enforce database length limit'] =
+        str_contains($migrate, 'strlen($name) > 190');
+
+    $checks['Migration timestamps are calendar-valid'] =
+        str_contains($migrate, 'DateTimeImmutable::createFromFormat') &&
+        str_contains($migrate, "format('Ymd_His')");
+
+    $checks['Migration descriptions are non-empty and within database limit'] =
+        str_contains($migrate, 'trim($definition[\'description\']) === \'\'') &&
+        str_contains($migrate, 'mb_strlen($definition[\'description\'], \'UTF-8\') > 255');
+
+    $checks['Migration checksum failures are handled'] =
+        str_contains($migrate, '$checksum = hash_file') &&
+        str_contains($migrate, '!is_string($checksum)');
 }
 
 $failed = false;

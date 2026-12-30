@@ -53,6 +53,9 @@ Show help:
 ## Rules
 
 - Never edit a migration after it has been applied.
+- New migration files must use a timestamp prefix that is unique among
+  new migrations. Existing applied files with a shared timestamp must not
+  be renamed; the runner sorts complete filenames deterministically.
 - Create a new migration for every later database change.
 - Never run old one-off migration scripts automatically.
 - Do not delete migration files that have already been applied.

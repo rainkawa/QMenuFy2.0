@@ -59,9 +59,31 @@ try {
     foreach ($files as $file) {
         $name = basename($file);
 
-        if (!preg_match('/^\d{8}_\d{6}_[a-z0-9_]+\.php$/', $name)) {
+        if (
+            strlen($name) > 190 ||
+            !preg_match(
+                '/^(\d{8})_(\d{6})_[a-z0-9_]+\.php$/',
+                $name,
+                $filenameParts
+            )
+        ) {
             throw new RuntimeException(
                 'Invalid migration filename: ' . $name
+            );
+        }
+
+        $timestampText = $filenameParts[1] . '_' . $filenameParts[2];
+        $timestamp = DateTimeImmutable::createFromFormat(
+            '!Ymd His',
+            $filenameParts[1] . ' ' . $filenameParts[2]
+        );
+
+        if (
+            $timestamp === false ||
+            $timestamp->format('Ymd_His') !== $timestampText
+        ) {
+            throw new RuntimeException(
+                'Invalid migration timestamp: ' . $name
             );
         }
 
@@ -71,6 +93,8 @@ try {
             !is_array($definition) ||
             !isset($definition['description']) ||
             !is_string($definition['description']) ||
+            trim($definition['description']) === '' ||
+            mb_strlen($definition['description'], 'UTF-8') > 255 ||
             !isset($definition['up']) ||
             !is_callable($definition['up'])
         ) {
@@ -79,9 +103,17 @@ try {
             );
         }
 
+        $checksum = hash_file('sha256', $file);
+
+        if (!is_string($checksum)) {
+            throw new RuntimeException(
+                'Could not calculate migration checksum: ' . $name
+            );
+        }
+
         $migrations[$name] = [
             'path' => $file,
-            'checksum' => hash_file('sha256', $file),
+            'checksum' => $checksum,
             'description' => $definition['description'],
             'up' => $definition['up'],
         ];
