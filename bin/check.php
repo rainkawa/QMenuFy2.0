@@ -89,6 +89,8 @@ $requiredFiles = [
 
     'Platform dashboard' => 'public/platform/index.php',
     'Platform restaurant management' => 'public/platform/edit.php',
+    'Platform manager password reset' => 'public/platform/reset-password.php',
+    'Platform manager password reset test' => 'bin/test-platform-password-reset.php',
     'Platform QR generation' => 'public/platform/qr.php',
     'QR regeneration control test' => 'bin/test-qr-regeneration.php',
 

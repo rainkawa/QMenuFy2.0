@@ -75,7 +75,21 @@ if (!$restaurant) {
 $error = null;
 $success = isset($_GET['saved'])
     ? 'Restaurant and manager information updated successfully.'
-    : null;
+    : (isset($_GET['password_reset'])
+        ? 'Restaurant manager password was reset successfully.'
+        : null);
+
+$passwordResetErrors = [
+    'invalid' => 'Enter a valid new password and confirmation.',
+    'length' => 'New password must contain at least 12 characters.',
+    'mismatch' => 'The new password and confirmation do not match.',
+    'no_manager' => 'This restaurant has no manager account.',
+    'failed' => 'Password reset failed. Please try again.',
+];
+
+$passwordResetError = $passwordResetErrors[
+    (string) ($_GET['password_error'] ?? '')
+] ?? null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!Csrf::verify($_POST['_csrf_token'] ?? null)) {
@@ -368,6 +382,10 @@ $csrfToken = Csrf::token();
             <div class="error"><?= management_e($error) ?></div>
         <?php endif; ?>
 
+        <?php if ($passwordResetError !== null): ?>
+            <div class="error"><?= management_e($passwordResetError) ?></div>
+        <?php endif; ?>
+
         <form method="POST"
               action="/platform/edit.php?id=<?= (int) $restaurantId ?>">
 
@@ -531,6 +549,42 @@ $csrfToken = Csrf::token();
                 <a class="button" href="/platform/">Cancel</a>
             </section>
         </form>
+
+        <?php if ($restaurant['manager_id'] !== null): ?>
+            <section class="section">
+                <h2>Reset manager password</h2>
+                <p class="muted">
+                    Set a new password for this restaurant manager.
+                    The password is saved securely and is never displayed.
+                </p>
+
+                <form method="POST" action="/platform/reset-password.php">
+                    <input type="hidden" name="_csrf_token"
+                           value="<?= management_e($csrfToken) ?>">
+                    <input type="hidden" name="restaurant_id"
+                           value="<?= (int) $restaurantId ?>">
+
+                    <div class="field">
+                        <label for="reset_new_password">New password *</label>
+                        <input id="reset_new_password" name="new_password"
+                               type="password" minlength="12" maxlength="4096"
+                               autocomplete="new-password" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="reset_confirm_password">Confirm new password *</label>
+                        <input id="reset_confirm_password" name="confirm_password"
+                               type="password" minlength="12" maxlength="4096"
+                               autocomplete="new-password" required>
+                    </div>
+
+                    <button class="button primary" type="submit"
+                            onclick="return confirm('Reset this restaurant manager password?');">
+                        Reset manager password
+                    </button>
+                </form>
+            </section>
+        <?php endif; ?>
     </section>
 
     <footer>QMenuFy 2.3.6 · Platform management</footer>
