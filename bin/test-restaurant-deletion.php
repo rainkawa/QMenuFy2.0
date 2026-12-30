@@ -108,8 +108,15 @@ $test(
 );
 
 $test(
-    'Restaurant QR image is removed',
-    str_contains($service, "'/public/uploads/qr/restaurant-'")
+    'Restaurant QR image path uses the verified QR directory',
+    str_contains($service, "'restaurant-' . \$restaurantId . '.png'") &&
+    str_contains($service, '$qrReal . DIRECTORY_SEPARATOR')
+);
+
+$test(
+    'Restaurant QR image is removed without following symlinks',
+    str_contains($service, 'is_link($qrPath) || is_file($qrPath)') &&
+    str_contains($service, '@unlink($qrPath)')
 );
 
 $test(

@@ -7,6 +7,7 @@ require dirname(__DIR__, 2) . '/app/bootstrap.php';
 use QMenuFy\Core\Auth;
 use QMenuFy\Core\Csrf;
 use QMenuFy\Core\Database;
+use QMenuFy\Core\ProductImage;
 
 if (!Auth::check()) {
     header('Location: /login.php');

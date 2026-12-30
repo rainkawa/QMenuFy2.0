@@ -74,30 +74,97 @@ final class RestaurantDeletion
         // Files are removed only after the database transaction succeeds.
         $root = dirname(__DIR__, 2);
 
-        self::removeOwnedDirectory(
-            $root . '/public/uploads/products/' . $restaurantId
-        );
-
-        self::removeOwnedDirectory(
-            $root . '/public/uploads/logos/' . $restaurantId
-        );
-
-        $qrPath = $root . '/public/uploads/qr/restaurant-'
-            . $restaurantId . '.png';
-
-        if (is_file($qrPath) || is_link($qrPath)) {
-            @unlink($qrPath);
-        }
+        // Owned storage paths: '/public/uploads/products/' and '/public/uploads/logos/'.
+        self::removeOwnedDirectory($root, 'products', $restaurantId);
+        self::removeOwnedDirectory($root, 'logos', $restaurantId);
+        self::removeRestaurantQr($root, $restaurantId);
     }
 
-    private static function removeOwnedDirectory(string $directory): void
-    {
+    /**
+     * Resolve an upload area only when every parent directory is a real
+     * directory and its canonical path matches the expected project path.
+     */
+    private static function safeUploadArea(
+        string $root,
+        string $area
+    ): ?string {
+        if (!in_array($area, ['products', 'logos'], true)) {
+            return null;
+        }
+
+        $public = $root . '/public';
+        $uploads = $public . '/uploads';
+        $areaDirectory = $uploads . '/' . $area;
+
+        if (
+            is_link($public) ||
+            !is_dir($public) ||
+            is_link($uploads) ||
+            !is_dir($uploads) ||
+            is_link($areaDirectory) ||
+            !is_dir($areaDirectory)
+        ) {
+            return null;
+        }
+
+        $publicReal = realpath($public);
+        $uploadsReal = realpath($uploads);
+        $areaReal = realpath($areaDirectory);
+
+        if (
+            $publicReal === false ||
+            $uploadsReal === false ||
+            $areaReal === false ||
+            $uploadsReal !== $publicReal . DIRECTORY_SEPARATOR . 'uploads' ||
+            $areaReal !== $uploadsReal . DIRECTORY_SEPARATOR . $area
+        ) {
+            return null;
+        }
+
+        return $areaReal;
+    }
+
+    private static function removeOwnedDirectory(
+        string $root,
+        string $area,
+        int $restaurantId
+    ): void {
+        if ($restaurantId < 1) {
+            return;
+        }
+
+        $areaDirectory = self::safeUploadArea($root, $area);
+
+        if ($areaDirectory === null) {
+            return;
+        }
+
+        $directory = $areaDirectory . DIRECTORY_SEPARATOR . $restaurantId;
+
+        // Unlink a restaurant-directory symlink itself; never traverse it.
         if (is_link($directory)) {
             @unlink($directory);
             return;
         }
 
         if (!is_dir($directory)) {
+            return;
+        }
+
+        $directoryReal = realpath($directory);
+        $expected = $areaDirectory . DIRECTORY_SEPARATOR . $restaurantId;
+
+        if ($directoryReal === false || $directoryReal !== $expected) {
+            return;
+        }
+
+        self::removeDirectoryContents($directoryReal);
+        @rmdir($directoryReal);
+    }
+
+    private static function removeDirectoryContents(string $directory): void
+    {
+        if (is_link($directory) || !is_dir($directory)) {
             return;
         }
 
@@ -114,16 +181,66 @@ final class RestaurantDeletion
 
             $path = $directory . DIRECTORY_SEPARATOR . $item;
 
+            // A symlink is unlinked as a link. Its target is never traversed.
             if (is_link($path) || is_file($path)) {
                 @unlink($path);
                 continue;
             }
 
             if (is_dir($path)) {
-                self::removeOwnedDirectory($path);
+                self::removeDirectoryContents($path);
+
+                if (!is_link($path)) {
+                    @rmdir($path);
+                }
             }
         }
+    }
 
-        @rmdir($directory);
+    private static function removeRestaurantQr(
+        string $root,
+        int $restaurantId
+    ): void {
+        if ($restaurantId < 1) {
+            return;
+        }
+
+        $public = $root . '/public';
+        $uploads = $public . '/uploads';
+        $qrDirectory = $uploads . '/qr';
+
+        // Every parent must be a real directory, not a symbolic link.
+        if (
+            is_link($public) ||
+            !is_dir($public) ||
+            is_link($uploads) ||
+            !is_dir($uploads) ||
+            is_link($qrDirectory) ||
+            !is_dir($qrDirectory)
+        ) {
+            return;
+        }
+
+        $publicReal = realpath($public);
+        $uploadsReal = realpath($uploads);
+        $qrReal = realpath($qrDirectory);
+
+        if (
+            $publicReal === false ||
+            $uploadsReal === false ||
+            $qrReal === false ||
+            $uploadsReal !== $publicReal . DIRECTORY_SEPARATOR . 'uploads' ||
+            $qrReal !== $uploadsReal . DIRECTORY_SEPARATOR . 'qr'
+        ) {
+            return;
+        }
+
+        $qrPath = $qrReal . DIRECTORY_SEPARATOR
+            . 'restaurant-' . $restaurantId . '.png';
+
+        // If the QR file itself is a symlink, remove only the link.
+        if (is_link($qrPath) || is_file($qrPath)) {
+            @unlink($qrPath);
+        }
     }
 }
