@@ -285,6 +285,7 @@ $qrExists = is_file($qrFile);
             <p><a href="/admin/products.php">Manage products</a></p>
             <p><a href="/admin/translations.php">Manage translations</a></p>
             <p><a href="/admin/settings.php">Restaurant settings</a></p>
+            <p><a href="/admin/password.php">Change account password</a></p>
             <p><a href="/<?= rawurlencode($restaurant['slug']) ?>" target="_blank" rel="noopener">Open public menu</a></p>
         </section>
 

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 echo "========================================\n";
-echo " QMenuFy 2.3.7 MANAGEMENT TEST\n";
+echo " QMenuFy 2.3.8 MANAGEMENT TEST\n";
 echo "========================================\n";
 
 $root = dirname(__DIR__);
@@ -24,8 +24,8 @@ $platform = file_get_contents($platformPath);
 $config = file_get_contents($configPath);
 
 $checks = [
-    'Application version is 2.3.7' =>
-        str_contains($config, "'version' => '2.3.7'"),
+    'Application version is 2.3.8' =>
+        str_contains($config, "'version' => '2.3.8'"),
 
     'Management page exists' =>
         is_file($editPath),
@@ -136,6 +136,60 @@ $checks = [
     'Platform handles duplicate manager constraint' =>
         str_contains($platform, 'Each restaurant can have only one manager account.'),
 ];
+
+
+$passwordPath = $root . '/public/admin/password.php';
+$passwordPage = is_file($passwordPath)
+    ? file_get_contents($passwordPath)
+    : '';
+
+$checks['Self-service password page exists'] =
+    is_file($passwordPath);
+
+$checks['Password page requires restaurant role'] =
+    str_contains($passwordPage, "Auth::hasRole('restaurant')");
+
+$checks['Password page verifies CSRF'] =
+    str_contains($passwordPage, 'Csrf::verify');
+
+$checks['Current password is verified'] =
+    str_contains($passwordPage, 'password_verify($currentPassword');
+
+$checks['New password minimum length is enforced'] =
+    str_contains($passwordPage, 'strlen($newPassword) < 12');
+
+$checks['New password maximum length is enforced'] =
+    str_contains($passwordPage, 'strlen($newPassword) > 72');
+
+$checks['New password confirmation is checked'] =
+    str_contains($passwordPage, 'hash_equals($newPassword, $confirmPassword)');
+
+$checks['New password must differ from current password'] =
+    str_contains($passwordPage, 'password_verify($newPassword');
+
+$checks['New password is securely hashed'] =
+    str_contains($passwordPage, 'password_hash($newPassword');
+
+$checks['Password update is scoped to own restaurant account'] =
+    str_contains($passwordPage, 'WHERE id = :user_id') &&
+    str_contains($passwordPage, 'AND restaurant_id = :restaurant_id') &&
+    str_contains($passwordPage, 'AND role = "restaurant"');
+
+$checks['Password update protects against concurrent changes'] =
+    str_contains($passwordPage, 'AND password_hash = :current_hash');
+
+$checks['Session ID is regenerated after password change'] =
+    str_contains($passwordPage, 'session_regenerate_id(true)');
+
+$checks['Dashboard links to password page'] =
+    str_contains($platform, '/admin/password.php') ||
+    str_contains(
+        file_get_contents($root . '/public/admin/index.php'),
+        '/admin/password.php'
+    );
+
+$checks['Application version is 2.3.8'] =
+    str_contains($config, "'version' => '2.3.8'");
 
 $failed = false;
 
