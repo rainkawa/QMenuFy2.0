@@ -120,6 +120,73 @@ $translations = [
 
 $t = $translations[$language];
 
+$allergenLabels = [
+    'sq' => [
+        'gluten' => 'Drithëra që përmbajnë gluten',
+        'crustaceans' => 'Krustace',
+        'eggs' => 'Vezë',
+        'fish' => 'Peshk',
+        'peanuts' => 'Kikirikë',
+        'soybeans' => 'Sojë',
+        'milk' => 'Qumësht',
+        'nuts' => 'Fruta arrore',
+        'celery' => 'Selino',
+        'mustard' => 'Mustardë',
+        'sesame' => 'Fara susami',
+        'sulphites' => 'Dioksid squfuri dhe sulfite',
+        'lupin' => 'Lupinë',
+        'molluscs' => 'Molusqe',
+    ],
+    'en' => [
+        'gluten' => 'Gluten-containing cereals',
+        'crustaceans' => 'Crustaceans',
+        'eggs' => 'Eggs',
+        'fish' => 'Fish',
+        'peanuts' => 'Peanuts',
+        'soybeans' => 'Soybeans',
+        'milk' => 'Milk',
+        'nuts' => 'Nuts',
+        'celery' => 'Celery',
+        'mustard' => 'Mustard',
+        'sesame' => 'Sesame seeds',
+        'sulphites' => 'Sulphur dioxide and sulphites',
+        'lupin' => 'Lupin',
+        'molluscs' => 'Molluscs',
+    ],
+    'tr' => [
+        'gluten' => 'Gluten içeren tahıllar',
+        'crustaceans' => 'Kabuklular',
+        'eggs' => 'Yumurta',
+        'fish' => 'Balık',
+        'peanuts' => 'Yer fıstığı',
+        'soybeans' => 'Soya fasulyesi',
+        'milk' => 'Süt',
+        'nuts' => 'Sert kabuklu yemişler',
+        'celery' => 'Kereviz',
+        'mustard' => 'Hardal',
+        'sesame' => 'Susam',
+        'sulphites' => 'Kükürt dioksit ve sülfitler',
+        'lupin' => 'Acı bakla',
+        'molluscs' => 'Yumuşakçalar',
+    ],
+    'de' => [
+        'gluten' => 'Glutenhaltiges Getreide',
+        'crustaceans' => 'Krebstiere',
+        'eggs' => 'Eier',
+        'fish' => 'Fisch',
+        'peanuts' => 'Erdnüsse',
+        'soybeans' => 'Sojabohnen',
+        'milk' => 'Milch',
+        'nuts' => 'Schalenfrüchte',
+        'celery' => 'Sellerie',
+        'mustard' => 'Senf',
+        'sesame' => 'Sesamsamen',
+        'sulphites' => 'Schwefeldioxid und Sulphite',
+        'lupin' => 'Lupinen',
+        'molluscs' => 'Weichtiere',
+    ],
+];
+
 $seoTitle = trim((string) ($restaurant['seo_title'] ?? ''));
 
 if ($seoTitle === '') {
@@ -286,6 +353,33 @@ $productQuery->execute([
 ]);
 
 $products = $productQuery->fetchAll();
+
+$productAllergenQuery = $pdo->prepare(
+    'SELECT pa.product_id, pa.allergen_code
+     FROM product_allergens pa
+     INNER JOIN products p
+        ON p.id = pa.product_id
+     WHERE p.restaurant_id = :restaurant_id
+       AND p.is_available = 1
+     ORDER BY pa.allergen_code ASC'
+);
+
+$productAllergenQuery->execute([
+    'restaurant_id' => (int) $restaurant['id'],
+]);
+
+$productAllergenMap = [];
+
+foreach ($productAllergenQuery->fetchAll(PDO::FETCH_ASSOC) as $row) {
+    $productAllergenMap[(int) $row['product_id']][] =
+        $row['allergen_code'];
+}
+
+foreach ($products as &$product) {
+    $product['allergens'] =
+        $productAllergenMap[(int) $product['id']] ?? [];
+}
+unset($product);
 
 $groups = [];
 
@@ -717,6 +811,38 @@ $totalProducts = count($products);
             font-weight: 800;
         }
 
+        .product-dialog-allergens {
+            margin-top: 20px;
+            padding: 14px;
+            border: 1px solid #51436e;
+            border-radius: 10px;
+            background: #191326;
+        }
+
+        .product-dialog-allergens h3 {
+            margin: 0 0 10px;
+            color: #ddd6fe;
+            font-size: 14px;
+        }
+
+        .product-dialog-allergens ul {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .product-dialog-allergens li {
+            padding: 6px 9px;
+            border: 1px solid #51436e;
+            border-radius: 7px;
+            background: #211735;
+            color: #ddd6fe;
+            font-size: 12px;
+        }
+
         .product-dialog-actions {
             display: flex;
             justify-content: flex-end;
@@ -982,6 +1108,9 @@ $totalProducts = count($products);
                                     data-name="<?= menu_e($product['name']) ?>"
                                     data-description="<?= menu_e($product['description'] ?? '') ?>"
                                     data-price="<?= menu_e($displayPrice) ?>"
+                                    data-allergens="<?= menu_e(
+                                        implode(',', $product['allergens'] ?? [])
+                                    ) ?>"
                                     data-image="<?= menu_e(
                                         !empty($restaurant['show_product_images'])
                                             ? (string) ($product['image_path'] ?? '')
@@ -1056,6 +1185,20 @@ $totalProducts = count($products);
                 class="product-dialog-price"
                 id="product-dialog-price"
             ></div>
+
+            <section
+                class="product-dialog-allergens"
+                id="product-dialog-allergens-section"
+                hidden
+            >
+                <h3><?= menu_e([
+                    'sq' => 'Alergjenët',
+                    'en' => 'Allergens',
+                    'tr' => 'Alerjenler',
+                    'de' => 'Allergene',
+                ][$language]) ?></h3>
+                <ul id="product-dialog-allergens"></ul>
+            </section>
 
             <div class="product-dialog-actions">
                 <button
@@ -1182,8 +1325,32 @@ $totalProducts = count($products);
     const price = document.getElementById('product-dialog-price');
     const image = document.getElementById('product-dialog-image');
     const closeButton = document.getElementById('product-dialog-close');
+    const allergenSection = document.getElementById(
+        'product-dialog-allergens-section'
+    );
+    const allergenList = document.getElementById(
+        'product-dialog-allergens'
+    );
 
-    if (!dialog || !title || !description || !price || !image || !closeButton) {
+    const allergenLabels = <?= json_encode(
+        $allergenLabels[$language],
+        JSON_UNESCAPED_UNICODE |
+        JSON_HEX_TAG |
+        JSON_HEX_AMP |
+        JSON_HEX_APOS |
+        JSON_HEX_QUOT
+    ) ?>;
+
+    if (
+        !dialog ||
+        !title ||
+        !description ||
+        !price ||
+        !image ||
+        !closeButton ||
+        !allergenSection ||
+        !allergenList
+    ) {
         return;
     }
 
@@ -1196,6 +1363,25 @@ $totalProducts = count($products);
         description.textContent = card.dataset.description || '';
         description.hidden = description.textContent.trim() === '';
         price.textContent = card.dataset.price || '';
+
+        allergenList.replaceChildren();
+
+        const allergenCodes = (card.dataset.allergens || '')
+            .split(',')
+            .filter(function (code) {
+                return Object.prototype.hasOwnProperty.call(
+                    allergenLabels,
+                    code
+                );
+            });
+
+        allergenCodes.forEach(function (code) {
+            const item = document.createElement('li');
+            item.textContent = allergenLabels[code];
+            allergenList.appendChild(item);
+        });
+
+        allergenSection.hidden = allergenCodes.length === 0;
 
         const imagePath = card.dataset.image || '';
 

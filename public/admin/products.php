@@ -35,6 +35,62 @@ function product_e(mixed $value): string
 
 $error = null;
 
+$allergenDefinitions = [
+    'gluten' => 'Gluten-containing cereals',
+    'crustaceans' => 'Crustaceans',
+    'eggs' => 'Eggs',
+    'fish' => 'Fish',
+    'peanuts' => 'Peanuts',
+    'soybeans' => 'Soybeans',
+    'milk' => 'Milk',
+    'nuts' => 'Nuts',
+    'celery' => 'Celery',
+    'mustard' => 'Mustard',
+    'sesame' => 'Sesame seeds',
+    'sulphites' => 'Sulphur dioxide and sulphites',
+    'lupin' => 'Lupin',
+    'molluscs' => 'Molluscs',
+];
+
+$saveProductAllergens = static function (
+    PDO $pdo,
+    int $productId,
+    array $allergens
+): void {
+    $pdo->beginTransaction();
+
+    try {
+        $delete = $pdo->prepare(
+            'DELETE FROM product_allergens WHERE product_id = :product_id'
+        );
+        $delete->execute(['product_id' => $productId]);
+
+        if ($allergens !== []) {
+            $insert = $pdo->prepare(
+                'INSERT INTO product_allergens
+                    (product_id, allergen_code)
+                 VALUES
+                    (:product_id, :allergen_code)'
+            );
+
+            foreach ($allergens as $code) {
+                $insert->execute([
+                    'product_id' => $productId,
+                    'allergen_code' => $code,
+                ]);
+            }
+        }
+
+        $pdo->commit();
+    } catch (Throwable $exception) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+
+        throw $exception;
+    }
+};
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!Csrf::verify($_POST['_csrf_token'] ?? null)) {
         http_response_code(403);
@@ -154,6 +210,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $description = trim((string) ($_POST['description'] ?? ''));
             $price = trim((string) ($_POST['price'] ?? ''));
 
+            $rawAllergens = $_POST['allergens'] ?? [];
+
+            if (!is_array($rawAllergens)) {
+                throw new RuntimeException('Invalid allergen selection.');
+            }
+
+            $selectedAllergens = [];
+
+            foreach ($rawAllergens as $allergenCode) {
+                if (
+                    !is_string($allergenCode) ||
+                    !array_key_exists($allergenCode, $allergenDefinitions)
+                ) {
+                    throw new RuntimeException('Invalid allergen selection.');
+                }
+
+                $selectedAllergens[] = $allergenCode;
+            }
+
+            $selectedAllergens = array_values(
+                array_unique($selectedAllergens)
+            );
+
             if ($id === false || $id < 0) {
                 throw new RuntimeException('Invalid product ID.');
             }
@@ -232,6 +311,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'sort_order' => $sortOrder,
                 ]);
 
+                $newProductId = (int) $pdo->lastInsertId();
+
+                if ($newProductId < 1) {
+                    throw new RuntimeException('Unable to create product.');
+                }
+
+                $saveProductAllergens(
+                    $pdo,
+                    $newProductId,
+                    $selectedAllergens
+                );
+
                 header('Location: /admin/products.php?saved=1');
                 exit;
             }
@@ -270,6 +361,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$exists->fetchColumn()) {
                 throw new RuntimeException('Product not found.');
             }
+
+            $saveProductAllergens(
+                $pdo,
+                (int) $id,
+                $selectedAllergens
+            );
 
             header('Location: /admin/products.php?saved=1');
             exit;
@@ -590,6 +687,33 @@ $productQuery->execute([
 ]);
 
 $products = $productQuery->fetchAll();
+
+$allergenQuery = $pdo->prepare(
+    'SELECT pa.product_id, pa.allergen_code
+     FROM product_allergens pa
+     INNER JOIN products p
+        ON p.id = pa.product_id
+     WHERE p.restaurant_id = :restaurant_id
+     ORDER BY pa.allergen_code ASC'
+);
+
+$allergenQuery->execute([
+    'restaurant_id' => $restaurantId,
+]);
+
+$productAllergenMap = [];
+
+foreach ($allergenQuery->fetchAll(PDO::FETCH_ASSOC) as $row) {
+    $productAllergenMap[(int) $row['product_id']][] =
+        $row['allergen_code'];
+}
+
+foreach ($products as &$product) {
+    $product['allergens'] =
+        $productAllergenMap[(int) $product['id']] ?? [];
+}
+unset($product);
+
 $csrfToken = Csrf::token();
 
 $successMessages = [
@@ -659,6 +783,30 @@ foreach ($successMessages as $key => $message) {
             font:inherit;
         }
         .field textarea { min-height:75px; resize:vertical; }
+        .allergen-grid {
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+            gap:9px;
+            margin-top:12px;
+        }
+        .allergen-option {
+            display:flex;
+            align-items:flex-start;
+            gap:9px;
+            padding:10px;
+            border:1px solid #383349;
+            border-radius:8px;
+            background:#09090f;
+            color:#ddd6fe;
+            font-size:12px;
+            line-height:1.5;
+            cursor:pointer;
+        }
+        .allergen-option input {
+            flex:0 0 auto;
+            margin-top:2px;
+            accent-color:#8b5cf6;
+        }
         button,.back {
             display:inline-block;
             padding:9px 13px;
@@ -772,6 +920,25 @@ foreach ($successMessages as $key => $message) {
                     <label for="new-description">Description</label>
                     <textarea id="new-description" name="description"
                               maxlength="5000"></textarea>
+                </div>
+
+                <div class="field allergen-field">
+                    <strong>Allergens</strong>
+                    <p class="muted">
+                        Select every allergen present in this product.
+                    </p>
+                    <div class="allergen-grid">
+                        <?php foreach ($allergenDefinitions as $code => $label): ?>
+                            <label class="allergen-option">
+                                <input
+                                    type="checkbox"
+                                    name="allergens[]"
+                                    value="<?= product_e($code) ?>"
+                                >
+                                <span><?= product_e($label) ?></span>
+                            </label>
+                        <?php endforeach; ?>
+                    </div>
                 </div>
 
                 <button class="primary" type="submit">Add product</button>
@@ -907,6 +1074,30 @@ foreach ($successMessages as $key => $message) {
                             <label>Description</label>
                             <textarea name="description"
                                       maxlength="5000"><?= product_e($product['description']) ?></textarea>
+                        </div>
+
+                        <div class="field allergen-field">
+                            <strong>Allergens</strong>
+                            <p class="muted">
+                                Select every allergen present in this product.
+                            </p>
+                            <div class="allergen-grid">
+                                <?php foreach ($allergenDefinitions as $code => $label): ?>
+                                    <label class="allergen-option">
+                                        <input
+                                            type="checkbox"
+                                            name="allergens[]"
+                                            value="<?= product_e($code) ?>"
+                                            <?= in_array(
+                                                $code,
+                                                $product['allergens'],
+                                                true
+                                            ) ? 'checked' : '' ?>
+                                        >
+                                        <span><?= product_e($label) ?></span>
+                                    </label>
+                                <?php endforeach; ?>
+                            </div>
                         </div>
 
                         <button class="primary" type="submit">Save changes</button>
