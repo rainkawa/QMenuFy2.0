@@ -24,9 +24,26 @@ if ($command === 'help') {
 $root = dirname(__DIR__);
 $migrationsDirectory = $root . '/database/migrations';
 $trackingTable = 'schema_migrations';
+$lockName = 'qmenufy_schema_migrations';
+$lockAcquired = false;
 
 try {
     $pdo = Database::connection();
+
+    // Serialize the complete migration-up process.
+    // Acquire the lock before creating or reading migration tracking data.
+    if ($command === 'up') {
+        $lockStatement = $pdo->prepare('SELECT GET_LOCK(?, 10)');
+        $lockStatement->execute([$lockName]);
+
+        if ((int) $lockStatement->fetchColumn() !== 1) {
+            throw new RuntimeException(
+                'Could not acquire migration lock. Another migration may be running.'
+            );
+        }
+
+        $lockAcquired = true;
+    }
 
     if (!is_dir($migrationsDirectory)) {
         throw new RuntimeException(
@@ -42,10 +59,7 @@ try {
     foreach ($files as $file) {
         $name = basename($file);
 
-        if (!preg_match(
-            '/^\d{8}_\d{6}_[a-z0-9_]+\.php$/',
-            $name
-        )) {
+        if (!preg_match('/^\d{8}_\d{6}_[a-z0-9_]+\.php$/', $name)) {
             throw new RuntimeException(
                 'Invalid migration filename: ' . $name
             );
@@ -87,144 +101,127 @@ try {
         echo "Migration tracking is not initialized.\n";
         echo "Run: php bin/migrate.php up\n";
         echo "No application tables were changed.\n";
-        exit(0);
-    }
+    } else {
+        if ($command === 'up') {
+            $pdo->exec(
+                "CREATE TABLE IF NOT EXISTS schema_migrations (
+                    migration_name VARCHAR(190) NOT NULL PRIMARY KEY,
+                    checksum CHAR(64) NOT NULL,
+                    description VARCHAR(255) NOT NULL,
+                    applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+                ) ENGINE=InnoDB
+                  DEFAULT CHARSET=utf8mb4
+                  COLLATE=utf8mb4_unicode_ci"
+            );
+        }
 
-    if ($command === 'up') {
-        $pdo->exec(
-            "CREATE TABLE IF NOT EXISTS schema_migrations (
-                migration_name VARCHAR(190) NOT NULL PRIMARY KEY,
-                checksum CHAR(64) NOT NULL,
-                description VARCHAR(255) NOT NULL,
-                applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-            ) ENGINE=InnoDB
-              DEFAULT CHARSET=utf8mb4
-              COLLATE=utf8mb4_unicode_ci"
+        // This read happens only after the migration lock is acquired.
+        $appliedRows = $pdo
+            ->query(
+                "SELECT migration_name, checksum, description, applied_at
+                 FROM schema_migrations
+                 ORDER BY migration_name"
+            )
+            ->fetchAll(PDO::FETCH_ASSOC);
+
+        $applied = [];
+
+        foreach ($appliedRows as $row) {
+            $applied[$row['migration_name']] = $row;
+        }
+
+        $missingFiles = array_diff(
+            array_keys($applied),
+            array_keys($migrations)
         );
-    }
 
-    if ($command === 'up') {
-        $lockName = 'qmenufy_schema_migrations';
-        $lockStatement = $pdo->prepare('SELECT GET_LOCK(?, 10)');
-        $lockStatement->execute([$lockName]);
-
-        if ((int) $lockStatement->fetchColumn() !== 1) {
+        if ($missingFiles !== []) {
             throw new RuntimeException(
-                'Could not acquire migration lock. Another migration may be running.'
+                'Applied migration file is missing: ' .
+                implode(', ', $missingFiles)
             );
         }
-    }
 
-    $appliedRows = $pdo
-        ->query(
-            "SELECT migration_name, checksum, description, applied_at
-             FROM schema_migrations
-             ORDER BY migration_name"
-        )
-        ->fetchAll(PDO::FETCH_ASSOC);
+        if ($command === 'status') {
+            echo "====================================\n";
+            echo " QMenuFy DATABASE MIGRATIONS\n";
+            echo "====================================\n";
 
-    $applied = [];
+            $pending = 0;
+            $completed = 0;
 
-    foreach ($appliedRows as $row) {
-        $applied[$row['migration_name']] = $row;
-    }
+            foreach ($migrations as $name => $migration) {
+                if (isset($applied[$name])) {
+                    if (!hash_equals(
+                        $applied[$name]['checksum'],
+                        $migration['checksum']
+                    )) {
+                        throw new RuntimeException(
+                            'Modified applied migration: ' . $name
+                        );
+                    }
 
-    $missingFiles = array_diff(
-        array_keys($applied),
-        array_keys($migrations)
-    );
-
-    if ($missingFiles !== []) {
-        throw new RuntimeException(
-            'Applied migration file is missing: ' .
-            implode(', ', $missingFiles)
-        );
-    }
-
-    if ($command === 'status') {
-        echo "====================================\n";
-        echo " QMenuFy DATABASE MIGRATIONS\n";
-        echo "====================================\n";
-
-        $pending = 0;
-        $completed = 0;
-
-        foreach ($migrations as $name => $migration) {
-            if (isset($applied[$name])) {
-                if (!hash_equals(
-                    $applied[$name]['checksum'],
-                    $migration['checksum']
-                )) {
-                    echo "[ERROR] Modified applied migration: {$name}\n";
-                    exit(1);
+                    echo "[APPLIED] {$name} - {$migration['description']}\n";
+                    $completed++;
+                } else {
+                    echo "[PENDING] {$name} - {$migration['description']}\n";
+                    $pending++;
                 }
-
-                echo "[APPLIED] {$name} - {$migration['description']}\n";
-                $completed++;
-            } else {
-                echo "[PENDING] {$name} - {$migration['description']}\n";
-                $pending++;
-            }
-        }
-
-        if ($migrations === []) {
-            echo "No migration files found.\n";
-        }
-
-        echo "------------------------------------\n";
-        echo "APPLIED: {$completed} | PENDING: {$pending}\n";
-        exit(0);
-    }
-
-    try {
-        $appliedCount = 0;
-
-        foreach ($migrations as $name => $migration) {
-            if (isset($applied[$name])) {
-                if (!hash_equals(
-                    $applied[$name]['checksum'],
-                    $migration['checksum']
-                )) {
-                    throw new RuntimeException(
-                        'Applied migration was modified: ' . $name
-                    );
-                }
-
-                echo "[SKIP] {$name} already applied.\n";
-                continue;
             }
 
-            echo "[RUN] {$name} - {$migration['description']}\n";
+            if ($migrations === []) {
+                echo "No migration files found.\n";
+            }
 
-            $migration['up']($pdo);
-
-            $insert = $pdo->prepare(
-                "INSERT INTO schema_migrations
-                    (migration_name, checksum, description)
-                 VALUES
-                    (:name, :checksum, :description)"
-            );
-
-            $insert->execute([
-                ':name' => $name,
-                ':checksum' => $migration['checksum'],
-                ':description' => $migration['description'],
-            ]);
-
-            echo "[PASS] {$name}\n";
-            $appliedCount++;
-        }
-
-        echo "------------------------------------\n";
-
-        if ($appliedCount === 0) {
-            echo "No pending migrations.\n";
+            echo "------------------------------------\n";
+            echo "APPLIED: {$completed} | PENDING: {$pending}\n";
         } else {
-            echo "Applied migrations: {$appliedCount}\n";
+            $appliedCount = 0;
+
+            foreach ($migrations as $name => $migration) {
+                if (isset($applied[$name])) {
+                    if (!hash_equals(
+                        $applied[$name]['checksum'],
+                        $migration['checksum']
+                    )) {
+                        throw new RuntimeException(
+                            'Applied migration was modified: ' . $name
+                        );
+                    }
+
+                    echo "[SKIP] {$name} already applied.\n";
+                    continue;
+                }
+
+                echo "[RUN] {$name} - {$migration['description']}\n";
+
+                $migration['up']($pdo);
+
+                $insert = $pdo->prepare(
+                    "INSERT INTO schema_migrations
+                        (migration_name, checksum, description)
+                     VALUES
+                        (:name, :checksum, :description)"
+                );
+
+                $insert->execute([
+                    ':name' => $name,
+                    ':checksum' => $migration['checksum'],
+                    ':description' => $migration['description'],
+                ]);
+
+                echo "[PASS] {$name}\n";
+                $appliedCount++;
+            }
+
+            echo "------------------------------------\n";
+
+            if ($appliedCount === 0) {
+                echo "No pending migrations.\n";
+            } else {
+                echo "Applied migrations: {$appliedCount}\n";
+            }
         }
-    } finally {
-        $release = $pdo->prepare('SELECT RELEASE_LOCK(?)');
-        $release->execute([$lockName]);
     }
 } catch (Throwable $exception) {
     fwrite(STDERR, "[FAIL] " . $exception->getMessage() . "\n");
@@ -232,5 +229,28 @@ try {
         STDERR,
         "If a migration failed during execution, inspect the database before retrying.\n"
     );
-    exit(1);
+    $exitCode = 1;
+} finally {
+    if ($lockAcquired && isset($pdo)) {
+        try {
+            $release = $pdo->prepare('SELECT RELEASE_LOCK(?)');
+            $release->execute([$lockName]);
+
+            if ((int) $release->fetchColumn() !== 1) {
+                fwrite(STDERR, "[WARNING] Migration lock release was not confirmed.\n");
+                $exitCode = 1;
+            }
+        } catch (Throwable $releaseException) {
+            fwrite(
+                STDERR,
+                "[WARNING] Could not release migration lock: " .
+                $releaseException->getMessage() . "\n"
+            );
+            $exitCode = 1;
+        }
+    }
+}
+
+if (isset($exitCode)) {
+    exit($exitCode);
 }

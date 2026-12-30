@@ -34,6 +34,9 @@ if (
     $checks['Schema does not select a database'] =
         !preg_match('/^\s*USE\s+/im', $schema);
 
+    $checks['Schema has no trailing commas before closing definitions'] =
+        !preg_match('/,\s*\)/', $schema);
+
     preg_match_all('/CREATE\s+TABLE\s+IF\s+NOT\s+EXISTS/i', $schema, $tables);
     preg_match_all(
         '/\)\s*ENGINE\s*=\s*InnoDB\s+DEFAULT\s+CHARSET\s*=\s*utf8mb4\s+COLLATE\s*=\s*utf8mb4_unicode_ci\s*;/i',
