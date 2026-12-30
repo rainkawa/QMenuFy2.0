@@ -207,7 +207,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($exception instanceof PDOException) {
             error_log($exception->getMessage());
-            $error = 'Database operation failed. Check the supplied information.';
+
+            $driverCode = (int) ($exception->errorInfo[1] ?? 0);
+
+            if ($driverCode === 1062) {
+                $error = 'This restaurant or manager account already exists. '
+                    . 'Each restaurant can have only one manager account.';
+            } else {
+                $error = 'Database operation failed. Check the supplied information.';
+            }
         } else {
             $error = $exception->getMessage();
         }
@@ -779,7 +787,7 @@ $csrfToken = Csrf::token();
         </section>
     </section>
 
-    <footer>QMenuFy 2.3.4 · Platform administration · <a href="/privacy.php">Privacy</a> · <a href="/terms.php">Terms</a></footer>
+    <footer>QMenuFy 2.3.5 · Platform administration · <a href="/privacy.php">Privacy</a> · <a href="/terms.php">Terms</a></footer>
 </main>
 </body>
 </html>

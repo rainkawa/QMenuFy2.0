@@ -44,7 +44,8 @@ CREATE TABLE IF NOT EXISTS users (
         ON DELETE RESTRICT,
 
     INDEX idx_users_restaurant (restaurant_id),
-    INDEX idx_users_role (role)
+    INDEX idx_users_role (role),
+    UNIQUE KEY uq_users_restaurant_role (restaurant_id, role)
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS categories (

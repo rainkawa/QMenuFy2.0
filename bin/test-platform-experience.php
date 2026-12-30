@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 echo "========================================\n";
-echo " QMenuFy 2.3.4 PLATFORM EXPERIENCE TEST\n";
+echo " QMenuFy 2.3.5 PLATFORM EXPERIENCE TEST\n";
 echo "========================================\n";
 
 $root = dirname(__DIR__);
@@ -13,8 +13,8 @@ $config = file_get_contents($root . '/config/app.php');
 $schema = file_get_contents($root . '/database/schema.sql');
 
 $checks = [
-    'Application version is 2.3.4' =>
-        str_contains($config, "'version' => '2.3.4'"),
+    'Application version is 2.3.5' =>
+        str_contains($config, "'version' => '2.3.5'"),
     'Restaurant search remains available' =>
         str_contains($page, 'id="restaurant-search"'),
     'Restaurant status filter remains available' =>
@@ -92,6 +92,10 @@ $checks = [
         str_contains($edit, 'htmlspecialchars'),
     'No public registration endpoint introduced' =>
         !is_file($root . '/public/register.php'),
+    'Single manager database constraint exists' =>
+        str_contains($schema, 'UNIQUE KEY uq_users_restaurant_role'),
+    'Duplicate manager database error is handled' =>
+        str_contains($page, 'Each restaurant can have only one manager account.'),
 ];
 
 $passed = 0;

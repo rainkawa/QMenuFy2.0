@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 echo "========================================\n";
-echo " QMenuFy 2.3.4 MANAGEMENT TEST\n";
+echo " QMenuFy 2.3.5 MANAGEMENT TEST\n";
 echo "========================================\n";
 
 $root = dirname(__DIR__);
@@ -24,8 +24,8 @@ $platform = file_get_contents($platformPath);
 $config = file_get_contents($configPath);
 
 $checks = [
-    'Application version is 2.3.4' =>
-        str_contains($config, "'version' => '2.3.4'"),
+    'Application version is 2.3.5' =>
+        str_contains($config, "'version' => '2.3.5'"),
 
     'Management page exists' =>
         is_file($editPath),
@@ -105,6 +105,36 @@ $checks = [
 
     'Existing QR management remains available' =>
         str_contains($platform, '/platform/qr.php'),
+
+    'Single-manager migration exists' =>
+        is_file($root . '/database/migrations/20261230_010000_enforce_single_restaurant_manager.php'),
+
+    'Migration checks existing duplicate managers' =>
+        str_contains(
+            file_get_contents($root . '/database/migrations/20261230_010000_enforce_single_restaurant_manager.php'),
+            'HAVING COUNT(*) > 1'
+        ),
+
+    'Migration refuses unsafe duplicate data' =>
+        str_contains(
+            file_get_contents($root . '/database/migrations/20261230_010000_enforce_single_restaurant_manager.php'),
+            'Existing duplicate manager assignments'
+        ),
+
+    'Migration adds unique restaurant-role constraint' =>
+        str_contains(
+            file_get_contents($root . '/database/migrations/20261230_010000_enforce_single_restaurant_manager.php'),
+            'uq_users_restaurant_role'
+        ),
+
+    'Fresh schema enforces single manager' =>
+        str_contains(
+            file_get_contents($root . '/database/schema.sql'),
+            'UNIQUE KEY uq_users_restaurant_role (restaurant_id, role)'
+        ),
+
+    'Platform handles duplicate manager constraint' =>
+        str_contains($platform, 'Each restaurant can have only one manager account.'),
 ];
 
 $failed = false;
