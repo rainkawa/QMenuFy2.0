@@ -757,9 +757,10 @@ $csrfToken = Csrf::token();
                         $qrPath = dirname(__DIR__) .
                             '/uploads/qr/restaurant-' .
                             (int) $restaurant['id'] . '.png';
+                        $qrExists = is_file($qrPath) && !is_link($qrPath);
                         ?>
 
-                        <?php if (is_file($qrPath)): ?>
+                        <?php if ($qrExists): ?>
                             <p class="muted">QR code: generated · 1200 × 1200 pixels</p>
                             <a href="/uploads/qr/restaurant-<?= (int) $restaurant['id'] ?>.png"
                                download="qmenufy-restaurant-<?= (int) $restaurant['id'] ?>-qr-1200.png">Download print-ready PNG</a>
@@ -778,8 +779,10 @@ $csrfToken = Csrf::token();
                                        value="<?= e($csrfToken) ?>">
                                 <input type="hidden" name="restaurant_id"
                                        value="<?= (int) $restaurant['id'] ?>">
+                                <input type="hidden" name="qr_action"
+                                       value="<?= $qrExists ? 'regenerate' : 'generate' ?>">
                                 <button class="small-button" type="submit">
-                                    <?= is_file($qrPath) ? 'Regenerate 1200 × 1200 QR' : 'Generate 1200 × 1200 QR' ?>
+                                    <?= $qrExists ? 'Regenerate 1200 × 1200 QR' : 'Generate 1200 × 1200 QR' ?>
                                 </button>
                             </form>
                         <?php endif; ?>

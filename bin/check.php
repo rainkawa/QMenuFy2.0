@@ -90,6 +90,7 @@ $requiredFiles = [
     'Platform dashboard' => 'public/platform/index.php',
     'Platform restaurant management' => 'public/platform/edit.php',
     'Platform QR generation' => 'public/platform/qr.php',
+    'QR regeneration control test' => 'bin/test-qr-regeneration.php',
 
     'Apache rewrite configuration' => 'public/.htaccess',
     'Admin creation CLI' => 'bin/create-admin.php',

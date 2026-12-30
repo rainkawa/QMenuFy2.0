@@ -64,12 +64,38 @@ try {
         exit('Suspended restaurants cannot receive a QR code.');
     }
 
+    $qrAction = (string) ($_POST['qr_action'] ?? '');
+
+    if (!in_array($qrAction, ['generate', 'regenerate'], true)) {
+        http_response_code(400);
+        exit('Invalid QR action.');
+    }
+
+    $directory = dirname(__DIR__) . '/uploads/qr';
+    $target = $directory .
+        '/restaurant-' . (int) $restaurantId . '.png';
+
+    if (is_link($target)) {
+        http_response_code(409);
+        exit('Invalid QR target.');
+    }
+
+    $qrExists = is_file($target);
+
+    if ($qrAction === 'generate' && $qrExists) {
+        http_response_code(409);
+        exit('QR code already exists. Use the regenerate action.');
+    }
+
+    if ($qrAction === 'regenerate' && !$qrExists) {
+        http_response_code(409);
+        exit('QR code does not exist. Generate it first.');
+    }
+
     $menuUrl = PublicUrl::menuUrl(
         (string) $restaurant['slug'],
         (string) ($appConfig['public_base_url'] ?? '')
     );
-
-    $directory = dirname(__DIR__) . '/uploads/qr';
 
     if (
         !is_dir($directory) &&
@@ -78,9 +104,6 @@ try {
     ) {
         throw new RuntimeException('Cannot create QR storage directory.');
     }
-
-    $target = $directory .
-        '/restaurant-' . (int) $restaurantId . '.png';
 
     QrCode::generate($menuUrl, $target);
 
