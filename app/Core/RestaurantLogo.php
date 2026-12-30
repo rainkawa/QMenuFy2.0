@@ -68,16 +68,10 @@ final class RestaurantLogo
             throw new RuntimeException('The uploaded logo is not a valid image.');
         }
 
-        $directory = dirname(__DIR__, 2)
-            . '/public/uploads/logos/' . $restaurantId;
-
-        if (
-            !is_dir($directory) &&
-            !mkdir($directory, 0755, true) &&
-            !is_dir($directory)
-        ) {
-            throw new RuntimeException('Unable to create logo directory.');
-        }
+        $directory = UploadStorage::restaurantDirectory(
+            'logos',
+            $restaurantId
+        );
 
         $extension = self::MIME_EXTENSIONS[$mime];
         $filename = bin2hex(random_bytes(16)) . '.' . $extension;
@@ -112,8 +106,12 @@ final class RestaurantLogo
             return;
         }
 
-        $file = dirname(__DIR__, 2)
-            . '/public/uploads/logos/' . $restaurantId . '/' . $filename;
+        $directory = UploadStorage::restaurantDirectory(
+            'logos',
+            $restaurantId,
+            false
+        );
+        $file = $directory . '/' . $filename;
 
         if (is_file($file) && !is_link($file)) {
             @unlink($file);

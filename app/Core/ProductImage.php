@@ -74,16 +74,10 @@ final class ProductImage
             throw new RuntimeException('The uploaded file is not a valid image.');
         }
 
-        $directory = dirname(__DIR__, 2)
-            . '/public/uploads/products/' . $restaurantId;
-
-        if (
-            !is_dir($directory) &&
-            !mkdir($directory, 0755, true) &&
-            !is_dir($directory)
-        ) {
-            throw new RuntimeException('Unable to create image directory.');
-        }
+        $directory = UploadStorage::restaurantDirectory(
+            'products',
+            $restaurantId
+        );
 
         $filename = bin2hex(random_bytes(16));
 
@@ -255,8 +249,10 @@ final class ProductImage
             throw new RuntimeException('Product image path is invalid.');
         }
 
-        $directory = dirname(__DIR__, 2)
-            . '/public/uploads/products/' . $restaurantId;
+        $directory = UploadStorage::restaurantDirectory(
+            'products',
+            $restaurantId
+        );
         $source = $directory . '/' . $filename;
 
         if (!is_file($source) || is_link($source)) {
@@ -296,8 +292,12 @@ final class ProductImage
             return;
         }
 
-        $file = dirname(__DIR__, 2)
-            . '/public/uploads/products/' . $restaurantId . '/' . $filename;
+        $directory = UploadStorage::restaurantDirectory(
+            'products',
+            $restaurantId,
+            false
+        );
+        $file = $directory . '/' . $filename;
 
         if (is_file($file) && !is_link($file)) {
             @unlink($file);

@@ -126,7 +126,12 @@ $checks = [
         str_contains($settings, 'class="logo-preview"'),
 
     'Public menu selects logo_path' =>
-        str_contains($menu, 'id, name, slug, description, logo_path'),
+        preg_match(
+            '/SELECT\\s+(.*?)\\s+FROM\\s+restaurants/is',
+            $menu,
+            $menuSelect
+        ) === 1
+        && str_contains($menuSelect[1], 'logo_path'),
 
     'Public menu renders restaurant logo' =>
         str_contains($menu, 'class="restaurant-logo"'),
