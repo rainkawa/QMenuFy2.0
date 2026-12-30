@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 echo "========================================\n";
-echo " QMenuFy 2.3.10 MANAGEMENT TEST\n";
+echo " QMenuFy 2.3.11 MANAGEMENT TEST\n";
 echo "========================================\n";
 
 $root = dirname(__DIR__);
@@ -24,8 +24,8 @@ $platform = file_get_contents($platformPath);
 $config = file_get_contents($configPath);
 
 $checks = [
-    'Application version is 2.3.10' =>
-        str_contains($config, "'version' => '2.3.10'"),
+    'Application version is 2.3.11' =>
+        str_contains($config, "'version' => '2.3.11'"),
 
     'Management page exists' =>
         is_file($editPath),
@@ -188,8 +188,8 @@ $checks['Dashboard links to password page'] =
         '/admin/password.php'
     );
 
-$checks['Application version is 2.3.10'] =
-    str_contains($config, "'version' => '2.3.10'");
+$checks['Application version is 2.3.11'] =
+    str_contains($config, "'version' => '2.3.11'");
 
 
 $accountPath = $root . '/public/admin/account.php';
@@ -257,8 +257,8 @@ $checks['Dashboard links to account management'] =
 $checks['System check includes account management page'] =
     str_contains($systemCheck, "'Restaurant account management' => 'public/admin/account.php'");
 
-$checks['Application version is 2.3.10'] =
-    str_contains($config, "'version' => '2.3.10'");
+$checks['Application version is 2.3.11'] =
+    str_contains($config, "'version' => '2.3.11'");
 
 $failed = false;
 

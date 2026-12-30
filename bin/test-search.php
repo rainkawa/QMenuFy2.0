@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 echo "========================================\n";
-echo " QMenuFy 2.3.10 PRODUCT AND CATEGORY SEARCH TEST\n";
+echo " QMenuFy 2.3.11 PRODUCT AND CATEGORY SEARCH TEST\n";
 echo "========================================\n";
 
 $root = dirname(__DIR__);
@@ -24,8 +24,8 @@ $category = file_get_contents($categoryPath);
 $config = file_get_contents($configPath);
 
 $checks = [
-    'Application version is 2.3.10' =>
-        str_contains($config, "'version' => '2.3.10'"),
+    'Application version is 2.3.11' =>
+        str_contains($config, "'version' => '2.3.11'"),
 
     'Product search input exists' =>
         str_contains($product, 'id="product-search"'),

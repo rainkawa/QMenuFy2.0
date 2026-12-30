@@ -88,6 +88,22 @@ $qrFile = dirname(__DIR__) .
 
 $qrExists = is_file($qrFile);
 
+$appConfig = require dirname(__DIR__, 2) . '/config/app.php';
+$publicBaseUrl = trim((string) ($appConfig['public_base_url'] ?? ''));
+$menuPath = '/' . rawurlencode((string) $restaurant['slug']);
+$menuUrl = $menuPath;
+
+if ($publicBaseUrl !== '') {
+    try {
+        $menuUrl = \QMenuFy\Core\PublicUrl::menuUrl(
+            (string) $restaurant['slug'],
+            $publicBaseUrl
+        );
+    } catch (Throwable) {
+        $menuUrl = $menuPath;
+    }
+}
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -225,6 +241,43 @@ $qrExists = is_file($qrFile);
             border-bottom: 0;
         }
 
+        .copy-link-row {
+            display: flex;
+            gap: 9px;
+            align-items: stretch;
+            margin-top: 14px;
+        }
+
+        .copy-link-row input {
+            flex: 1;
+            min-width: 0;
+            padding: 12px;
+            border: 1px solid #383349;
+            border-radius: 8px;
+            background: #09090f;
+            color: #ddd6fe;
+            font: inherit;
+            font-size: 13px;
+        }
+
+        .copy-link-button {
+            flex: 0 0 auto;
+            padding: 12px 15px;
+            border: 0;
+            border-radius: 8px;
+            background: #8b5cf6;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .copy-link-status {
+            min-height: 20px;
+            margin: 9px 0 0;
+            color: #86efac;
+            font-size: 12px;
+        }
+
         .info-row strong {
             display: block;
             margin-top: 5px;
@@ -291,6 +344,31 @@ $qrExists = is_file($qrFile);
         </section>
 
         <section class="section">
+            <h2>Public menu link</h2>
+            <p class="muted">
+                Copy and share your restaurant's public menu address with customers.
+            </p>
+
+            <div class="copy-link-row">
+                <input
+                    type="text"
+                    id="public-menu-link"
+                    value="<?= e($menuUrl) ?>"
+                    readonly
+                    aria-label="Public menu link"
+                >
+                <button
+                    class="copy-link-button"
+                    type="button"
+                    id="copy-menu-link"
+                    data-copy-url="<?= e($menuUrl) ?>"
+                >Copy link</button>
+            </div>
+
+            <p class="copy-link-status" id="copy-menu-link-status" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="section">
             <h2>Restaurant information</h2>
 
             <div class="info-row">
@@ -345,7 +423,80 @@ $qrExists = is_file($qrFile);
         </section>
     </section>
 
-    <footer>QMenuFy 2.3.10 · Restaurant administration · <a href="/privacy.php">Privacy</a> · <a href="/terms.php">Terms</a></footer>
+    <footer>QMenuFy 2.3.11 · Restaurant administration · <a href="/privacy.php">Privacy</a> · <a href="/terms.php">Terms</a></footer>
 </main>
+
+<script>
+(function () {
+    'use strict';
+
+    const button = document.getElementById('copy-menu-link');
+    const field = document.getElementById('public-menu-link');
+    const status = document.getElementById('copy-menu-link-status');
+
+    if (!button || !field || !status) {
+        return;
+    }
+
+    const copyFallback = function (value) {
+        const temporary = document.createElement('textarea');
+        temporary.value = value;
+        temporary.setAttribute('readonly', '');
+        temporary.style.position = 'fixed';
+        temporary.style.opacity = '0';
+        document.body.appendChild(temporary);
+        temporary.select();
+        temporary.setSelectionRange(0, temporary.value.length);
+
+        let copied = false;
+
+        try {
+            copied = document.execCommand('copy');
+        } catch (error) {
+            copied = false;
+        }
+
+        temporary.remove();
+        return copied;
+    };
+
+    button.addEventListener('click', async function () {
+        const address = button.getAttribute('data-copy-url') || '';
+
+        if (!address) {
+            status.textContent = 'The menu link is unavailable.';
+            return;
+        }
+
+        const absoluteUrl = new URL(address, window.location.origin).href;
+        field.value = absoluteUrl;
+
+        let copied = false;
+
+        if (navigator.clipboard && window.isSecureContext) {
+            try {
+                await navigator.clipboard.writeText(absoluteUrl);
+                copied = true;
+            } catch (error) {
+                copied = copyFallback(absoluteUrl);
+            }
+        } else {
+            copied = copyFallback(absoluteUrl);
+        }
+
+        status.textContent = copied
+            ? 'Menu link copied successfully.'
+            : 'Could not copy automatically. Select and copy the link manually.';
+
+        button.textContent = copied ? 'Copied' : 'Copy link';
+
+        if (!copied) {
+            field.focus();
+            field.select();
+        }
+    });
+})();
+</script>
+
 </body>
 </html>
