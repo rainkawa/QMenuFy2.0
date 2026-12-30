@@ -1,0 +1,90 @@
+<?php
+
+declare(strict_types=1);
+
+echo "========================================\n";
+echo " QMenuFy DATABASE INSTALLATION TEST\n";
+echo "========================================\n";
+
+$root = dirname(__DIR__);
+
+$schemaPath = $root . '/database/schema.sql';
+$migrationPath = $root
+    . '/database/migrations/20261230_010000_enforce_single_restaurant_manager.php';
+$migratePath = $root . '/bin/migrate.php';
+
+$schema = file_get_contents($schemaPath);
+$migration = file_get_contents($migrationPath);
+$migrate = file_get_contents($migratePath);
+
+$checks = [];
+
+$checks['Schema file is readable'] = $schema !== false;
+$checks['Migration file is readable'] = $migration !== false;
+$checks['Migration runner is readable'] = $migrate !== false;
+
+if (
+    $schema !== false &&
+    $migration !== false &&
+    $migrate !== false
+) {
+    $checks['Schema does not create a database'] =
+        !preg_match('/^\s*CREATE\s+DATABASE\b/im', $schema);
+
+    $checks['Schema does not select a database'] =
+        !preg_match('/^\s*USE\s+/im', $schema);
+
+    preg_match_all('/CREATE\s+TABLE\s+IF\s+NOT\s+EXISTS/i', $schema, $tables);
+    preg_match_all(
+        '/\)\s*ENGINE\s*=\s*InnoDB\s+DEFAULT\s+CHARSET\s*=\s*utf8mb4\s+COLLATE\s*=\s*utf8mb4_unicode_ci\s*;/i',
+        $schema,
+        $charsets
+    );
+
+    $checks['Every schema table explicitly uses utf8mb4'] =
+        count($tables[0]) > 0 &&
+        count($tables[0]) === count($charsets[0]);
+
+    $checks['Fresh schema leaves manager index to migration'] =
+        !str_contains($schema, 'uq_users_restaurant_role');
+
+    $checks['Manager migration creates unique index'] =
+        str_contains($migration, 'ADD UNIQUE KEY uq_users_restaurant_role');
+
+    $lockPosition = strpos($migrate, 'SELECT GET_LOCK');
+    $readPosition = strpos($migrate, 'FROM schema_migrations');
+
+    $checks['Migration lock is acquired before applied records are read'] =
+        $lockPosition !== false &&
+        $readPosition !== false &&
+        $lockPosition < $readPosition;
+
+    $checks['Migration lock is released after migration execution'] =
+        str_contains($migrate, 'SELECT RELEASE_LOCK(?)');
+
+    $checks['Migration lock is only acquired for up command'] =
+        str_contains($migrate, "if (\$command === 'up')") &&
+        str_contains($migrate, 'GET_LOCK');
+}
+
+$failed = false;
+
+foreach ($checks as $name => $passed) {
+    echo ($passed ? '[PASS] ' : '[FAIL] ') . $name . PHP_EOL;
+
+    if (!$passed) {
+        $failed = true;
+    }
+}
+
+echo "----------------------------------------\n";
+echo 'PASS: ' . count(array_filter($checks)) .
+    ' | FAIL: ' . count(array_filter($checks, static fn ($v) => !$v)) .
+    PHP_EOL;
+
+if ($failed) {
+    echo "DATABASE INSTALLATION TEST FAILED.\n";
+    exit(1);
+}
+
+echo "ALL DATABASE INSTALLATION TESTS PASSED.\n";

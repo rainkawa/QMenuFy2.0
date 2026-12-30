@@ -103,6 +103,18 @@ try {
         );
     }
 
+    if ($command === 'up') {
+        $lockName = 'qmenufy_schema_migrations';
+        $lockStatement = $pdo->prepare('SELECT GET_LOCK(?, 10)');
+        $lockStatement->execute([$lockName]);
+
+        if ((int) $lockStatement->fetchColumn() !== 1) {
+            throw new RuntimeException(
+                'Could not acquire migration lock. Another migration may be running.'
+            );
+        }
+    }
+
     $appliedRows = $pdo
         ->query(
             "SELECT migration_name, checksum, description, applied_at
@@ -162,16 +174,6 @@ try {
         echo "------------------------------------\n";
         echo "APPLIED: {$completed} | PENDING: {$pending}\n";
         exit(0);
-    }
-
-    $lockName = 'qmenufy_schema_migrations';
-    $lockStatement = $pdo->prepare('SELECT GET_LOCK(?, 10)');
-    $lockStatement->execute([$lockName]);
-
-    if ((int) $lockStatement->fetchColumn() !== 1) {
-        throw new RuntimeException(
-            'Could not acquire migration lock. Another migration may be running.'
-        );
     }
 
     try {

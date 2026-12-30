@@ -104,6 +104,7 @@ $requiredFiles = [
     'Apache rewrite configuration' => 'public/.htaccess',
     'Admin creation CLI' => 'bin/create-admin.php',
     'Database migration runner' => 'bin/migrate.php',
+    'Database installation test' => 'bin/test-database-install.php',
     'Database migration instructions' => 'database/migrations/README.md',
 ];
 
