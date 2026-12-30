@@ -20,22 +20,36 @@ function askHidden(string $label): string
 {
     echo $label;
 
-    $isTty = function_exists('posix_isatty') && posix_isatty(STDIN);
+    $isTty = function_exists('stream_isatty') &&
+        stream_isatty(STDIN);
 
-    if ($isTty) {
-        shell_exec('stty -echo');
+    if (!$isTty) {
+        return rtrim((string) fgets(STDIN), "\r\n");
+    }
+
+    if (!function_exists('shell_exec')) {
+        throw new RuntimeException(
+            'Cannot safely hide password input on this terminal.'
+        );
+    }
+
+    $result = shell_exec(
+        'stty -echo 2>/dev/null && printf QMENUFY_STTY_OK'
+    );
+
+    if ($result !== 'QMENUFY_STTY_OK') {
+        shell_exec('stty echo 2>/dev/null');
+        throw new RuntimeException(
+            'Could not disable terminal password echo.'
+        );
     }
 
     try {
-        $value = trim((string) fgets(STDIN));
+        return rtrim((string) fgets(STDIN), "\r\n");
     } finally {
-        if ($isTty) {
-            shell_exec('stty echo');
-            echo PHP_EOL;
-        }
+        shell_exec('stty echo 2>/dev/null');
+        echo PHP_EOL;
     }
-
-    return $value;
 }
 
 echo "======================================\n";
@@ -55,8 +69,15 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 190) {
     exit("[ERROR] Invalid email address.\n");
 }
 
-if (strlen($password) < 12) {
-    exit("[ERROR] Password must contain at least 12 characters.\n");
+if (mb_strlen($password, 'UTF-8') < 12) {
+    exit("[ERROR] Password must contain at least 12 characters.\\n");
+}
+
+if (
+    PASSWORD_DEFAULT === PASSWORD_BCRYPT &&
+    strlen($password) > 72
+) {
+    exit("[ERROR] Bcrypt passwords cannot exceed 72 bytes.\\n");
 }
 
 if (!hash_equals($password, $confirmation)) {

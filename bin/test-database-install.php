@@ -23,6 +23,7 @@ $migrate = file_get_contents($migratePath);
 $databaseClass = file_get_contents($databaseClassPath);
 $systemCheck = file_get_contents($systemCheckPath);
 $installGuide = file_get_contents($installGuidePath);
+$adminCreation = file_get_contents($root . '/bin/create-admin.php');
 
 $checks = [];
 
@@ -32,6 +33,25 @@ $checks['Migration runner is readable'] = $migrate !== false;
 $checks['Database class is readable'] = $databaseClass !== false;
 $checks['System check is readable'] = $systemCheck !== false;
 $checks['Installation guide is readable'] = $installGuide !== false;
+
+$checks['Admin creation preserves password whitespace'] =
+    $adminCreation !== false &&
+    str_contains($adminCreation, 'rtrim((string) fgets(STDIN)');
+
+$checks['Admin creation hides password on supported terminals'] =
+    $adminCreation !== false &&
+    str_contains($adminCreation, 'stream_isatty(STDIN)') &&
+    str_contains($adminCreation, 'stty -echo') &&
+    str_contains($adminCreation, 'stty echo');
+
+$checks['Admin creation validates bcrypt password byte limit'] =
+    $adminCreation !== false &&
+    str_contains($adminCreation, 'PASSWORD_DEFAULT === PASSWORD_BCRYPT') &&
+    str_contains($adminCreation, 'strlen($password) > 72');
+
+$checks['Admin creation validates password character length'] =
+    $adminCreation !== false &&
+    str_contains($adminCreation, "mb_strlen(");
 
 $checks['Storage directory is preserved in repository'] =
     is_file($storageMarkerPath);
