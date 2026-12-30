@@ -256,6 +256,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $name = trim((string) ($_POST['name'] ?? ''));
             $description = trim((string) ($_POST['description'] ?? ''));
+            $ingredients = trim((string) ($_POST['ingredients'] ?? ''));
             $price = trim((string) ($_POST['price'] ?? ''));
             $isFeatured = ($_POST['is_featured'] ?? '') === '1' ? 1 : 0;
 
@@ -323,6 +324,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException('Description is too long.');
             }
 
+            if (mb_strlen($ingredients) > 3000) {
+                throw new RuntimeException('Ingredients are too long. Maximum 3000 characters.');
+            }
+
             if (!preg_match('/^\d{1,8}(?:\.\d{1,2})?$/', $price)) {
                 throw new RuntimeException(
                     'Price must be a non-negative number with up to 2 decimals.'
@@ -368,10 +373,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $insert = $pdo->prepare(
                     'INSERT INTO products
                         (restaurant_id, category_id, name, description,
-                         price, is_available, is_featured, sort_order)
+                         ingredients, price, is_available, is_featured, sort_order)
                      VALUES
                         (:restaurant_id, :category_id, :name, :description,
-                         :price, 1, :is_featured, :sort_order)'
+                         :ingredients, :price, 1, :is_featured, :sort_order)'
                 );
 
                 $insert->execute([
@@ -379,6 +384,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'category_id' => $categoryValue,
                     'name' => $name,
                     'description' => $description !== '' ? $description : null,
+                    'ingredients' => $ingredients !== '' ? $ingredients : null,
                     'price' => $price,
                     'is_featured' => $isFeatured,
                     'sort_order' => $sortOrder,
@@ -411,6 +417,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                  SET category_id = :category_id,
                      name = :name,
                      description = :description,
+                     ingredients = :ingredients,
                      price = :price,
                      is_featured = :is_featured
                  WHERE id = :id
@@ -421,6 +428,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'category_id' => $categoryValue,
                 'name' => $name,
                 'description' => $description !== '' ? $description : null,
+                'ingredients' => $ingredients !== '' ? $ingredients : null,
                 'price' => $price,
                 'is_featured' => $isFeatured,
                 'id' => $id,
@@ -474,7 +482,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $find = $pdo->prepare(
                     'SELECT
                         id, category_id, name, description,
-                        price, image_path
+                        ingredients, price, image_path
                      FROM products
                      WHERE id = :id
                        AND restaurant_id = :restaurant_id
@@ -521,10 +529,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $insert = $pdo->prepare(
                     'INSERT INTO products
                         (restaurant_id, category_id, name, description,
-                         price, image_path, is_available, sort_order)
+                         ingredients, price, image_path, is_available, sort_order)
                      VALUES
                         (:restaurant_id, :category_id, :name, :description,
-                         :price, :image_path, 0, :sort_order)'
+                         :ingredients, :price, :image_path, 0, :sort_order)'
                 );
 
                 $insert->execute([
@@ -532,6 +540,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'category_id' => $source['category_id'],
                     'name' => $copyName,
                     'description' => $source['description'],
+                    'ingredients' => $source['ingredients'],
                     'price' => $source['price'],
                     'image_path' => $duplicatedImagePath,
                     'sort_order' => $sortOrder,
@@ -756,6 +765,7 @@ $productQuery = $pdo->prepare(
         p.category_id,
         p.name,
         p.description,
+        p.ingredients,
         p.price,
         p.image_path,
         p.is_available,
@@ -1055,6 +1065,17 @@ foreach ($successMessages as $key => $message) {
                               maxlength="5000"></textarea>
                 </div>
 
+                <div class="field">
+                    <label for="new-ingredients">Ingredients</label>
+                    <textarea
+                        id="new-ingredients"
+                        name="ingredients"
+                        maxlength="3000"
+                        placeholder="List the ingredients used in this product..."
+                    ></textarea>
+                    <p class="muted">Optional. Maximum 3000 characters.</p>
+                </div>
+
                 <div class="field featured-field">
                     <label class="featured-option">
                         <input type="checkbox" name="is_featured" value="1">
@@ -1136,6 +1157,7 @@ foreach ($successMessages as $key => $message) {
                     data-search="<?= product_e(strtolower(
                         (string) $product['name'] . ' ' .
                         (string) ($product['description'] ?? '') . ' ' .
+                        (string) ($product['ingredients'] ?? '') . ' ' .
                         (string) ($product['category_name'] ?? '')
                     )) ?>"
                 >
@@ -1237,6 +1259,16 @@ foreach ($successMessages as $key => $message) {
                             <label>Description</label>
                             <textarea name="description"
                                       maxlength="5000"><?= product_e($product['description']) ?></textarea>
+                        </div>
+
+                        <div class="field">
+                            <label>Ingredients</label>
+                            <textarea
+                                name="ingredients"
+                                maxlength="3000"
+                                placeholder="List the ingredients used in this product..."
+                            ><?= product_e($product['ingredients'] ?? '') ?></textarea>
+                            <p class="muted">Optional. Maximum 3000 characters.</p>
                         </div>
 
                         <div class="field featured-field">

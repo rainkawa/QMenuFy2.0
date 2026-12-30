@@ -69,6 +69,7 @@ $translations = [
         'clear' => 'Pastro kërkimin',
         'call' => 'Telefono',
         'details' => 'Detajet e produktit',
+        'ingredients' => 'Përbërësit',
         'close' => 'Mbyll',
     ],
     'en' => [
@@ -84,6 +85,7 @@ $translations = [
         'clear' => 'Clear search',
         'call' => 'Call',
         'details' => 'Product details',
+        'ingredients' => 'Ingredients',
         'close' => 'Close',
     ],
     'tr' => [
@@ -99,6 +101,7 @@ $translations = [
         'clear' => 'Aramayı temizle',
         'call' => 'Ara',
         'details' => 'Ürün detayları',
+        'ingredients' => 'İçindekiler',
         'close' => 'Kapat',
     ],
     'de' => [
@@ -114,6 +117,7 @@ $translations = [
         'clear' => 'Suche löschen',
         'call' => 'Anrufen',
         'details' => 'Produktdetails',
+        'ingredients' => 'Zutaten',
         'close' => 'Schließen',
     ],
 ];
@@ -362,6 +366,7 @@ $productQuery = $pdo->prepare(
         p.category_id,
         COALESCE(NULLIF(pt.name, \'\'), p.name) AS name,
         COALESCE(NULLIF(pt.description, \'\'), p.description) AS description,
+        p.ingredients,
         p.price,
         p.image_path,
         p.is_featured,
@@ -1225,6 +1230,7 @@ $totalProducts = count($products);
                                     aria-haspopup="dialog"
                                     data-name="<?= menu_e($product['name']) ?>"
                                     data-description="<?= menu_e($product['description'] ?? '') ?>"
+                                    data-ingredients="<?= menu_e($product['ingredients'] ?? '') ?>"
                                     data-price="<?= menu_e($displayPrice) ?>"
                                     data-allergens="<?= menu_e(
                                         implode(',', $product['allergens'] ?? [])
@@ -1240,7 +1246,8 @@ $totalProducts = count($products);
                                     data-search="<?= menu_e(
                                         mb_strtolower(
                                             $product['name'] . ' ' .
-                                            ($product['description'] ?? ''),
+                                            ($product['description'] ?? '') . ' ' .
+                                            ($product['ingredients'] ?? ''),
                                             'UTF-8'
                                         )
                                     ) ?>"
@@ -1306,6 +1313,15 @@ $totalProducts = count($products);
                 id="product-dialog-description"
                 hidden
             ></p>
+
+            <section
+                class="product-dialog-ingredients"
+                id="product-dialog-ingredients-section"
+                hidden
+            >
+                <h3><?= menu_e($t['ingredients']) ?></h3>
+                <p id="product-dialog-ingredients"></p>
+            </section>
 
             <div
                 class="product-dialog-price"
@@ -1457,6 +1473,12 @@ $totalProducts = count($products);
     const dialog = document.getElementById('product-dialog');
     const title = document.getElementById('product-dialog-title');
     const description = document.getElementById('product-dialog-description');
+    const ingredientsSection = document.getElementById(
+        'product-dialog-ingredients-section'
+    );
+    const ingredientsText = document.getElementById(
+        'product-dialog-ingredients'
+    );
     const price = document.getElementById('product-dialog-price');
     const image = document.getElementById('product-dialog-image');
     const closeButton = document.getElementById('product-dialog-close');
@@ -1498,6 +1520,8 @@ $totalProducts = count($products);
         !dialog ||
         !title ||
         !description ||
+        !ingredientsSection ||
+        !ingredientsText ||
         !price ||
         !image ||
         !closeButton ||
@@ -1517,6 +1541,11 @@ $totalProducts = count($products);
         title.textContent = card.dataset.name || '';
         description.textContent = card.dataset.description || '';
         description.hidden = description.textContent.trim() === '';
+
+        ingredientsText.textContent = card.dataset.ingredients || '';
+        ingredientsSection.hidden =
+            ingredientsText.textContent.trim() === '';
+
         price.textContent = card.dataset.price || '';
 
         allergenList.replaceChildren();
