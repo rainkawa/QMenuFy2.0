@@ -68,6 +68,8 @@ $translations = [
         'all' => 'Të gjitha',
         'clear' => 'Pastro kërkimin',
         'call' => 'Telefono',
+        'details' => 'Detajet e produktit',
+        'close' => 'Mbyll',
     ],
     'en' => [
         'menu' => 'Menu',
@@ -81,6 +83,8 @@ $translations = [
         'all' => 'All',
         'clear' => 'Clear search',
         'call' => 'Call',
+        'details' => 'Product details',
+        'close' => 'Close',
     ],
     'tr' => [
         'menu' => 'Menü',
@@ -94,6 +98,8 @@ $translations = [
         'all' => 'Tümü',
         'clear' => 'Aramayı temizle',
         'call' => 'Ara',
+        'details' => 'Ürün detayları',
+        'close' => 'Kapat',
     ],
     'de' => [
         'menu' => 'Speisekarte',
@@ -107,6 +113,8 @@ $translations = [
         'all' => 'Alle',
         'clear' => 'Suche löschen',
         'call' => 'Anrufen',
+        'details' => 'Produktdetails',
+        'close' => 'Schließen',
     ],
 ];
 
@@ -601,6 +609,16 @@ $totalProducts = count($products);
             border-bottom: 0;
         }
 
+        .product-card {
+            cursor: pointer;
+        }
+
+        .product-card:focus-visible {
+            outline: 2px solid #a78bfa;
+            outline-offset: 4px;
+            border-radius: 8px;
+        }
+
         .product-image {
             display: block;
             width: 104px;
@@ -640,6 +658,78 @@ $totalProducts = count($products);
             font-size: 14px;
             font-weight: 800;
             white-space: nowrap;
+        }
+
+        .product-dialog {
+            width: min(520px, calc(100% - 28px));
+            max-height: min(85vh, 760px);
+            padding: 0;
+            overflow: auto;
+            border: 1px solid #51436e;
+            border-radius: 16px;
+            background: #11101a;
+            color: #f5f3ff;
+        }
+
+        .product-dialog::backdrop {
+            background: rgba(0, 0, 0, .78);
+            backdrop-filter: blur(4px);
+        }
+
+        .product-dialog-content {
+            padding: 20px;
+        }
+
+        .product-dialog-image {
+            display: block;
+            width: 100%;
+            max-height: 300px;
+            margin-bottom: 18px;
+            border: 1px solid #30283f;
+            border-radius: 11px;
+            background: #09090f;
+            object-fit: contain;
+        }
+
+        .product-dialog-image[hidden] {
+            display: none;
+        }
+
+        .product-dialog h2 {
+            margin: 0 0 10px;
+            font-size: 23px;
+            overflow-wrap: anywhere;
+        }
+
+        .product-dialog-description {
+            margin: 0;
+            color: #aaa3ba;
+            font-size: 14px;
+            line-height: 1.7;
+            white-space: pre-line;
+            overflow-wrap: anywhere;
+        }
+
+        .product-dialog-price {
+            margin-top: 18px;
+            color: #c4b5fd;
+            font-size: 19px;
+            font-weight: 800;
+        }
+
+        .product-dialog-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 22px;
+        }
+
+        .product-dialog-close {
+            padding: 10px 16px;
+            border: 1px solid #51436e;
+            border-radius: 8px;
+            background: #211735;
+            color: #ddd6fe;
+            cursor: pointer;
         }
 
         .category-empty,
@@ -871,9 +961,32 @@ $totalProducts = count($products);
                     <?php else: ?>
                         <div class="product-list">
                             <?php foreach ($group['products'] as $product): ?>
+                                <?php
+                                $formattedPrice = number_format(
+                                    (float) $product['price'],
+                                    $priceDecimals,
+                                    $priceSeparators['decimal'],
+                                    $priceSeparators['thousands']
+                                );
+
+                                $displayPrice = ($restaurant['currency_position'] ?? 'after') === 'before'
+                                    ? $currencySymbol . ' ' . $formattedPrice
+                                    : $formattedPrice . ' ' . $currencySymbol;
+                                ?>
                                 <article
                                     class="product-card"
                                     data-product
+                                    role="button"
+                                    tabindex="0"
+                                    aria-haspopup="dialog"
+                                    data-name="<?= menu_e($product['name']) ?>"
+                                    data-description="<?= menu_e($product['description'] ?? '') ?>"
+                                    data-price="<?= menu_e($displayPrice) ?>"
+                                    data-image="<?= menu_e(
+                                        !empty($restaurant['show_product_images'])
+                                            ? (string) ($product['image_path'] ?? '')
+                                            : ''
+                                    ) ?>"
                                     data-search="<?= menu_e(
                                         mb_strtolower(
                                             $product['name'] . ' ' .
@@ -902,18 +1015,6 @@ $totalProducts = count($products);
                                         <?php endif; ?>
                                     </div>
 
-                                    <?php
-                                    $formattedPrice = number_format(
-                                        (float) $product['price'],
-                                        $priceDecimals,
-                                        $priceSeparators['decimal'],
-                                        $priceSeparators['thousands']
-                                    );
-
-                                    $displayPrice = ($restaurant['currency_position'] ?? 'after') === 'before'
-                                        ? $currencySymbol . ' ' . $formattedPrice
-                                        : $formattedPrice . ' ' . $currencySymbol;
-                                    ?>
                                     <div class="price">
                                         <?= menu_e($displayPrice) ?>
                                     </div>
@@ -929,6 +1030,42 @@ $totalProducts = count($products);
             <?= menu_e($t['search_empty']) ?>
         </div>
     <?php endif; ?>
+
+    <dialog
+        class="product-dialog"
+        id="product-dialog"
+        aria-labelledby="product-dialog-title"
+    >
+        <div class="product-dialog-content">
+            <img
+                class="product-dialog-image"
+                id="product-dialog-image"
+                alt=""
+                hidden
+            >
+
+            <h2 id="product-dialog-title"></h2>
+
+            <p
+                class="product-dialog-description"
+                id="product-dialog-description"
+                hidden
+            ></p>
+
+            <div
+                class="product-dialog-price"
+                id="product-dialog-price"
+            ></div>
+
+            <div class="product-dialog-actions">
+                <button
+                    class="product-dialog-close"
+                    id="product-dialog-close"
+                    type="button"
+                ><?= menu_e($t['close']) ?></button>
+            </div>
+        </div>
+    </dialog>
 
     <?php if (
         !empty($restaurant['show_contact_info']) &&
@@ -1030,6 +1167,79 @@ $totalProducts = count($products);
                 query !== '' && visibleCount === 0
                     ? 'block'
                     : 'none';
+        }
+    });
+})();
+</script>
+
+<script>
+(function () {
+    'use strict';
+
+    const dialog = document.getElementById('product-dialog');
+    const title = document.getElementById('product-dialog-title');
+    const description = document.getElementById('product-dialog-description');
+    const price = document.getElementById('product-dialog-price');
+    const image = document.getElementById('product-dialog-image');
+    const closeButton = document.getElementById('product-dialog-close');
+
+    if (!dialog || !title || !description || !price || !image || !closeButton) {
+        return;
+    }
+
+    let lastTrigger = null;
+
+    function openProduct(card) {
+        lastTrigger = card;
+
+        title.textContent = card.dataset.name || '';
+        description.textContent = card.dataset.description || '';
+        description.hidden = description.textContent.trim() === '';
+        price.textContent = card.dataset.price || '';
+
+        const imagePath = card.dataset.image || '';
+
+        if (imagePath !== '') {
+            image.src = imagePath;
+            image.alt = card.dataset.name || '';
+            image.hidden = false;
+        } else {
+            image.removeAttribute('src');
+            image.alt = '';
+            image.hidden = true;
+        }
+
+        if (typeof dialog.showModal === 'function') {
+            dialog.showModal();
+        }
+    }
+
+    document.querySelectorAll('[data-product]').forEach(function (card) {
+        card.addEventListener('click', function () {
+            openProduct(card);
+        });
+
+        card.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                openProduct(card);
+            }
+        });
+    });
+
+    closeButton.addEventListener('click', function () {
+        dialog.close();
+    });
+
+    dialog.addEventListener('click', function (event) {
+        if (event.target === dialog) {
+            dialog.close();
+        }
+    });
+
+    dialog.addEventListener('close', function () {
+        if (lastTrigger && typeof lastTrigger.focus === 'function') {
+            lastTrigger.focus();
         }
     });
 })();
