@@ -226,21 +226,45 @@ if (!is_file($databaseConfigPath)) {
 
         $databaseConfigValid = is_array($databaseConfig);
 
-        foreach ($requiredKeys as $key) {
-            if (
-                !is_array($databaseConfig) ||
-                !array_key_exists($key, $databaseConfig)
-            ) {
-                $databaseConfigValid = false;
-                break;
+        if ($databaseConfigValid) {
+            foreach ($requiredKeys as $key) {
+                if (!array_key_exists($key, $databaseConfig)) {
+                    $databaseConfigValid = false;
+                    break;
+                }
             }
+        }
+
+        if ($databaseConfigValid) {
+            foreach (['host', 'database', 'username', 'password', 'charset'] as $key) {
+                if (!is_string($databaseConfig[$key])) {
+                    $databaseConfigValid = false;
+                    break;
+                }
+            }
+        }
+
+        if ($databaseConfigValid) {
+            $port = $databaseConfig['port'];
+
+            $validPortType = is_int($port) ||
+                (is_string($port) && ctype_digit($port));
+
+            $databaseConfigValid =
+                $validPortType &&
+                (int) $port >= 1 &&
+                (int) $port <= 65535 &&
+                trim($databaseConfig['host']) !== '' &&
+                trim($databaseConfig['database']) !== '' &&
+                trim($databaseConfig['username']) !== '' &&
+                $databaseConfig['charset'] === 'utf8mb4';
         }
 
         $addResult(
             $databaseConfigValid ? 'PASS' : 'FAIL',
             'Local database configuration',
             $databaseConfigValid
-                ? 'Required configuration fields are present.'
+                ? 'Connection settings have valid types and values.'
                 : 'Database configuration is invalid or incomplete.'
         );
     } catch (Throwable) {
