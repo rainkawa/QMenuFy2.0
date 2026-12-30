@@ -1,4 +1,4 @@
-# QMenuFy 2.3.11
+# QMenuFy 2.3.12
 
 QMenuFy is a lightweight QR digital menu platform for restaurants.
 
@@ -24,6 +24,7 @@ See [INSTALL.md](INSTALL.md) for fresh installation, production deployment, data
 - Product and category management
 - Product and category search in restaurant administration
 - Copyable public restaurant menu links in the restaurant dashboard
+- Duplicate products with copied translations and independent images
 - Product images
 - Restaurant logo upload, display and removal
 - Restaurant-specific currency and price formatting
@@ -151,3 +152,4 @@ Email: info@qmenufy.com
 2.3.9 - Restaurant manager self-service account details.
 2.3.10 - Product and category search in restaurant administration.
 2.3.11 - Copy public restaurant menu link from the restaurant dashboard.
+2.3.12 - Duplicate products, including translations and independent image copies.

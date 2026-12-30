@@ -275,6 +275,124 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
 
+        if ($action === 'duplicate') {
+            $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
+
+            if (!$id || $id < 1) {
+                throw new RuntimeException('Invalid product ID.');
+            }
+
+            $duplicatedImagePath = null;
+
+            try {
+                $pdo->beginTransaction();
+
+                $find = $pdo->prepare(
+                    'SELECT
+                        id, category_id, name, description,
+                        price, image_path
+                     FROM products
+                     WHERE id = :id
+                       AND restaurant_id = :restaurant_id
+                     LIMIT 1
+                     FOR UPDATE'
+                );
+
+                $find->execute([
+                    'id' => $id,
+                    'restaurant_id' => $restaurantId,
+                ]);
+
+                $source = $find->fetch();
+
+                if (!$source) {
+                    throw new RuntimeException('Product not found.');
+                }
+
+                $nextOrder = $pdo->prepare(
+                    'SELECT COALESCE(MAX(sort_order), 0) + 1
+                     FROM products
+                     WHERE restaurant_id = :restaurant_id'
+                );
+
+                $nextOrder->execute([
+                    'restaurant_id' => $restaurantId,
+                ]);
+
+                $sortOrder = (int) $nextOrder->fetchColumn();
+
+                $copyName = mb_substr(
+                    (string) $source['name'],
+                    0,
+                    143,
+                    'UTF-8'
+                ) . ' (Copy)';
+
+                $duplicatedImagePath =
+                    \QMenuFy\Core\ProductImage::duplicate(
+                        $source['image_path'] ?? null,
+                        $restaurantId
+                    );
+
+                $insert = $pdo->prepare(
+                    'INSERT INTO products
+                        (restaurant_id, category_id, name, description,
+                         price, image_path, is_available, sort_order)
+                     VALUES
+                        (:restaurant_id, :category_id, :name, :description,
+                         :price, :image_path, 0, :sort_order)'
+                );
+
+                $insert->execute([
+                    'restaurant_id' => $restaurantId,
+                    'category_id' => $source['category_id'],
+                    'name' => $copyName,
+                    'description' => $source['description'],
+                    'price' => $source['price'],
+                    'image_path' => $duplicatedImagePath,
+                    'sort_order' => $sortOrder,
+                ]);
+
+                $newProductId = (int) $pdo->lastInsertId();
+
+                if ($newProductId < 1) {
+                    throw new RuntimeException('Unable to create product copy.');
+                }
+
+                $copyTranslations = $pdo->prepare(
+                    'INSERT INTO product_translations
+                        (product_id, language_code, name, description)
+                     SELECT
+                        :new_product_id, language_code, name, description
+                     FROM product_translations
+                     WHERE product_id = :source_product_id'
+                );
+
+                $copyTranslations->execute([
+                    'new_product_id' => $newProductId,
+                    'source_product_id' => $id,
+                ]);
+
+                $pdo->commit();
+            } catch (Throwable $exception) {
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
+
+                if ($duplicatedImagePath !== null) {
+                    \QMenuFy\Core\ProductImage::delete(
+                        $duplicatedImagePath,
+                        $restaurantId
+                    );
+                }
+
+                throw $exception;
+            }
+
+            header('Location: /admin/products.php?duplicated=1');
+            exit;
+        }
+
         if ($action === 'toggle') {
             $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
 
@@ -476,6 +594,7 @@ $csrfToken = Csrf::token();
 
 $successMessages = [
     'saved' => 'Product saved successfully.',
+    'duplicated' => 'Product copied successfully. The copy is unavailable until you activate it.',
     'updated' => 'Product availability updated.',
     'deleted' => 'Product deleted successfully.',
     'sorted' => 'Product order updated.',
@@ -797,6 +916,15 @@ foreach ($successMessages as $key => $message) {
                         <form method="POST">
                             <input type="hidden" name="_csrf_token"
                                    value="<?= product_e($csrfToken) ?>">
+                            <input type="hidden" name="action" value="duplicate">
+                            <input type="hidden" name="id"
+                                   value="<?= (int) $product['id'] ?>">
+                            <button type="submit">Duplicate product</button>
+                        </form>
+
+                        <form method="POST">
+                            <input type="hidden" name="_csrf_token"
+                                   value="<?= product_e($csrfToken) ?>">
                             <input type="hidden" name="action" value="move">
                             <input type="hidden" name="id"
                                    value="<?= (int) $product['id'] ?>">
@@ -882,7 +1010,7 @@ foreach ($successMessages as $key => $message) {
     })();
     </script>
 
-    <footer>QMenuFy 2.3.10 · Product management</footer>
+    <footer>QMenuFy 2.3.12 · Product management</footer>
 </main>
 </body>
 </html>

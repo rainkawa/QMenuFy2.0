@@ -88,6 +88,47 @@ final class ProductImage
         return '/uploads/products/' . $restaurantId . '/' . $filename;
     }
 
+    public static function duplicate(?string $path, int $restaurantId): ?string
+    {
+        if ($restaurantId < 1 || !is_string($path) || $path === '') {
+            return null;
+        }
+
+        $prefix = '/uploads/products/' . $restaurantId . '/';
+
+        if (!str_starts_with($path, $prefix)) {
+            throw new RuntimeException('Product image path is invalid.');
+        }
+
+        $filename = substr($path, strlen($prefix));
+
+        if (
+            $filename === '' ||
+            basename($filename) !== $filename ||
+            !preg_match('/^[a-f0-9]{32}\.(jpg|png|webp)$/', $filename)
+        ) {
+            throw new RuntimeException('Product image path is invalid.');
+        }
+
+        $directory = dirname(__DIR__, 2)
+            . '/public/uploads/products/' . $restaurantId;
+        $source = $directory . '/' . $filename;
+
+        if (!is_file($source) || is_link($source)) {
+            throw new RuntimeException('The source product image is unavailable.');
+        }
+
+        $extension = pathinfo($filename, PATHINFO_EXTENSION);
+        $newFilename = bin2hex(random_bytes(16)) . '.' . $extension;
+        $destination = $directory . '/' . $newFilename;
+
+        if (!copy($source, $destination)) {
+            throw new RuntimeException('Unable to duplicate product image.');
+        }
+
+        return $prefix . $newFilename;
+    }
+
     public static function delete(?string $path, int $restaurantId): void
     {
         if ($restaurantId < 1 || !is_string($path) || $path === '') {

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 echo "========================================\n";
-echo " QMenuFy 2.3.11 MENU LINK TEST\n";
+echo " QMenuFy 2.3.12 MENU LINK TEST\n";
 echo "========================================\n";
 
 $root = dirname(__DIR__);
@@ -23,8 +23,8 @@ $config = file_get_contents($configPath);
 $systemCheck = file_get_contents($checkPath);
 
 $checks = [
-    'Application version is 2.3.11' =>
-        str_contains($config, "'version' => '2.3.11'"),
+    'Application version is 2.3.12' =>
+        str_contains($config, "'version' => '2.3.12'"),
 
     'Dashboard loads public base URL configuration' =>
         str_contains($dashboard, "['public_base_url']"),

@@ -50,8 +50,8 @@ function check(string $name, bool $result): void
     }
 }
 
-check('Application version is 2.3.10',
-    str_contains($configCode, "'version' => '2.3.10'"));
+check('Application version is 2.3.12',
+    str_contains($configCode, "'version' => '2.3.12'"));
 
 check('Local QR encoder library exists', is_file($library));
 check('QR encoder license exists', is_file($license));
@@ -118,10 +118,10 @@ check('Temporary QR files are ignored by Git',
     str_contains($gitignoreCode, '/public/uploads/qr/*.tmp'));
 
 check('Restaurant dashboard footer shows current version',
-    str_contains($adminPage, 'QMenuFy 2.3.10 · Restaurant administration'));
+    str_contains($adminPage, 'QMenuFy 2.3.12 · Restaurant administration'));
 
 check('Platform dashboard footer shows current version',
-    str_contains($platformPage, 'QMenuFy 2.3.10 · Platform administration'));
+    str_contains($platformPage, 'QMenuFy 2.3.12 · Platform administration'));
 
 check('Platform page offers print-ready download',
     str_contains($platformPage, 'download='));
