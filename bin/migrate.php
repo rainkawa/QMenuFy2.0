@@ -87,6 +87,44 @@ try {
         ];
     }
 
+    if ($command === 'up') {
+        $requiredSchemaTables = [
+            'restaurants',
+            'users',
+            'categories',
+            'products',
+            'product_translations',
+            'category_translations',
+        ];
+
+        $placeholders = implode(
+            ', ',
+            array_fill(0, count($requiredSchemaTables), '?')
+        );
+
+        $schemaStatement = $pdo->prepare(
+            "SELECT table_name
+             FROM information_schema.tables
+             WHERE table_schema = DATABASE()
+               AND table_name IN ({$placeholders})"
+        );
+
+        $schemaStatement->execute($requiredSchemaTables);
+
+        $existingSchemaTables = $schemaStatement->fetchAll(PDO::FETCH_COLUMN);
+        $missingSchemaTables = array_values(
+            array_diff($requiredSchemaTables, $existingSchemaTables)
+        );
+
+        if ($missingSchemaTables !== []) {
+            throw new RuntimeException(
+                'Initial database schema is incomplete. Import '
+                . 'database/schema.sql before running migrations. Missing tables: '
+                . implode(', ', $missingSchemaTables)
+            );
+        }
+    }
+
     $tableCheck = $pdo->prepare(
         "SELECT COUNT(*)
          FROM information_schema.tables

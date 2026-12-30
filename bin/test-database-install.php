@@ -57,6 +57,26 @@ if (
     $lockPosition = strpos($migrate, 'SELECT GET_LOCK');
     $readPosition = strpos($migrate, 'FROM schema_migrations');
 
+    $schemaGuardPosition = strpos(
+        $migrate,
+        '$requiredSchemaTables = ['
+    );
+    $trackingCreatePosition = strpos(
+        $migrate,
+        'CREATE TABLE IF NOT EXISTS schema_migrations'
+    );
+
+    $checks['Initial schema is validated before migration tracking is created'] =
+        $schemaGuardPosition !== false &&
+        $trackingCreatePosition !== false &&
+        $schemaGuardPosition < $trackingCreatePosition &&
+        str_contains($migrate, "'restaurants'") &&
+        str_contains($migrate, "'users'") &&
+        str_contains($migrate, "'categories'") &&
+        str_contains($migrate, "'products'") &&
+        str_contains($migrate, "'product_translations'") &&
+        str_contains($migrate, "'category_translations'");
+
     $checks['Migration lock is acquired before applied records are read'] =
         $lockPosition !== false &&
         $readPosition !== false &&
