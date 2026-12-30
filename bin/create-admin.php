@@ -58,8 +58,13 @@ echo "======================================\n";
 
 $name = ask("Full name: ");
 $email = strtolower(ask("Email address: "));
-$password = askHidden("Password (minimum 12 characters): ");
-$confirmation = askHidden("Confirm password: ");
+try {
+    $password = askHidden("Password (minimum 12 characters): ");
+    $confirmation = askHidden("Confirm password: ");
+} catch (Throwable) {
+    fwrite(STDERR, "[ERROR] Password input failed. Check terminal support.\n");
+    exit(1);
+}
 
 if ($name === '' || mb_strlen($name) > 120) {
     exit("[ERROR] Invalid name.\n");
@@ -70,14 +75,14 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 190) {
 }
 
 if (mb_strlen($password, 'UTF-8') < 12) {
-    exit("[ERROR] Password must contain at least 12 characters.\\n");
+    exit("[ERROR] Password must contain at least 12 characters.\n");
 }
 
 if (
     PASSWORD_DEFAULT === PASSWORD_BCRYPT &&
     strlen($password) > 72
 ) {
-    exit("[ERROR] Bcrypt passwords cannot exceed 72 bytes.\\n");
+    exit("[ERROR] Bcrypt passwords cannot exceed 72 bytes.\n");
 }
 
 if (!hash_equals($password, $confirmation)) {

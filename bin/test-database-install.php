@@ -49,6 +49,22 @@ $checks['Admin creation validates bcrypt password byte limit'] =
     str_contains($adminCreation, 'PASSWORD_DEFAULT === PASSWORD_BCRYPT') &&
     str_contains($adminCreation, 'strlen($password) > 72');
 
+$checks['Admin password validation messages use real newlines'] =
+    $adminCreation !== false &&
+    str_contains($adminCreation, 'characters.' . "\\n" . '");') &&
+    str_contains($adminCreation, 'bytes.' . "\\n" . '");') &&
+    !str_contains($adminCreation, 'characters.\\\\n');
+
+$checks['Admin password input failures are handled safely'] =
+    $adminCreation !== false &&
+    str_contains($adminCreation, 'catch (Throwable)') &&
+    str_contains($adminCreation, 'Password input failed.');
+
+$checks['Admin password input error uses a real newline'] =
+    $adminCreation !== false &&
+    str_contains($adminCreation, 'terminal support.' . "\\n" . '");') &&
+    !str_contains($adminCreation, 'terminal support.\\\\n');
+
 $checks['Admin creation validates password character length'] =
     $adminCreation !== false &&
     str_contains($adminCreation, "mb_strlen(");
