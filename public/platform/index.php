@@ -144,6 +144,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
 
+        if ($action === 'delete_restaurant') {
+            $restaurantId = filter_var(
+                $_POST['restaurant_id'] ?? null,
+                FILTER_VALIDATE_INT
+            );
+
+            if (!$restaurantId || $restaurantId < 1) {
+                throw new RuntimeException('Invalid restaurant ID.');
+            }
+
+            \QMenuFy\Core\RestaurantDeletion::delete(
+                $pdo,
+                (int) $restaurantId
+            );
+
+            header('Location: /platform/?deleted=1');
+            exit;
+        }
+
         if ($action === 'change_status') {
             $restaurantId = filter_var(
                 $_POST['restaurant_id'] ?? null,
@@ -236,6 +255,8 @@ if (isset($_GET['created'])) {
     }
 } elseif (isset($_GET['qr']) && $_GET['qr'] === 'generated') {
     $success = 'QR code generated successfully.';
+} elseif (isset($_GET['deleted'])) {
+    $success = 'Restaurant and all associated data were permanently deleted.';
 }
 
 $restaurants = $pdo->query(
@@ -780,6 +801,20 @@ $csrfToken = Csrf::token();
                                     Activate
                                 </button>
                             <?php endif; ?>
+                        </form>
+
+                        <form method="POST"
+                              action="/platform/"
+                              onsubmit="return confirm('PERMANENT DELETION\n\nThis will permanently delete this restaurant, its manager account, products, categories, translations, uploaded images and QR code.\n\nThis action cannot be undone. Continue?');">
+                            <input type="hidden" name="_csrf_token"
+                                   value="<?= e($csrfToken) ?>">
+                            <input type="hidden" name="action"
+                                   value="delete_restaurant">
+                            <input type="hidden" name="restaurant_id"
+                                   value="<?= (int) $restaurant['id'] ?>">
+                            <button class="small-button danger" type="submit">
+                                Permanently delete
+                            </button>
                         </form>
                     </div>
                 </article>
