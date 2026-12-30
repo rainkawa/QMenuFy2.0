@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 echo "========================================\n";
-echo " QMenuFy 2.0.4 CATEGORY TEST\n";
+echo " QMenuFy 2.3.6 CATEGORY TEST\n";
 echo "========================================\n";
 
 $root = dirname(__DIR__);
@@ -70,8 +70,17 @@ $checks = [
     'Transaction rollback exists' =>
         str_contains($page, '$pdo->rollBack()'),
 
-    'Cross-restaurant product deletion protection exists' =>
-        str_contains($page, 'restaurant_id <> :restaurant_id'),
+    'Category deletion detaches same-restaurant products' =>
+        str_contains($page, 'SET category_id = NULL')
+        && str_contains($page, 'restaurant_id = :restaurant_id'),
+
+    'Category deletion uses a transaction' =>
+        str_contains($page, '$pdo->beginTransaction()')
+        && str_contains($page, '$pdo->commit()')
+        && str_contains($page, '$pdo->rollBack()'),
+
+    'Composite category relationship exists in schema' =>
+        str_contains($schema, 'FOREIGN KEY (restaurant_id, category_id)'),
 ];
 
 $failed = false;

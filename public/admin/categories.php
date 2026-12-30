@@ -176,25 +176,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException('Category not found.');
             }
 
-            // The schema permits products to reference any category ID.
-            // Protect another restaurant's products from being affected.
-            $foreignProducts = $pdo->prepare(
-                'SELECT COUNT(*)
-                 FROM products
+            // Detach this restaurant's products before deleting the category.
+            // The composite foreign key blocks cross-restaurant relationships.
+            $unlinkProducts = $pdo->prepare(
+                'UPDATE products
+                 SET category_id = NULL
                  WHERE category_id = :category_id
-                   AND restaurant_id <> :restaurant_id'
+                   AND restaurant_id = :restaurant_id'
             );
 
-            $foreignProducts->execute([
+            $unlinkProducts->execute([
                 'category_id' => $id,
                 'restaurant_id' => $restaurantId,
             ]);
-
-            if ((int) $foreignProducts->fetchColumn() > 0) {
-                throw new RuntimeException(
-                    'This category is referenced by another restaurant. Deletion blocked.'
-                );
-            }
 
             $delete = $pdo->prepare(
                 'DELETE FROM categories
@@ -565,7 +559,7 @@ foreach ($successMessages as $key => $message) {
         </section>
     </section>
 
-    <footer>QMenuFy 2.2.5 · Category management</footer>
+    <footer>QMenuFy 2.3.6 · Category management</footer>
 </main>
 </body>
 </html>

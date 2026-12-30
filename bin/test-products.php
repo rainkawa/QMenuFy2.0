@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 echo "========================================\n";
-echo " QMenuFy 2.0.5 PRODUCT TEST\n";
+echo " QMenuFy 2.3.6 PRODUCT TEST\n";
 echo "========================================\n";
 
 $root = dirname(__DIR__);
@@ -26,7 +26,13 @@ $checks = [
         str_contains($schema, 'restaurant_id BIGINT UNSIGNED NOT NULL'),
 
     'Product category relationship exists' =>
-        str_contains($schema, 'REFERENCES categories(id)'),
+        str_contains($schema, 'REFERENCES categories (restaurant_id, id)'),
+
+    'Composite restaurant/category foreign key exists' =>
+        str_contains($schema, 'FOREIGN KEY (restaurant_id, category_id)'),
+
+    'Category relationship restricts unsafe deletion' =>
+        str_contains($schema, 'ON DELETE RESTRICT'),
 
     'Product name column exists' =>
         str_contains($schema, 'name VARCHAR(150) NOT NULL'),

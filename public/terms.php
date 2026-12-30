@@ -150,7 +150,7 @@ require dirname(__DIR__) . '/app/bootstrap.php';
         </nav>
     </article>
 
-    <footer>QMenuFy 2.3.5</footer>
+    <footer>QMenuFy 2.3.6</footer>
 </main>
 </body>
 </html>

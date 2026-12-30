@@ -180,7 +180,7 @@ $dashboardUrl = $role === 'restaurant' ? '/admin/' : '/platform/';
         </div>
     </section>
 
-    <footer>QMenuFy 2.3.5 · Support</footer>
+    <footer>QMenuFy 2.3.6 · Support</footer>
 </main>
 </body>
 </html>

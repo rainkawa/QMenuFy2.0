@@ -64,7 +64,8 @@ CREATE TABLE IF NOT EXISTS categories (
         REFERENCES restaurants(id)
         ON DELETE CASCADE,
 
-    INDEX idx_categories_restaurant (restaurant_id)
+    INDEX idx_categories_restaurant (restaurant_id),
+    UNIQUE KEY uq_categories_restaurant_id (restaurant_id, id)
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS products (
@@ -86,10 +87,11 @@ CREATE TABLE IF NOT EXISTS products (
         REFERENCES restaurants(id)
         ON DELETE CASCADE,
 
-    CONSTRAINT fk_products_category
-        FOREIGN KEY (category_id)
-        REFERENCES categories(id)
-        ON DELETE SET NULL,
+    CONSTRAINT fk_products_category_restaurant
+        FOREIGN KEY (restaurant_id, category_id)
+        REFERENCES categories (restaurant_id, id)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE,
 
     INDEX idx_products_restaurant (restaurant_id),
     INDEX idx_products_category (category_id)
