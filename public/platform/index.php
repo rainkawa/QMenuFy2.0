@@ -517,10 +517,15 @@ $csrfToken = Csrf::token();
                 </p>
             </div>
 
-            <form method="POST" action="/logout.php">
-                <input type="hidden" name="_csrf_token" value="<?= e($csrfToken) ?>">
-                <button class="logout" type="submit">Sign out</button>
-            </form>
+            <div class="header-actions">
+                <a class="small-button" href="/platform/health.php">
+                    System health
+                </a>
+                <form method="POST" action="/logout.php">
+                    <input type="hidden" name="_csrf_token" value="<?= e($csrfToken) ?>">
+                    <button class="logout" type="submit">Sign out</button>
+                </form>
+            </div>
         </div>
 
         <?php if ($success !== null): ?>
