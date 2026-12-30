@@ -76,6 +76,7 @@ $requiredFiles = [
     'Product details test' => 'bin/test-product-details.php',
     'Product allergen test' => 'bin/test-product-allergens.php',
     'Product diet label test' => 'bin/test-product-diet-labels.php',
+    'Featured products test' => 'bin/test-product-featured.php',
     'Restaurant settings' => 'public/admin/settings.php',
     'Restaurant account management' => 'public/admin/account.php',
     'Restaurant translations' => 'public/admin/translations.php',

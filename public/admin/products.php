@@ -257,6 +257,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $name = trim((string) ($_POST['name'] ?? ''));
             $description = trim((string) ($_POST['description'] ?? ''));
             $price = trim((string) ($_POST['price'] ?? ''));
+            $isFeatured = ($_POST['is_featured'] ?? '') === '1' ? 1 : 0;
 
             $rawAllergens = $_POST['allergens'] ?? [];
 
@@ -367,10 +368,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $insert = $pdo->prepare(
                     'INSERT INTO products
                         (restaurant_id, category_id, name, description,
-                         price, is_available, sort_order)
+                         price, is_available, is_featured, sort_order)
                      VALUES
                         (:restaurant_id, :category_id, :name, :description,
-                         :price, 1, :sort_order)'
+                         :price, 1, :is_featured, :sort_order)'
                 );
 
                 $insert->execute([
@@ -379,6 +380,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'name' => $name,
                     'description' => $description !== '' ? $description : null,
                     'price' => $price,
+                    'is_featured' => $isFeatured,
                     'sort_order' => $sortOrder,
                 ]);
 
@@ -409,7 +411,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                  SET category_id = :category_id,
                      name = :name,
                      description = :description,
-                     price = :price
+                     price = :price,
+                     is_featured = :is_featured
                  WHERE id = :id
                    AND restaurant_id = :restaurant_id'
             );
@@ -419,6 +422,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'name' => $name,
                 'description' => $description !== '' ? $description : null,
                 'price' => $price,
+                'is_featured' => $isFeatured,
                 'id' => $id,
                 'restaurant_id' => $restaurantId,
             ]);
@@ -755,6 +759,7 @@ $productQuery = $pdo->prepare(
         p.price,
         p.image_path,
         p.is_available,
+        p.is_featured,
         p.sort_order,
         c.name AS category_name
      FROM products p
@@ -943,6 +948,28 @@ foreach ($successMessages as $key => $message) {
         }
         .product:last-child { border-bottom:0; }
         .product-name { font-weight:700; font-size:16px; }
+        .featured-option {
+            display:flex !important;
+            align-items:center;
+            gap:9px;
+            color:#fcd34d !important;
+            cursor:pointer;
+        }
+        .featured-option input {
+            width:auto !important;
+            accent-color:#f59e0b;
+        }
+        .featured-status {
+            display:inline-block;
+            margin-left:7px;
+            padding:3px 7px;
+            border:1px solid #80621f;
+            border-radius:6px;
+            color:#fcd34d;
+            font-size:10px;
+            font-weight:700;
+            vertical-align:middle;
+        }
         .price { color:#c4b5fd; font-weight:700; }
         .actions {
             display:flex;
@@ -1028,6 +1055,14 @@ foreach ($successMessages as $key => $message) {
                               maxlength="5000"></textarea>
                 </div>
 
+                <div class="field featured-field">
+                    <label class="featured-option">
+                        <input type="checkbox" name="is_featured" value="1">
+                        <span>Mark as featured product</span>
+                    </label>
+                    <p class="muted">Featured products appear first in their category on the public menu.</p>
+                </div>
+
                 <div class="field diet-label-field">
                     <strong>Diet labels</strong>
                     <p class="muted">
@@ -1106,6 +1141,9 @@ foreach ($successMessages as $key => $message) {
                 >
                     <div class="product-name">
                         <?= product_e($product['name']) ?>
+                        <?php if ((int) $product['is_featured'] === 1): ?>
+                            <span class="featured-status">Featured</span>
+                        <?php endif; ?>
                     </div>
 
                     <p class="muted">
@@ -1199,6 +1237,19 @@ foreach ($successMessages as $key => $message) {
                             <label>Description</label>
                             <textarea name="description"
                                       maxlength="5000"><?= product_e($product['description']) ?></textarea>
+                        </div>
+
+                        <div class="field featured-field">
+                            <label class="featured-option">
+                                <input
+                                    type="checkbox"
+                                    name="is_featured"
+                                    value="1"
+                                    <?= (int) $product['is_featured'] === 1 ? 'checked' : '' ?>
+                                >
+                                <span>Mark as featured product</span>
+                            </label>
+                            <p class="muted">Featured products appear first in their category on the public menu.</p>
                         </div>
 
                         <div class="field diet-label-field">

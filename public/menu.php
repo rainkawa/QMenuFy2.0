@@ -364,6 +364,7 @@ $productQuery = $pdo->prepare(
         COALESCE(NULLIF(pt.description, \'\'), p.description) AS description,
         p.price,
         p.image_path,
+        p.is_featured,
         p.sort_order
      FROM products p
      LEFT JOIN product_translations pt
@@ -382,6 +383,7 @@ $productQuery = $pdo->prepare(
      ORDER BY
         COALESCE(c.sort_order, 2147483647) ASC,
         c.id ASC,
+        p.is_featured DESC,
         p.sort_order ASC,
         p.id ASC'
 );
@@ -443,6 +445,13 @@ foreach ($products as &$product) {
         $productDietLabelMap[(int) $product['id']] ?? [];
 }
 unset($product);
+
+$featuredLabels = [
+    'sq' => 'E preferuar',
+    'en' => 'Featured',
+    'tr' => 'Öne Çıkan',
+    'de' => 'Empfohlen',
+];
 
 $groups = [];
 
@@ -776,7 +785,21 @@ $totalProducts = count($products);
             border-radius: 8px;
         }
 
-        .product-image {
+.featured-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 8px;
+            padding: 4px 9px;
+            border: 1px solid rgba(167, 139, 250, 0.35);
+            border-radius: 999px;
+            color: #c4b5fd;
+            background: rgba(139, 92, 246, 0.12);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+                .product-image {
             display: block;
             width: 104px;
             height: 94px;
@@ -1235,6 +1258,11 @@ $totalProducts = count($products);
                                     <?php endif; ?>
 
                                     <div class="product-info">
+                                        <?php if ((int) $product['is_featured'] === 1): ?>
+                                            <span class="featured-badge">
+                                                ★ <?= menu_e($featuredLabels[$language]) ?>
+                                            </span>
+                                        <?php endif; ?>
                                         <h3><?= menu_e($product['name']) ?></h3>
 
                                         <?php if (!empty($product['description'])): ?>
