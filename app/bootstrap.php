@@ -2,7 +2,25 @@
 
 declare(strict_types=1);
 
-date_default_timezone_set('Europe/Belgrade');
+$appConfig = require dirname(__DIR__) . '/config/app.php';
+
+$timezone = $appConfig['timezone'] ?? 'UTC';
+
+if (!is_string($timezone) || trim($timezone) === '') {
+    throw new RuntimeException('Invalid application timezone configuration.');
+}
+
+try {
+    $timezoneObject = new DateTimeZone($timezone);
+} catch (Throwable $exception) {
+    throw new RuntimeException(
+        'Invalid application timezone configuration.',
+        0,
+        $exception
+    );
+}
+
+date_default_timezone_set($timezoneObject->getName());
 
 $isHttps = isset($_SERVER['HTTPS']) &&
     $_SERVER['HTTPS'] !== '' &&
@@ -46,4 +64,4 @@ require_once __DIR__ . '/Core/LoginRateLimiter.php';
 require_once __DIR__ . '/Core/QrCode.php';
 require_once __DIR__ . '/Core/SmtpMailer.php';
 
-return require dirname(__DIR__) . '/config/app.php';
+return $appConfig;

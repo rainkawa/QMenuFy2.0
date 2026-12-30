@@ -15,3 +15,8 @@
 
 # Private SMTP credentials
 /config/mail.php
+
+# Runtime product image uploads
+/public/uploads/products/*/*.jpg
+/public/uploads/products/*/*.png
+/public/uploads/products/*/*.webp
