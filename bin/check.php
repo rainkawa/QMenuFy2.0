@@ -47,6 +47,9 @@ $requiredFiles = [
 
     'Database class' => 'app/Core/Database.php',
     'Authentication class' => 'app/Core/Auth.php',
+    'SMTP mailer' => 'app/Core/SmtpMailer.php',
+    'SMTP example configuration' => 'config/mail.example.php',
+    'SMTP test page' => 'public/platform/email.php',
     'CSRF class' => 'app/Core/Csrf.php',
     'Public URL class' => 'app/Core/PublicUrl.php',
     'Product image class' => 'app/Core/ProductImage.php',
@@ -90,6 +93,7 @@ $requiredFiles = [
     'Platform dashboard' => 'public/platform/index.php',
     'System health page' => 'public/platform/health.php',
     'System health test' => 'bin/test-system-health.php',
+    'SMTP email test' => 'bin/test-smtp-email.php',
     'Platform restaurant management' => 'public/platform/edit.php',
     'Platform manager password reset' => 'public/platform/reset-password.php',
     'Platform manager password reset test' => 'bin/test-platform-password-reset.php',

@@ -12,3 +12,6 @@
 
 # Runtime restaurant logo uploads
 /public/uploads/logos/*
+
+# Private SMTP credentials
+/config/mail.php

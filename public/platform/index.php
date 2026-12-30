@@ -140,6 +140,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $pdo->commit();
 
+            \QMenuFy\Core\SmtpMailer::notify(
+                $email,
+                'Your QMenuFy restaurant account is ready',
+                "Hello {$managerName},\n\n"
+                . "Your restaurant account for {$restaurantName} has been created.\n"
+                . "Login: " . rtrim((string) (require dirname(__DIR__, 2) . '/config/app.php')['public_base_url'], '/') . "/login.php\n\n"
+                . "Use the initial password provided to you by the platform administrator.\n"
+                . "For security, your password is not included in this email."
+            );
+
             header('Location: /platform/?created=1');
             exit;
         }
@@ -210,6 +220,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ]);
 
             $pdo->commit();
+
+            $notificationQuery = $pdo->prepare(
+                'SELECT u.email, u.name, r.name AS restaurant_name
+                 FROM users u
+                 INNER JOIN restaurants r ON r.id = u.restaurant_id
+                 WHERE u.restaurant_id = :restaurant_id
+                   AND u.role = "restaurant"
+                 LIMIT 1'
+            );
+            $notificationQuery->execute([
+                'restaurant_id' => $restaurantId,
+            ]);
+            $notificationManager = $notificationQuery->fetch();
+
+            if ($notificationManager) {
+                $statusMessage = $newStatus === 'suspended'
+                    ? 'Your restaurant account has been suspended. Please contact QMenuFy support if you need assistance.'
+                    : 'Your restaurant account has been activated. You can sign in and continue managing your menu.';
+
+                \QMenuFy\Core\SmtpMailer::notify(
+                    (string) $notificationManager['email'],
+                    'QMenuFy account status updated',
+                    "Hello {$notificationManager['name']},\n\n"
+                    . "{$statusMessage}\n\n"
+                    . "Restaurant: {$notificationManager['restaurant_name']}"
+                );
+            }
 
             header(
                 'Location: /platform/?updated=1&status=' .
@@ -520,6 +557,9 @@ $csrfToken = Csrf::token();
             <div class="header-actions">
                 <a class="small-button" href="/platform/health.php">
                     System health
+                </a>
+                <a class="small-button" href="/platform/email.php">
+                    SMTP email
                 </a>
                 <form method="POST" action="/logout.php">
                     <input type="hidden" name="_csrf_token" value="<?= e($csrfToken) ?>">

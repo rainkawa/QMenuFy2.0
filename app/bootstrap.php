@@ -44,5 +44,6 @@ require_once __DIR__ . '/Core/ProductImage.php';
 require_once __DIR__ . '/Core/RestaurantLogo.php';
 require_once __DIR__ . '/Core/LoginRateLimiter.php';
 require_once __DIR__ . '/Core/QrCode.php';
+require_once __DIR__ . '/Core/SmtpMailer.php';
 
 return require dirname(__DIR__) . '/config/app.php';

@@ -118,6 +118,30 @@ try {
 
     $pdo->commit();
 
+    $notificationQuery = $pdo->prepare(
+        'SELECT name, email
+         FROM users
+         WHERE id = :manager_id
+           AND restaurant_id = :restaurant_id
+           AND role = "restaurant"
+         LIMIT 1'
+    );
+    $notificationQuery->execute([
+        'manager_id' => (int) $managerId,
+        'restaurant_id' => $restaurantId,
+    ]);
+    $managerAccount = $notificationQuery->fetch();
+
+    if ($managerAccount) {
+        \QMenuFy\Core\SmtpMailer::notify(
+            (string) $managerAccount['email'],
+            'Your QMenuFy password was changed',
+            "Hello {$managerAccount['name']},\n\n"
+            . "The password for your QMenuFy account has been reset by the platform administrator.\n"
+            . "If you did not expect this change, contact QMenuFy support immediately."
+        );
+    }
+
     header(
         'Location: /platform/edit.php?id=' .
         $restaurantId . '&password_reset=1'
