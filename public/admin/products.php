@@ -1185,6 +1185,7 @@ foreach ($successMessages as $key => $message) {
                             src="<?= product_e($product['image_path']) ?>"
                             alt="<?= product_e($product['name']) ?>"
                             loading="lazy"
+                            decoding="async"
                             style="display:block;width:100%;max-width:220px;max-height:160px;object-fit:cover;border-radius:9px;margin:12px 0;"
                         >
                     <?php endif; ?>
@@ -1196,7 +1197,7 @@ foreach ($successMessages as $key => $message) {
                         <input type="hidden" name="id"
                                value="<?= (int) $product['id'] ?>">
                         <div class="field">
-                            <label>Product image (JPG, PNG or WebP, max 3 MB)</label>
+                            <label>Product image (JPG, PNG or WebP, max 3 MB; auto-optimized when supported)</label>
                             <input type="file" name="product_image"
                                    accept="image/jpeg,image/png,image/webp" required>
                         </div>

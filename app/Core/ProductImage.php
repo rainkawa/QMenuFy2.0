@@ -9,6 +9,10 @@ use RuntimeException;
 final class ProductImage
 {
     public const MAX_BYTES = 3145728;
+    public const MAX_DIMENSION = 1600;
+    public const WEBP_QUALITY = 82;
+
+    private const MAX_PIXELS = 16000000;
 
     private const MIME_EXTENSIONS = [
         'image/jpeg' => 'jpg',
@@ -54,19 +58,22 @@ final class ProductImage
 
         $imageInfo = @getimagesize($tmp);
 
+        $width = (int) ($imageInfo[0] ?? 0);
+        $height = (int) ($imageInfo[1] ?? 0);
+
         if (
             $imageInfo === false ||
             !isset($imageInfo['mime']) ||
             $imageInfo['mime'] !== $mime ||
-            (int) ($imageInfo[0] ?? 0) < 1 ||
-            (int) ($imageInfo[1] ?? 0) < 1 ||
-            (int) ($imageInfo[0] ?? 0) > 8000 ||
-            (int) ($imageInfo[1] ?? 0) > 8000
+            $width < 1 ||
+            $height < 1 ||
+            $width > 8000 ||
+            $height > 8000 ||
+            ($width * $height) > self::MAX_PIXELS
         ) {
             throw new RuntimeException('The uploaded file is not a valid image.');
         }
 
-        $extension = self::MIME_EXTENSIONS[$mime];
         $directory = dirname(__DIR__, 2)
             . '/public/uploads/products/' . $restaurantId;
 
@@ -78,14 +85,152 @@ final class ProductImage
             throw new RuntimeException('Unable to create image directory.');
         }
 
-        $filename = bin2hex(random_bytes(16)) . '.' . $extension;
-        $destination = $directory . '/' . $filename;
+        $filename = bin2hex(random_bytes(16));
+
+        $optimizedPath = $directory . '/' . $filename . '.webp';
+
+        if (
+            self::optimizeToWebp(
+                $tmp,
+                $optimizedPath,
+                $width,
+                $height,
+                $size
+            )
+        ) {
+            return '/uploads/products/' . $restaurantId . '/'
+                . $filename . '.webp';
+        }
+
+        $extension = self::MIME_EXTENSIONS[$mime];
+        $destination = $directory . '/' . $filename . '.' . $extension;
 
         if (!move_uploaded_file($tmp, $destination)) {
             throw new RuntimeException('Unable to save uploaded image.');
         }
 
-        return '/uploads/products/' . $restaurantId . '/' . $filename;
+        return '/uploads/products/' . $restaurantId . '/'
+            . $filename . '.' . $extension;
+    }
+
+    private static function optimizeToWebp(
+        string $sourcePath,
+        string $destinationPath,
+        int $width,
+        int $height,
+        int $originalSize
+    ): bool {
+        if (
+            !function_exists('imagecreatefromstring') ||
+            !function_exists('imagewebp') ||
+            !function_exists('imagecreatetruecolor') ||
+            !function_exists('imagecopyresampled')
+        ) {
+            return false;
+        }
+
+        $contents = @file_get_contents($sourcePath);
+
+        if (!is_string($contents) || $contents === '') {
+            return false;
+        }
+
+        $source = @imagecreatefromstring($contents);
+        unset($contents);
+
+        if ($source === false) {
+            return false;
+        }
+
+        $scale = min(
+            1,
+            self::MAX_DIMENSION / max($width, $height)
+        );
+
+        $targetWidth = max(1, (int) round($width * $scale));
+        $targetHeight = max(1, (int) round($height * $scale));
+
+        $canvas = imagecreatetruecolor(
+            $targetWidth,
+            $targetHeight
+        );
+
+        if ($canvas === false) {
+            imagedestroy($source);
+            return false;
+        }
+
+        imagealphablending($canvas, false);
+        imagesavealpha($canvas, true);
+
+        $transparent = imagecolorallocatealpha(
+            $canvas,
+            0,
+            0,
+            0,
+            127
+        );
+
+        imagefilledrectangle(
+            $canvas,
+            0,
+            0,
+            $targetWidth,
+            $targetHeight,
+            $transparent
+        );
+
+        $copied = imagecopyresampled(
+            $canvas,
+            $source,
+            0,
+            0,
+            0,
+            0,
+            $targetWidth,
+            $targetHeight,
+            $width,
+            $height
+        );
+
+        $saved = false;
+
+        if ($copied) {
+            $saved = @imagewebp(
+                $canvas,
+                $destinationPath,
+                self::WEBP_QUALITY
+            );
+        }
+
+        imagedestroy($source);
+        imagedestroy($canvas);
+
+        if (!$saved || !is_file($destinationPath)) {
+            if (is_file($destinationPath)) {
+                @unlink($destinationPath);
+            }
+
+            return false;
+        }
+
+        $optimizedSize = filesize($destinationPath);
+
+        if (!is_int($optimizedSize) || $optimizedSize < 1) {
+            @unlink($destinationPath);
+            return false;
+        }
+
+        $wasResized =
+            $targetWidth < $width ||
+            $targetHeight < $height;
+
+        if (!$wasResized && $optimizedSize >= $originalSize) {
+            @unlink($destinationPath);
+            return false;
+        }
+
+        return true;
     }
 
     public static function duplicate(?string $path, int $restaurantId): ?string

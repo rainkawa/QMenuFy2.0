@@ -50,6 +50,7 @@ $requiredFiles = [
     'CSRF class' => 'app/Core/Csrf.php',
     'Public URL class' => 'app/Core/PublicUrl.php',
     'Product image class' => 'app/Core/ProductImage.php',
+    'Product image optimization test' => 'bin/test-image-optimization.php',
     'Restaurant logo class' => 'app/Core/RestaurantLogo.php',
     'Login rate limiter' => 'app/Core/LoginRateLimiter.php',
     'QR code class' => 'app/Core/QrCode.php',

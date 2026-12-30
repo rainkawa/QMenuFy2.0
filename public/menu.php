@@ -1127,6 +1127,7 @@ $totalProducts = count($products);
                 class="restaurant-logo"
                 src="<?= menu_e($restaurant['logo_path']) ?>"
                 alt="<?= menu_e($restaurant['name']) ?> logo"
+                decoding="async"
             >
         <?php endif; ?>
 
@@ -1261,6 +1262,7 @@ $totalProducts = count($products);
                                             src="<?= menu_e($product['image_path']) ?>"
                                             alt="<?= menu_e($product['name']) ?>"
                                             loading="lazy"
+                                            decoding="async"
                                         >
                                     <?php endif; ?>
 
@@ -1589,6 +1591,7 @@ $totalProducts = count($products);
         const imagePath = card.dataset.image || '';
 
         if (imagePath !== '') {
+            image.decoding = 'async';
             image.src = imagePath;
             image.alt = card.dataset.name || '';
             image.hidden = false;
