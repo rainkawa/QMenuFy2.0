@@ -345,7 +345,7 @@ $qrExists = is_file($qrFile);
         </section>
     </section>
 
-    <footer>QMenuFy 2.3.9 · Restaurant administration · <a href="/privacy.php">Privacy</a> · <a href="/terms.php">Terms</a></footer>
+    <footer>QMenuFy 2.3.10 · Restaurant administration · <a href="/privacy.php">Privacy</a> · <a href="/terms.php">Terms</a></footer>
 </main>
 </body>
 </html>

@@ -469,12 +469,36 @@ foreach ($successMessages as $key => $message) {
         <section class="section">
             <h2>Your categories (<?= count($categories) ?>)</h2>
 
+            <div class="field">
+                <label for="category-search">Search categories</label>
+                <input
+                    id="category-search"
+                    type="search"
+                    placeholder="Search by category name or description..."
+                    autocomplete="off"
+                >
+            </div>
+
+            <p class="muted" id="category-search-count">
+                Showing <?= count($categories) ?> of <?= count($categories) ?> categories
+            </p>
+
+            <p class="muted" id="category-search-empty" hidden>
+                No categories match your search.
+            </p>
+
             <?php if (!$categories): ?>
                 <p class="muted">No categories created yet.</p>
             <?php endif; ?>
 
             <?php foreach ($categories as $index => $category): ?>
-                <article class="category">
+                <article
+                    class="category"
+                    data-search="<?= category_e(strtolower(
+                        (string) $category['name'] . ' ' .
+                        (string) ($category['description'] ?? '')
+                    )) ?>"
+                >
                     <div class="category-name">
                         <?= category_e($category['name']) ?>
                     </div>
@@ -559,7 +583,45 @@ foreach ($successMessages as $key => $message) {
         </section>
     </section>
 
-    <footer>QMenuFy 2.3.6 · Category management</footer>
+    <script>
+    (() => {
+        const input = document.getElementById('category-search');
+        const categories = Array.from(document.querySelectorAll('.category'));
+        const counter = document.getElementById('category-search-count');
+        const emptyState = document.getElementById('category-search-empty');
+
+        if (!input || !counter || !emptyState) {
+            return;
+        }
+
+        const filterCategories = () => {
+            const query = input.value.trim().toLocaleLowerCase();
+            let visible = 0;
+
+            categories.forEach((category) => {
+                const searchableText = (
+                    category.dataset.search || ''
+                ).toLocaleLowerCase();
+
+                const matches = searchableText.includes(query);
+                category.hidden = !matches;
+
+                if (matches) {
+                    visible++;
+                }
+            });
+
+            counter.textContent =
+                `Showing ${visible} of ${categories.length} categories`;
+
+            emptyState.hidden = visible !== 0 || categories.length === 0;
+        };
+
+        input.addEventListener('input', filterCategories);
+    })();
+    </script>
+
+    <footer>QMenuFy 2.3.10 · Category management</footer>
 </main>
 </body>
 </html>

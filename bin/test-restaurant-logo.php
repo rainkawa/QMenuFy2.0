@@ -45,8 +45,8 @@ $gitignore = file_get_contents($gitignorePath);
 $uploadProtection = file_get_contents($uploadProtectionPath);
 
 $checks = [
-    'Application version is 2.3.9' =>
-        str_contains($config, "'version' => '2.3.9'"),
+    'Application version is 2.3.10' =>
+        str_contains($config, "'version' => '2.3.10'"),
 
     'Logo service exists' =>
         is_file($servicePath),

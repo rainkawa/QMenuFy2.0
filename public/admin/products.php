@@ -662,12 +662,37 @@ foreach ($successMessages as $key => $message) {
         <section class="section">
             <h2>Your products (<?= count($products) ?>)</h2>
 
+            <div class="field">
+                <label for="product-search">Search products</label>
+                <input
+                    id="product-search"
+                    type="search"
+                    placeholder="Search by product, description or category..."
+                    autocomplete="off"
+                >
+            </div>
+
+            <p class="muted" id="product-search-count">
+                Showing <?= count($products) ?> of <?= count($products) ?> products
+            </p>
+
+            <p class="muted" id="product-search-empty" hidden>
+                No products match your search.
+            </p>
+
             <?php if (!$products): ?>
                 <p class="muted">No products created yet.</p>
             <?php endif; ?>
 
             <?php foreach ($products as $index => $product): ?>
-                <article class="product">
+                <article
+                    class="product"
+                    data-search="<?= product_e(strtolower(
+                        (string) $product['name'] . ' ' .
+                        (string) ($product['description'] ?? '') . ' ' .
+                        (string) ($product['category_name'] ?? '')
+                    )) ?>"
+                >
                     <div class="product-name">
                         <?= product_e($product['name']) ?>
                     </div>
@@ -819,7 +844,45 @@ foreach ($successMessages as $key => $message) {
         </section>
     </section>
 
-    <footer>QMenuFy 2.3.6 · Product management</footer>
+    <script>
+    (() => {
+        const input = document.getElementById('product-search');
+        const products = Array.from(document.querySelectorAll('.product'));
+        const counter = document.getElementById('product-search-count');
+        const emptyState = document.getElementById('product-search-empty');
+
+        if (!input || !counter || !emptyState) {
+            return;
+        }
+
+        const filterProducts = () => {
+            const query = input.value.trim().toLocaleLowerCase();
+            let visible = 0;
+
+            products.forEach((product) => {
+                const searchableText = (
+                    product.dataset.search || ''
+                ).toLocaleLowerCase();
+
+                const matches = searchableText.includes(query);
+                product.hidden = !matches;
+
+                if (matches) {
+                    visible++;
+                }
+            });
+
+            counter.textContent =
+                `Showing ${visible} of ${products.length} products`;
+
+            emptyState.hidden = visible !== 0 || products.length === 0;
+        };
+
+        input.addEventListener('input', filterProducts);
+    })();
+    </script>
+
+    <footer>QMenuFy 2.3.10 · Product management</footer>
 </main>
 </body>
 </html>

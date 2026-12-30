@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 echo "========================================\n";
-echo " QMenuFy 2.3.9 CATEGORY TEST\n";
+echo " QMenuFy 2.3.10 CATEGORY TEST\n";
 echo "========================================\n";
 
 $root = dirname(__DIR__);

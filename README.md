@@ -1,4 +1,4 @@
-# QMenuFy 2.3.9
+# QMenuFy 2.3.10
 
 QMenuFy is a lightweight QR digital menu platform for restaurants.
 
@@ -22,6 +22,7 @@ See [INSTALL.md](INSTALL.md) for fresh installation, production deployment, data
 - QR generation restricted to platform administrators
 - Restaurant-specific QR downloads
 - Product and category management
+- Product and category search in restaurant administration
 - Product images
 - Restaurant logo upload, display and removal
 - Restaurant-specific currency and price formatting
@@ -147,3 +148,4 @@ Email: info@qmenufy.com
 2.3.8 - Restaurant manager self-service password changes.
 2.3.9 - Restaurant manager self-service account name and email management.
 2.3.9 - Restaurant manager self-service account details.
+2.3.10 - Product and category search in restaurant administration.

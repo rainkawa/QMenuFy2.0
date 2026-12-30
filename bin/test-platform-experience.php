@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 echo "========================================\n";
-echo " QMenuFy 2.3.9 PLATFORM EXPERIENCE TEST\n";
+echo " QMenuFy 2.3.10 PLATFORM EXPERIENCE TEST\n";
 echo "========================================\n";
 
 $root = dirname(__DIR__);
@@ -13,8 +13,8 @@ $config = file_get_contents($root . '/config/app.php');
 $schema = file_get_contents($root . '/database/schema.sql');
 
 $checks = [
-    'Application version is 2.3.9' =>
-        str_contains($config, "'version' => '2.3.9'"),
+    'Application version is 2.3.10' =>
+        str_contains($config, "'version' => '2.3.10'"),
     'Restaurant search remains available' =>
         str_contains($page, 'id="restaurant-search"'),
     'Restaurant status filter remains available' =>

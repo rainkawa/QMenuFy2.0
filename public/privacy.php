@@ -129,7 +129,7 @@ require dirname(__DIR__) . '/app/bootstrap.php';
         </nav>
     </article>
 
-    <footer>QMenuFy 2.3.9</footer>
+    <footer>QMenuFy 2.3.10</footer>
 </main>
 </body>
 </html>

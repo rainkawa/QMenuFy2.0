@@ -7,7 +7,7 @@ require_once dirname(__DIR__) . '/app/Core/LoginRateLimiter.php';
 use QMenuFy\Core\LoginRateLimiter;
 
 echo "========================================\n";
-echo " QMenuFy 2.3.9 LOGIN RATE LIMIT TEST\n";
+echo " QMenuFy 2.3.10 LOGIN RATE LIMIT TEST\n";
 echo "========================================\n";
 
 $ip = '192.0.2.77';
