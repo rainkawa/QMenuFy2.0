@@ -10,6 +10,78 @@ echo "======================================\n";
 echo " QMenuFy 2.0.1 AUTH DATABASE TEST\n";
 echo "======================================\n";
 
+$authSource = file_get_contents(
+    dirname(__DIR__) . '/app/Core/Auth.php'
+);
+
+$loginSource = file_get_contents(
+    dirname(__DIR__) . '/public/login.php'
+);
+
+$successStart = is_string($loginSource)
+    ? strpos($loginSource, 'if (Auth::attempt($email, $password)) {')
+    : false;
+
+$cleanupTry = $successStart !== false
+    ? strpos($loginSource, 'try {', $successStart)
+    : false;
+
+$cleanupCall = $successStart !== false
+    ? strpos($loginSource, 'LoginRateLimiter::finishAttempt(', $successStart)
+    : false;
+
+$cleanupCatch = $successStart !== false
+    ? strpos($loginSource, 'catch (Throwable $exception)', $successStart)
+    : false;
+
+$successRedirect = $successStart !== false
+    ? strpos($loginSource, "header('Location: /');", $successStart)
+    : false;
+
+
+$integrityChecks = [
+    'Login timestamp update is isolated from authentication success' =>
+        is_string($authSource) &&
+        str_contains($authSource, 'catch (\\Throwable $exception)') &&
+        str_contains($authSource, 'Login success must not depend on this optional timestamp.') &&
+        str_contains($authSource, 'return true;'),
+
+    'Login timestamp failure is recorded in server error log' =>
+        is_string($authSource) &&
+        str_contains($authSource, 'error_log($exception->getMessage());'),
+
+    'Login timestamp update remains present' =>
+        is_string($authSource) &&
+        str_contains($authSource, 'SET last_login_at = CURRENT_TIMESTAMP'),
+
+    'Successful login is independent of rate-limit cleanup' =>
+        is_string($loginSource) &&
+        $successStart !== false &&
+        $cleanupTry !== false &&
+        $cleanupCall !== false &&
+        $cleanupCatch !== false &&
+        $successRedirect !== false &&
+        $successStart < $cleanupTry &&
+        $cleanupTry < $cleanupCall &&
+        $cleanupCall < $cleanupCatch &&
+        $cleanupCatch < $successRedirect,
+];
+
+$integrityFailed = false;
+
+foreach ($integrityChecks as $name => $passed) {
+    echo ($passed ? '[PASS] ' : '[FAIL] ') . $name . PHP_EOL;
+
+    if (!$passed) {
+        $integrityFailed = true;
+    }
+}
+
+if ($integrityFailed) {
+    fwrite(STDERR, "[FAIL] Authentication integrity checks failed.\n");
+    exit(1);
+}
+
 try {
     $pdo = Database::connection();
 

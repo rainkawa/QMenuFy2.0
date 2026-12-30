@@ -78,12 +78,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 );
             }
 
+            if (
+                PASSWORD_DEFAULT === PASSWORD_BCRYPT &&
+                strlen($password) > 72
+            ) {
+                throw new RuntimeException(
+                    'Bcrypt passwords cannot exceed 72 bytes.'
+                );
+            }
+
             if (!in_array($defaultLanguage, ['sq', 'en', 'tr', 'de'], true)) {
                 throw new RuntimeException('Invalid default language.');
             }
 
             if (strlen($description) > 10000 || strlen($phone) > 30 || strlen($address) > 255) {
                 throw new RuntimeException('One or more fields are too long.');
+            }
+
+            $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+
+            if ($passwordHash === false) {
+                throw new RuntimeException(
+                    'Password could not be secured.'
+                );
             }
 
             $pdo->beginTransaction();
@@ -135,20 +152,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'restaurant_id' => $restaurantId,
                 'name' => $managerName,
                 'email' => $email,
-                'password_hash' => password_hash($password, PASSWORD_DEFAULT),
+                'password_hash' => $passwordHash,
             ]);
 
             $pdo->commit();
 
-            \QMenuFy\Core\SmtpMailer::notify(
-                $email,
-                'Your QMenuFy restaurant account is ready',
-                "Hello {$managerName},\n\n"
-                . "Your restaurant account for {$restaurantName} has been created.\n"
-                . "Login: " . rtrim((string) (require dirname(__DIR__, 2) . '/config/app.php')['public_base_url'], '/') . "/login.php\n\n"
-                . "Use the initial password provided to you by the platform administrator.\n"
-                . "For security, your password is not included in this email."
-            );
+            try {
+                \QMenuFy\Core\SmtpMailer::notify(
+                    $email,
+                    'Your QMenuFy restaurant account is ready',
+                    "Hello {$managerName},\n\n"
+                    . "Your restaurant account for {$restaurantName} has been created.\n"
+                    . "Login: " . rtrim((string) (require dirname(__DIR__, 2) . '/config/app.php')['public_base_url'], '/') . "/login.php\n\n"
+                    . "Use the initial password provided to you by the platform administrator.\n"
+                    . "For security, your password is not included in this email."
+                );
+            } catch (Throwable $notificationException) {
+                error_log(
+                    'QMenuFy restaurant creation notification failed: ' .
+                    $notificationException->getMessage()
+                );
+            }
 
             header('Location: /platform/?created=1');
             exit;
@@ -221,30 +245,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $pdo->commit();
 
-            $notificationQuery = $pdo->prepare(
-                'SELECT u.email, u.name, r.name AS restaurant_name
-                 FROM users u
-                 INNER JOIN restaurants r ON r.id = u.restaurant_id
-                 WHERE u.restaurant_id = :restaurant_id
-                   AND u.role = "restaurant"
-                 LIMIT 1'
-            );
-            $notificationQuery->execute([
-                'restaurant_id' => $restaurantId,
-            ]);
-            $notificationManager = $notificationQuery->fetch();
+            try {
+                $notificationQuery = $pdo->prepare(
+                    'SELECT u.email, u.name, r.name AS restaurant_name
+                     FROM users u
+                     INNER JOIN restaurants r ON r.id = u.restaurant_id
+                     WHERE u.restaurant_id = :restaurant_id
+                       AND u.role = "restaurant"
+                     LIMIT 1'
+                );
+                $notificationQuery->execute([
+                    'restaurant_id' => $restaurantId,
+                ]);
+                $notificationManager = $notificationQuery->fetch();
 
-            if ($notificationManager) {
-                $statusMessage = $newStatus === 'suspended'
-                    ? 'Your restaurant account has been suspended. Please contact QMenuFy support if you need assistance.'
-                    : 'Your restaurant account has been activated. You can sign in and continue managing your menu.';
+                if ($notificationManager) {
+                    $statusMessage = $newStatus === 'suspended'
+                        ? 'Your restaurant account has been suspended. Please contact QMenuFy support if you need assistance.'
+                        : 'Your restaurant account has been activated. You can sign in and continue managing your menu.';
 
-                \QMenuFy\Core\SmtpMailer::notify(
-                    (string) $notificationManager['email'],
-                    'QMenuFy account status updated',
-                    "Hello {$notificationManager['name']},\n\n"
-                    . "{$statusMessage}\n\n"
-                    . "Restaurant: {$notificationManager['restaurant_name']}"
+                    \QMenuFy\Core\SmtpMailer::notify(
+                        (string) $notificationManager['email'],
+                        'QMenuFy account status updated',
+                        "Hello {$notificationManager['name']},\n\n"
+                        . "{$statusMessage}\n\n"
+                        . "Restaurant: {$notificationManager['restaurant_name']}"
+                    );
+                }
+            } catch (Throwable $notificationException) {
+                error_log(
+                    'QMenuFy restaurant status notification failed: ' .
+                    $notificationException->getMessage()
                 );
             }
 

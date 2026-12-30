@@ -52,7 +52,13 @@ if (!is_string($newPassword) || !is_string($confirmPassword)) {
     exit;
 }
 
-if (strlen($newPassword) < 12 || strlen($newPassword) > 4096) {
+if (
+    strlen($newPassword) < 12 ||
+    (
+        PASSWORD_DEFAULT === PASSWORD_BCRYPT &&
+        strlen($newPassword) > 72
+    )
+) {
     header(
         'Location: /platform/edit.php?id=' .
         $restaurantId . '&password_error=length'
@@ -99,6 +105,12 @@ try {
         exit;
     }
 
+    $passwordHash = password_hash($newPassword, PASSWORD_DEFAULT);
+
+    if ($passwordHash === false) {
+        throw new RuntimeException('Unable to secure the new password.');
+    }
+
     $update = $pdo->prepare(
         'UPDATE users
          SET password_hash = :password_hash
@@ -108,37 +120,41 @@ try {
     );
 
     $update->execute([
-        'password_hash' => password_hash(
-            $newPassword,
-            PASSWORD_DEFAULT
-        ),
+        'password_hash' => $passwordHash,
         'manager_id' => (int) $managerId,
         'restaurant_id' => $restaurantId,
     ]);
 
     $pdo->commit();
 
-    $notificationQuery = $pdo->prepare(
-        'SELECT name, email
-         FROM users
-         WHERE id = :manager_id
-           AND restaurant_id = :restaurant_id
-           AND role = "restaurant"
-         LIMIT 1'
-    );
-    $notificationQuery->execute([
-        'manager_id' => (int) $managerId,
-        'restaurant_id' => $restaurantId,
-    ]);
-    $managerAccount = $notificationQuery->fetch();
+    try {
+        $notificationQuery = $pdo->prepare(
+            'SELECT name, email
+             FROM users
+             WHERE id = :manager_id
+               AND restaurant_id = :restaurant_id
+               AND role = "restaurant"
+             LIMIT 1'
+        );
+        $notificationQuery->execute([
+            'manager_id' => (int) $managerId,
+            'restaurant_id' => $restaurantId,
+        ]);
+        $managerAccount = $notificationQuery->fetch();
 
-    if ($managerAccount) {
-        \QMenuFy\Core\SmtpMailer::notify(
-            (string) $managerAccount['email'],
-            'Your QMenuFy password was changed',
-            "Hello {$managerAccount['name']},\n\n"
-            . "The password for your QMenuFy account has been reset by the platform administrator.\n"
-            . "If you did not expect this change, contact QMenuFy support immediately."
+        if ($managerAccount) {
+            \QMenuFy\Core\SmtpMailer::notify(
+                (string) $managerAccount['email'],
+                'Your QMenuFy password was changed',
+                "Hello {$managerAccount['name']},\n\n"
+                . "The password for your QMenuFy account has been reset by the platform administrator.\n"
+                . "If you did not expect this change, contact QMenuFy support immediately."
+            );
+        }
+    } catch (Throwable $notificationException) {
+        error_log(
+            'QMenuFy password reset notification failed: ' .
+            $notificationException->getMessage()
         );
     }
 

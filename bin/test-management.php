@@ -78,6 +78,17 @@ $checks = [
     'Password minimum length is enforced' =>
         str_contains($edit, 'strlen($password) < 12'),
 
+    'Bcrypt password byte limit is enforced in manager editing' =>
+        str_contains($edit, 'PASSWORD_DEFAULT === PASSWORD_BCRYPT') &&
+        str_contains($edit, 'strlen($password) > 72'),
+
+    'Manager edit password hash failure is handled' =>
+        str_contains($edit, '$passwordHash === false'),
+
+    'Optional manager password input has bcrypt-compatible limit' =>
+        str_contains($edit, 'name="password"') &&
+        str_contains($edit, 'maxlength="72"'),
+
     'Manager update is restaurant-scoped' =>
         str_contains($edit, 'AND restaurant_id = :restaurant_id'),
 

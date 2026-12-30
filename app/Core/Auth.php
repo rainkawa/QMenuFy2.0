@@ -73,13 +73,18 @@ final class Auth
             'role' => $user['role'],
         ];
 
-        $update = $pdo->prepare(
-            'UPDATE users
-             SET last_login_at = CURRENT_TIMESTAMP
-             WHERE id = :id'
-        );
+        try {
+            $update = $pdo->prepare(
+                'UPDATE users
+                 SET last_login_at = CURRENT_TIMESTAMP
+                 WHERE id = :id'
+            );
 
-        $update->execute(['id' => $user['id']]);
+            $update->execute(['id' => $user['id']]);
+        } catch (\Throwable $exception) {
+            // Login success must not depend on this optional timestamp.
+            error_log($exception->getMessage());
+        }
 
         return true;
     }

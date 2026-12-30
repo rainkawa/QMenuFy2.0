@@ -29,8 +29,12 @@ $checks = [
         str_contains($endpoint, 'is_string($confirmPassword)'),
     'Password minimum length is 12 characters' =>
         str_contains($endpoint, 'strlen($newPassword) < 12'),
-    'Password maximum length is bounded' =>
-        str_contains($endpoint, 'strlen($newPassword) > 4096'),
+    'Bcrypt password byte limit is enforced' =>
+        str_contains($endpoint, 'PASSWORD_DEFAULT === PASSWORD_BCRYPT') &&
+        str_contains($endpoint, 'strlen($newPassword) > 72'),
+
+    'Password hash failure is handled' =>
+        str_contains($endpoint, '$passwordHash === false'),
     'Password confirmation is compared safely' =>
         str_contains($endpoint, 'hash_equals($newPassword, $confirmPassword)'),
     'Manager lookup is scoped to restaurant' =>
@@ -54,6 +58,15 @@ $checks = [
     'Success redirects without exposing password' =>
         str_contains($endpoint, '&password_reset=1') &&
         !str_contains($endpoint, 'new_password='),
+
+    'Password reset commits before notification' =>
+        strpos($endpoint, '$pdo->commit()') <
+        strpos($endpoint, '$notificationQuery ='),
+
+    'Notification failure is isolated after password reset' =>
+        str_contains($endpoint, 'QMenuFy password reset notification failed') &&
+        str_contains($endpoint, '$notificationException->getMessage()') &&
+        str_contains($endpoint, '&password_reset=1'),
     'Edit page contains separate reset form' =>
         str_contains($edit, 'action="/platform/reset-password.php"'),
     'Reset form includes CSRF token' =>
@@ -63,6 +76,11 @@ $checks = [
     'Reset form requires password confirmation' =>
         str_contains($edit, 'name="confirm_password"') &&
         str_contains($edit, 'required'),
+
+    'Reset form applies bcrypt-compatible input limit' =>
+        str_contains($edit, 'name="new_password"') &&
+        str_contains($edit, 'name="confirm_password"') &&
+        substr_count($edit, 'maxlength="72"') >= 2,
     'Reset form is hidden when manager is missing' =>
         str_contains($edit, "\$restaurant['manager_id'] !== null"),
     'Password reset success message is displayed' =>

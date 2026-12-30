@@ -140,9 +140,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             throw new RuntimeException('Invalid manager email.');
         }
 
-        if ($password !== '' && strlen($password) < 12) {
+        if (
+            $password !== '' &&
+            (
+                strlen($password) < 12 ||
+                (
+                    PASSWORD_DEFAULT === PASSWORD_BCRYPT &&
+                    strlen($password) > 72
+                )
+            )
+        ) {
             throw new RuntimeException(
-                'New password must contain at least 12 characters.'
+                'New password must contain at least 12 characters and must not exceed 72 bytes when using bcrypt.'
             );
         }
 
@@ -187,6 +196,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ]);
 
         if ($password !== '') {
+            $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+
+            if ($passwordHash === false) {
+                throw new RuntimeException('Unable to secure the new password.');
+            }
+
             $updateManager = $pdo->prepare(
                 'UPDATE users
                  SET name = :name,
@@ -200,10 +215,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $updateManager->execute([
                 'name' => $managerName,
                 'email' => $email,
-                'password_hash' => password_hash(
-                    $password,
-                    PASSWORD_DEFAULT
-                ),
+                'password_hash' => $passwordHash,
                 'id' => (int) $restaurant['manager_id'],
                 'restaurant_id' => $restaurantId,
             ]);
@@ -534,10 +546,11 @@ $csrfToken = Csrf::token();
                 <div class="field">
                     <label for="password">New password (optional)</label>
                     <input id="password" name="password" type="password"
-                           minlength="12" autocomplete="new-password">
+                           minlength="12" maxlength="72"
+                           autocomplete="new-password">
                     <p class="muted">
                         Leave empty to keep the current password.
-                        If entered, it must contain at least 12 characters.
+                        If entered, it must contain at least 12 characters and must not exceed 72 bytes when using bcrypt.
                     </p>
                 </div>
             </section>
@@ -567,14 +580,14 @@ $csrfToken = Csrf::token();
                     <div class="field">
                         <label for="reset_new_password">New password *</label>
                         <input id="reset_new_password" name="new_password"
-                               type="password" minlength="12" maxlength="4096"
+                               type="password" minlength="12" maxlength="72"
                                autocomplete="new-password" required>
                     </div>
 
                     <div class="field">
                         <label for="reset_confirm_password">Confirm new password *</label>
                         <input id="reset_confirm_password" name="confirm_password"
-                               type="password" minlength="12" maxlength="4096"
+                               type="password" minlength="12" maxlength="72"
                                autocomplete="new-password" required>
                     </div>
 

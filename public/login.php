@@ -46,13 +46,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $reserved = true;
 
                     if (Auth::attempt($email, $password)) {
-                        LoginRateLimiter::finishAttempt(
-                            $rateLimitKey,
-                            $ipRateLimitKey,
-                            true
-                        );
-
                         $reserved = false;
+
+                        try {
+                            LoginRateLimiter::finishAttempt(
+                                $rateLimitKey,
+                                $ipRateLimitKey,
+                                true
+                            );
+                        } catch (Throwable $exception) {
+                            // Rate-limit cleanup must not undo a successful login.
+                            error_log($exception->getMessage());
+                        }
 
                         header('Location: /');
                         exit;

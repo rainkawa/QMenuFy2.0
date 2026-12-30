@@ -89,6 +89,12 @@ if (!hash_equals($password, $confirmation)) {
     exit("[ERROR] Passwords do not match.\n");
 }
 
+$passwordHash = password_hash($password, PASSWORD_DEFAULT);
+
+if ($passwordHash === false) {
+    exit("[ERROR] Password could not be secured.\n");
+}
+
 try {
     $pdo = Database::connection();
 
@@ -112,7 +118,7 @@ try {
     $insert->execute([
         'name' => $name,
         'email' => $email,
-        'password_hash' => password_hash($password, PASSWORD_DEFAULT),
+        'password_hash' => $passwordHash,
     ]);
 
     echo "[PASS] Platform administrator created.\n";
