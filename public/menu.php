@@ -120,6 +120,45 @@ $translations = [
 
 $t = $translations[$language];
 
+$dietLabelTranslations = [
+    'sq' => [
+        'vegetarian' => 'Vegjetariane',
+        'vegan' => 'Vegane',
+        'gluten_free' => 'Pa gluten',
+        'lactose_free' => 'Pa laktozë',
+        'keto' => 'Keto',
+        'low_carb' => 'Me pak karbohidrate',
+        'heading' => 'Etiketat dietike',
+    ],
+    'en' => [
+        'vegetarian' => 'Vegetarian',
+        'vegan' => 'Vegan',
+        'gluten_free' => 'Gluten-free',
+        'lactose_free' => 'Lactose-free',
+        'keto' => 'Keto',
+        'low_carb' => 'Low-carb',
+        'heading' => 'Diet labels',
+    ],
+    'tr' => [
+        'vegetarian' => 'Vejetaryen',
+        'vegan' => 'Vegan',
+        'gluten_free' => 'Glütensiz',
+        'lactose_free' => 'Laktozsuz',
+        'keto' => 'Ketojenik',
+        'low_carb' => 'Düşük karbonhidratlı',
+        'heading' => 'Diyet etiketleri',
+    ],
+    'de' => [
+        'vegetarian' => 'Vegetarisch',
+        'vegan' => 'Vegan',
+        'gluten_free' => 'Glutenfrei',
+        'lactose_free' => 'Laktosefrei',
+        'keto' => 'Keto',
+        'low_carb' => 'Kohlenhydratarm',
+        'heading' => 'Ernährungshinweise',
+    ],
+];
+
 $allergenLabels = [
     'sq' => [
         'gluten' => 'Drithëra që përmbajnë gluten',
@@ -375,9 +414,33 @@ foreach ($productAllergenQuery->fetchAll(PDO::FETCH_ASSOC) as $row) {
         $row['allergen_code'];
 }
 
+$dietLabelQuery = $pdo->prepare(
+    'SELECT pdl.product_id, pdl.label_code
+     FROM product_diet_labels pdl
+     INNER JOIN products p
+        ON p.id = pdl.product_id
+     WHERE p.restaurant_id = :restaurant_id
+       AND p.is_available = 1
+     ORDER BY pdl.label_code ASC'
+);
+
+$dietLabelQuery->execute([
+    'restaurant_id' => (int) $restaurant['id'],
+]);
+
+$productDietLabelMap = [];
+
+foreach ($dietLabelQuery->fetchAll(PDO::FETCH_ASSOC) as $row) {
+    $productDietLabelMap[(int) $row['product_id']][] =
+        $row['label_code'];
+}
+
 foreach ($products as &$product) {
     $product['allergens'] =
         $productAllergenMap[(int) $product['id']] ?? [];
+
+    $product['diet_labels'] =
+        $productDietLabelMap[(int) $product['id']] ?? [];
 }
 unset($product);
 
@@ -843,6 +906,38 @@ $totalProducts = count($products);
             font-size: 12px;
         }
 
+        .product-dialog-diet-labels {
+            margin-top: 18px;
+            padding: 14px;
+            border: 1px solid #365b4b;
+            border-radius: 10px;
+            background: #101d18;
+        }
+
+        .product-dialog-diet-labels h3 {
+            margin: 0 0 10px;
+            color: #bbf7d0;
+            font-size: 14px;
+        }
+
+        .product-dialog-diet-labels ul {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .product-dialog-diet-labels li {
+            padding: 6px 9px;
+            border: 1px solid #365b4b;
+            border-radius: 7px;
+            background: #17291f;
+            color: #bbf7d0;
+            font-size: 12px;
+        }
+
         .product-dialog-actions {
             display: flex;
             justify-content: flex-end;
@@ -1111,6 +1206,9 @@ $totalProducts = count($products);
                                     data-allergens="<?= menu_e(
                                         implode(',', $product['allergens'] ?? [])
                                     ) ?>"
+                                    data-diet-labels="<?= menu_e(
+                                        implode(',', $product['diet_labels'] ?? [])
+                                    ) ?>"
                                     data-image="<?= menu_e(
                                         !empty($restaurant['show_product_images'])
                                             ? (string) ($product['image_path'] ?? '')
@@ -1198,6 +1296,15 @@ $totalProducts = count($products);
                     'de' => 'Allergene',
                 ][$language]) ?></h3>
                 <ul id="product-dialog-allergens"></ul>
+            </section>
+
+            <section
+                class="product-dialog-diet-labels"
+                id="product-dialog-diet-section"
+                hidden
+            >
+                <h3><?= menu_e($dietLabelTranslations[$language]['heading']) ?></h3>
+                <ul id="product-dialog-diet-labels"></ul>
             </section>
 
             <div class="product-dialog-actions">
@@ -1331,6 +1438,24 @@ $totalProducts = count($products);
     const allergenList = document.getElementById(
         'product-dialog-allergens'
     );
+    const dietSection = document.getElementById(
+        'product-dialog-diet-section'
+    );
+    const dietList = document.getElementById(
+        'product-dialog-diet-labels'
+    );
+
+    const dietLabels = <?= json_encode(
+        array_diff_key(
+            $dietLabelTranslations[$language],
+            ['heading' => true]
+        ),
+        JSON_UNESCAPED_UNICODE |
+        JSON_HEX_TAG |
+        JSON_HEX_AMP |
+        JSON_HEX_APOS |
+        JSON_HEX_QUOT
+    ) ?>;
 
     const allergenLabels = <?= json_encode(
         $allergenLabels[$language],
@@ -1349,7 +1474,9 @@ $totalProducts = count($products);
         !image ||
         !closeButton ||
         !allergenSection ||
-        !allergenList
+        !allergenList ||
+        !dietSection ||
+        !dietList
     ) {
         return;
     }
@@ -1382,6 +1509,25 @@ $totalProducts = count($products);
         });
 
         allergenSection.hidden = allergenCodes.length === 0;
+
+        dietList.replaceChildren();
+
+        const dietCodes = (card.dataset.dietLabels || '')
+            .split(',')
+            .filter(function (code) {
+                return Object.prototype.hasOwnProperty.call(
+                    dietLabels,
+                    code
+                );
+            });
+
+        dietCodes.forEach(function (code) {
+            const item = document.createElement('li');
+            item.textContent = dietLabels[code];
+            dietList.appendChild(item);
+        });
+
+        dietSection.hidden = dietCodes.length === 0;
 
         const imagePath = card.dataset.image || '';
 

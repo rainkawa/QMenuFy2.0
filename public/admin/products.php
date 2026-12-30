@@ -35,6 +35,54 @@ function product_e(mixed $value): string
 
 $error = null;
 
+$dietLabelDefinitions = [
+    'vegetarian' => 'Vegetarian',
+    'vegan' => 'Vegan',
+    'gluten_free' => 'Gluten-free',
+    'lactose_free' => 'Lactose-free',
+    'keto' => 'Keto',
+    'low_carb' => 'Low-carb',
+];
+
+$saveProductDietLabels = static function (
+    PDO $pdo,
+    int $productId,
+    array $labels
+): void {
+    $pdo->beginTransaction();
+
+    try {
+        $delete = $pdo->prepare(
+            'DELETE FROM product_diet_labels WHERE product_id = :product_id'
+        );
+        $delete->execute(['product_id' => $productId]);
+
+        if ($labels !== []) {
+            $insert = $pdo->prepare(
+                'INSERT INTO product_diet_labels
+                    (product_id, label_code)
+                 VALUES
+                    (:product_id, :label_code)'
+            );
+
+            foreach ($labels as $code) {
+                $insert->execute([
+                    'product_id' => $productId,
+                    'label_code' => $code,
+                ]);
+            }
+        }
+
+        $pdo->commit();
+    } catch (Throwable $exception) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+
+        throw $exception;
+    }
+};
+
 $allergenDefinitions = [
     'gluten' => 'Gluten-containing cereals',
     'crustaceans' => 'Crustaceans',
@@ -233,6 +281,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 array_unique($selectedAllergens)
             );
 
+            $rawDietLabels = $_POST['diet_labels'] ?? [];
+
+            if (!is_array($rawDietLabels)) {
+                throw new RuntimeException('Invalid diet label selection.');
+            }
+
+            $selectedDietLabels = [];
+
+            foreach ($rawDietLabels as $labelCode) {
+                if (
+                    !is_string($labelCode) ||
+                    !array_key_exists($labelCode, $dietLabelDefinitions)
+                ) {
+                    throw new RuntimeException('Invalid diet label selection.');
+                }
+
+                $selectedDietLabels[] = $labelCode;
+            }
+
+            $selectedDietLabels = array_values(
+                array_unique($selectedDietLabels)
+            );
+
             if ($id === false || $id < 0) {
                 throw new RuntimeException('Invalid product ID.');
             }
@@ -323,6 +394,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $selectedAllergens
                 );
 
+                $saveProductDietLabels(
+                    $pdo,
+                    $newProductId,
+                    $selectedDietLabels
+                );
+
                 header('Location: /admin/products.php?saved=1');
                 exit;
             }
@@ -366,6 +443,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $pdo,
                 (int) $id,
                 $selectedAllergens
+            );
+
+            $saveProductDietLabels(
+                $pdo,
+                (int) $id,
+                $selectedDietLabels
             );
 
             header('Location: /admin/products.php?saved=1');
@@ -708,9 +791,32 @@ foreach ($allergenQuery->fetchAll(PDO::FETCH_ASSOC) as $row) {
         $row['allergen_code'];
 }
 
+$dietLabelQuery = $pdo->prepare(
+    'SELECT pdl.product_id, pdl.label_code
+     FROM product_diet_labels pdl
+     INNER JOIN products p
+        ON p.id = pdl.product_id
+     WHERE p.restaurant_id = :restaurant_id
+     ORDER BY pdl.label_code ASC'
+);
+
+$dietLabelQuery->execute([
+    'restaurant_id' => $restaurantId,
+]);
+
+$productDietLabelMap = [];
+
+foreach ($dietLabelQuery->fetchAll(PDO::FETCH_ASSOC) as $row) {
+    $productDietLabelMap[(int) $row['product_id']][] =
+        $row['label_code'];
+}
+
 foreach ($products as &$product) {
     $product['allergens'] =
         $productAllergenMap[(int) $product['id']] ?? [];
+
+    $product['diet_labels'] =
+        $productDietLabelMap[(int) $product['id']] ?? [];
 }
 unset($product);
 
@@ -922,6 +1028,25 @@ foreach ($successMessages as $key => $message) {
                               maxlength="5000"></textarea>
                 </div>
 
+                <div class="field diet-label-field">
+                    <strong>Diet labels</strong>
+                    <p class="muted">
+                        Select the dietary characteristics of this product.
+                    </p>
+                    <div class="allergen-grid">
+                        <?php foreach ($dietLabelDefinitions as $code => $label): ?>
+                            <label class="allergen-option">
+                                <input
+                                    type="checkbox"
+                                    name="diet_labels[]"
+                                    value="<?= product_e($code) ?>"
+                                >
+                                <span><?= product_e($label) ?></span>
+                            </label>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+
                 <div class="field allergen-field">
                     <strong>Allergens</strong>
                     <p class="muted">
@@ -1074,6 +1199,30 @@ foreach ($successMessages as $key => $message) {
                             <label>Description</label>
                             <textarea name="description"
                                       maxlength="5000"><?= product_e($product['description']) ?></textarea>
+                        </div>
+
+                        <div class="field diet-label-field">
+                            <strong>Diet labels</strong>
+                            <p class="muted">
+                                Select the dietary characteristics of this product.
+                            </p>
+                            <div class="allergen-grid">
+                                <?php foreach ($dietLabelDefinitions as $code => $label): ?>
+                                    <label class="allergen-option">
+                                        <input
+                                            type="checkbox"
+                                            name="diet_labels[]"
+                                            value="<?= product_e($code) ?>"
+                                            <?= in_array(
+                                                $code,
+                                                $product['diet_labels'],
+                                                true
+                                            ) ? 'checked' : '' ?>
+                                        >
+                                        <span><?= product_e($label) ?></span>
+                                    </label>
+                                <?php endforeach; ?>
+                            </div>
                         </div>
 
                         <div class="field allergen-field">
