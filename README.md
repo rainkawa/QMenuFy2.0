@@ -1,4 +1,4 @@
-# QMenuFy 2.3.6
+# QMenuFy 2.3.7
 
 QMenuFy is a lightweight QR digital menu platform for restaurants.
 
@@ -139,3 +139,5 @@ Email: info@qmenufy.com
 
 2.3.5 - Enforce one restaurant manager per restaurant.
 2.3.6 - Enforce product/category restaurant ownership at database level.
+
+2.3.7 - Atomic login attempt reservations and concurrent brute-force protection.

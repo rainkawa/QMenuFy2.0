@@ -25,38 +25,61 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $rateLimitKey = LoginRateLimiter::key($email, $ip);
         $ipRateLimitKey = LoginRateLimiter::ipKey($ip);
 
-        try {
-            $remaining = LoginRateLimiter::remaining($rateLimitKey);
-            $ipRemaining = LoginRateLimiter::remainingIp($ipRateLimitKey);
-
-            if ($remaining > 0 || $ipRemaining > 0) {
-                $error = 'Too many failed attempts. Try again later.';
-            }
-        } catch (Throwable $exception) {
-            error_log($exception->getMessage());
-            $error = 'Unable to sign in. Please try again later.';
-        }
-
-        if ($error !== null) {
-            // Rate limit or storage error.
-        } elseif (
+        if (
             !filter_var($email, FILTER_VALIDATE_EMAIL) ||
             $password === '' ||
             strlen($email) > 190
         ) {
             $error = 'Invalid email or password.';
         } else {
+            $reserved = false;
+
             try {
-                if (Auth::attempt($email, $password)) {
-                    LoginRateLimiter::clear($rateLimitKey);
-                    header('Location: /');
-                    exit;
+                $wait = LoginRateLimiter::beginAttempt(
+                    $rateLimitKey,
+                    $ipRateLimitKey
+                );
+
+                if ($wait > 0) {
+                    $error = 'Too many failed attempts. Try again later.';
+                } else {
+                    $reserved = true;
+
+                    if (Auth::attempt($email, $password)) {
+                        LoginRateLimiter::finishAttempt(
+                            $rateLimitKey,
+                            $ipRateLimitKey,
+                            true
+                        );
+
+                        $reserved = false;
+
+                        header('Location: /');
+                        exit;
+                    }
+
+                    LoginRateLimiter::finishAttempt(
+                        $rateLimitKey,
+                        $ipRateLimitKey,
+                        false
+                    );
+
+                    $reserved = false;
+                    $error = 'Invalid email or password.';
+                }
+            } catch (Throwable $exception) {
+                if ($reserved) {
+                    try {
+                        LoginRateLimiter::finishAttempt(
+                            $rateLimitKey,
+                            $ipRateLimitKey,
+                            null
+                        );
+                    } catch (Throwable $releaseException) {
+                        error_log($releaseException->getMessage());
+                    }
                 }
 
-                LoginRateLimiter::failed($rateLimitKey);
-                LoginRateLimiter::failedIp($ipRateLimitKey);
-                $error = 'Invalid email or password.';
-            } catch (Throwable $exception) {
                 error_log($exception->getMessage());
                 $error = 'Unable to sign in. Please try again later.';
             }
