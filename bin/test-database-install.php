@@ -12,16 +12,42 @@ $schemaPath = $root . '/database/schema.sql';
 $migrationPath = $root
     . '/database/migrations/20261230_010000_enforce_single_restaurant_manager.php';
 $migratePath = $root . '/bin/migrate.php';
+$databaseClassPath = $root . '/app/Core/Database.php';
+$systemCheckPath = $root . '/bin/check.php';
 
 $schema = file_get_contents($schemaPath);
 $migration = file_get_contents($migrationPath);
 $migrate = file_get_contents($migratePath);
+$databaseClass = file_get_contents($databaseClassPath);
+$systemCheck = file_get_contents($systemCheckPath);
 
 $checks = [];
 
 $checks['Schema file is readable'] = $schema !== false;
 $checks['Migration file is readable'] = $migration !== false;
 $checks['Migration runner is readable'] = $migrate !== false;
+$checks['Database class is readable'] = $databaseClass !== false;
+$checks['System check is readable'] = $systemCheck !== false;
+
+if (
+    $databaseClass !== false &&
+    $systemCheck !== false
+) {
+    $checks['Database configuration is validated before PDO connection'] =
+        str_contains($databaseClass, 'Database configuration is invalid.') &&
+        str_contains($databaseClass, "'host', 'database', 'username', 'password', 'charset'") &&
+        str_contains($databaseClass, '(int) $port > 65535') &&
+        str_contains($databaseClass, "'utf8mb4'");
+
+    $checks['Database connection error does not expose PDO message'] =
+        str_contains($databaseClass, "'Database connection failed.'") &&
+        !str_contains($databaseClass, "'Database connection failed: ' . \\$exception->getMessage()");
+
+    $checks['System check verifies storage directory'] =
+        str_contains($systemCheck, "'/storage'") &&
+        str_contains($systemCheck, "'Storage directory'") &&
+        str_contains($systemCheck, 'is_writable($storagePath)');
+}
 
 if (
     $schema !== false &&

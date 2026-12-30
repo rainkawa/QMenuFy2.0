@@ -28,10 +28,39 @@ final class Database
 
         $config = require $configPath;
 
+        if (!is_array($config)) {
+            throw new RuntimeException('Database configuration is invalid.');
+        }
+
+        foreach (['host', 'database', 'username', 'password', 'charset'] as $key) {
+            if (!array_key_exists($key, $config) || !is_string($config[$key])) {
+                throw new RuntimeException('Database configuration is invalid.');
+            }
+        }
+
+        if (
+            trim($config['host']) === '' ||
+            trim($config['database']) === '' ||
+            trim($config['username']) === '' ||
+            $config['charset'] !== 'utf8mb4'
+        ) {
+            throw new RuntimeException('Database configuration is invalid.');
+        }
+
+        $port = $config['port'] ?? null;
+
+        if (
+            !(is_int($port) || (is_string($port) && ctype_digit($port))) ||
+            (int) $port < 1 ||
+            (int) $port > 65535
+        ) {
+            throw new RuntimeException('Database configuration is invalid.');
+        }
+
         $dsn = sprintf(
             'mysql:host=%s;port=%d;dbname=%s;charset=%s',
             $config['host'],
-            $config['port'],
+            (int) $port,
             $config['database'],
             $config['charset']
         );
@@ -51,7 +80,7 @@ final class Database
             return self::$connection;
         } catch (PDOException $exception) {
             throw new RuntimeException(
-                'Database connection failed: ' . $exception->getMessage(),
+                'Database connection failed.',
                 0,
                 $exception
             );

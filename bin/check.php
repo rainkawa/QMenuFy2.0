@@ -280,6 +280,24 @@ if ($databaseConfigValid && $pdoMysqlAvailable) {
     );
 }
 
+$storagePath = $root . '/storage';
+
+if (!is_dir($storagePath)) {
+    $addResult(
+        'FAIL',
+        'Storage directory',
+        'storage directory does not exist.'
+    );
+} elseif (!is_writable($storagePath)) {
+    $addResult(
+        'FAIL',
+        'Storage directory',
+        'storage is not writable by PHP.'
+    );
+} else {
+    $addResult('PASS', 'Storage directory');
+}
+
 $uploadsPath = $root . '/public/uploads';
 
 if (!is_dir($uploadsPath)) {
