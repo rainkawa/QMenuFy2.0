@@ -72,6 +72,7 @@ $requiredFiles = [
     'Product management' => 'public/admin/products.php',
     'Product duplication test' => 'bin/test-product-duplicate.php',
     'Restaurant menu SEO test' => 'bin/test-menu-seo.php',
+    'Restaurant sitemap test' => 'bin/test-sitemap.php',
     'Restaurant settings' => 'public/admin/settings.php',
     'Restaurant account management' => 'public/admin/account.php',
     'Restaurant translations' => 'public/admin/translations.php',
