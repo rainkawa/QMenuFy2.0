@@ -67,6 +67,7 @@ $requiredFiles = [
 
     'Restaurant dashboard' => 'public/admin/index.php',
     'Public menu link copy test' => 'bin/test-menu-link.php',
+    'Menu sharing test' => 'bin/test-menu-sharing.php',
     'Category management' => 'public/admin/categories.php',
     'Product and category search test' => 'bin/test-search.php',
     'Product management' => 'public/admin/products.php',

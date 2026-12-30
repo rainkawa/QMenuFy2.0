@@ -260,7 +260,8 @@ if ($publicBaseUrl !== '') {
             font-size: 13px;
         }
 
-        .copy-link-button {
+        .copy-link-button,
+        .share-menu-button {
             flex: 0 0 auto;
             padding: 12px 15px;
             border: 0;
@@ -285,6 +286,19 @@ if ($publicBaseUrl !== '') {
         }
 
         @media(max-width: 500px) {
+            .copy-link-row {
+                flex-wrap: wrap;
+            }
+
+            .copy-link-row input {
+                flex-basis: 100%;
+            }
+
+            .copy-link-button,
+            .share-menu-button {
+                flex: 1;
+            }
+
             .section {
                 padding: 16px;
             }
@@ -363,6 +377,12 @@ if ($publicBaseUrl !== '') {
                     id="copy-menu-link"
                     data-copy-url="<?= e($menuUrl) ?>"
                 >Copy link</button>
+                <button
+                    class="share-menu-button"
+                    type="button"
+                    id="share-menu-link"
+                    data-share-title="<?= e($restaurant['name']) ?>"
+                >Share menu</button>
             </div>
 
             <p class="copy-link-status" id="copy-menu-link-status" role="status" aria-live="polite"></p>
@@ -494,6 +514,57 @@ if ($publicBaseUrl !== '') {
             field.focus();
             field.select();
         }
+    });
+})();
+</script>
+
+<script>
+(function () {
+    'use strict';
+
+    const button = document.getElementById('share-menu-link');
+    const copyButton = document.getElementById('copy-menu-link');
+    const status = document.getElementById('copy-menu-link-status');
+
+    if (!button || !copyButton || !status) {
+        return;
+    }
+
+    button.addEventListener('click', async function () {
+        const address = copyButton.getAttribute('data-copy-url') || '';
+        const restaurantName = button.getAttribute('data-share-title') || 'Restaurant';
+
+        if (!address) {
+            status.textContent = 'The menu link is unavailable.';
+            return;
+        }
+
+        const menuUrl = new URL(address, window.location.origin).href;
+        const shareTitle = restaurantName + ' menu';
+        const shareText = 'Take a look at ' + restaurantName + '\'s menu:';
+
+        if (typeof navigator.share === 'function') {
+            try {
+                await navigator.share({
+                    title: shareTitle,
+                    text: shareText,
+                    url: menuUrl
+                });
+
+                status.textContent = 'Menu shared successfully.';
+                return;
+            } catch (error) {
+                if (error && error.name === 'AbortError') {
+                    return;
+                }
+            }
+        }
+
+        const whatsappText = shareText + ' ' + menuUrl;
+        const whatsappUrl = 'https://wa.me/?text=' +
+            encodeURIComponent(whatsappText);
+
+        window.location.assign(whatsappUrl);
     });
 })();
 </script>
