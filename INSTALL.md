@@ -75,6 +75,10 @@ Set the environment to production:
 
 ### Step 6: Prepare writable directories
 
+Create the required directories if they do not already exist:
+
+    mkdir -p storage public/uploads
+
 Ensure PHP can write to:
 
 - `storage/`

@@ -14,12 +14,15 @@ $migrationPath = $root
 $migratePath = $root . '/bin/migrate.php';
 $databaseClassPath = $root . '/app/Core/Database.php';
 $systemCheckPath = $root . '/bin/check.php';
+$installGuidePath = $root . '/INSTALL.md';
+$storageMarkerPath = $root . '/storage/.gitkeep';
 
 $schema = file_get_contents($schemaPath);
 $migration = file_get_contents($migrationPath);
 $migrate = file_get_contents($migratePath);
 $databaseClass = file_get_contents($databaseClassPath);
 $systemCheck = file_get_contents($systemCheckPath);
+$installGuide = file_get_contents($installGuidePath);
 
 $checks = [];
 
@@ -28,6 +31,15 @@ $checks['Migration file is readable'] = $migration !== false;
 $checks['Migration runner is readable'] = $migrate !== false;
 $checks['Database class is readable'] = $databaseClass !== false;
 $checks['System check is readable'] = $systemCheck !== false;
+$checks['Installation guide is readable'] = $installGuide !== false;
+
+$checks['Storage directory is preserved in repository'] =
+    is_file($storageMarkerPath);
+
+if ($installGuide !== false) {
+    $checks['Installation guide creates required directories'] =
+        str_contains($installGuide, 'mkdir -p storage public/uploads');
+}
 
 if (
     $databaseClass !== false &&
