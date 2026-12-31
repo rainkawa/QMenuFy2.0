@@ -1,8 +1,8 @@
-# QMenuFy 2.4.4.6
+# QMenuFy 2.4.4.7
 
-## Release 2.4.4.6
+## Release 2.4.4.7
 
-SEO metadata, canonical URLs, multilingual alternatives and sitemap validation.
+Official email identity, SMTP sender validation and consistent account login links.
 
 
 QMenuFy is a lightweight QR digital menu platform for restaurants.
@@ -43,6 +43,9 @@ See [INSTALL.md](INSTALL.md) for fresh installation, production deployment, data
 - Restaurant manager self-service password changes
 - Restaurant manager self-service account details management
 - WhatsApp and email support
+- Official email identity: QMenuFy <info@qmenufy.com>
+- SMTP sender identity validation
+- Official HTTPS login links in account notifications
 
 ## QR generation
 
@@ -163,6 +166,7 @@ Email: info@qmenufy.com
 - **2.4.4.4** — GitHub Actions CI automation and branch protection guidance.
 - **2.4.4.5** — Official qmenufy.com domain, production application identity and configuration validation.
 - **2.4.4.6** — Canonical metadata, multilingual hreflang, social previews and strict sitemap/robots domain validation.
+- **2.4.4.7** — Official SMTP sender identity, email validation and consistent QMenuFy login links.
 
 ### 2.3.x
 

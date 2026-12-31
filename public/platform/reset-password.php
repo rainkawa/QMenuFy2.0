@@ -148,7 +148,9 @@ try {
                 'Your QMenuFy password was changed',
                 "Hello {$managerAccount['name']},\n\n"
                 . "The password for your QMenuFy account has been reset by the platform administrator.\n"
-                . "If you did not expect this change, contact QMenuFy support immediately."
+                . "Sign in to your account: " . \QMenuFy\Core\SmtpMailer::loginUrl() . "\n\n"
+                . "If you did not expect this change, contact QMenuFy support immediately.\n"
+                . "QMenuFy support: info@qmenufy.com"
             );
         }
     } catch (Throwable $notificationException) {

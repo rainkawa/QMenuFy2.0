@@ -12,10 +12,10 @@ return [
     // tls = STARTTLS, ssl = implicit TLS, none = unencrypted
     'encryption' => 'tls',
 
-    'username' => 'your-email@example.com',
+    'username' => 'info@qmenufy.com',
     'password' => 'YOUR_SMTP_PASSWORD',
 
     // Sender identity
-    'from_email' => 'your-email@example.com',
+    'from_email' => 'info@qmenufy.com',
     'from_name' => 'QMenuFy',
 ];

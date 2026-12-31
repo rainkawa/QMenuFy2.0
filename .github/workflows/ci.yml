@@ -61,6 +61,11 @@ jobs:
       - name: Run SMTP reliability tests
         run: php bin/test-smtp-mailer.php
 
+      - name: Run email identity tests
+        run: |
+          php bin/test-smtp-email.php
+          php bin/test-email-identity.php
+
       - name: Run application configuration tests
         run: php bin/test-app-config.php
 

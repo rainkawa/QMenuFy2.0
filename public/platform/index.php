@@ -163,9 +163,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'Your QMenuFy restaurant account is ready',
                     "Hello {$managerName},\n\n"
                     . "Your restaurant account for {$restaurantName} has been created.\n"
-                    . "Login: " . rtrim((string) (require dirname(__DIR__, 2) . '/config/app.php')['public_base_url'], '/') . "/login.php\n\n"
+                    . "Login: " . \QMenuFy\Core\SmtpMailer::loginUrl() . "\n\n"
                     . "Use the initial password provided to you by the platform administrator.\n"
-                    . "For security, your password is not included in this email."
+                    . "For security, your password is not included in this email.\n\n"
+                    . "QMenuFy support: info@qmenufy.com"
                 );
             } catch (Throwable $notificationException) {
                 error_log(
@@ -269,7 +270,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         'QMenuFy account status updated',
                         "Hello {$notificationManager['name']},\n\n"
                         . "{$statusMessage}\n\n"
-                        . "Restaurant: {$notificationManager['restaurant_name']}"
+                        . "Restaurant: {$notificationManager['restaurant_name']}\n"
+                        . "Sign in: " . \QMenuFy\Core\SmtpMailer::loginUrl() . "\n"
+                        . "QMenuFy support: info@qmenufy.com"
                     );
                 }
             } catch (Throwable $notificationException) {

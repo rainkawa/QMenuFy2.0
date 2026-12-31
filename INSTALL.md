@@ -1,4 +1,4 @@
-# QMenuFy 2.4.4.6 Installation and Update Guide
+# QMenuFy 2.4.4.7 Installation and Update Guide
 
 This document describes fresh installation, production deployment and safe
 updates for QMenuFy.
@@ -291,6 +291,40 @@ public QR links use the official domain and will work after production
 DNS and hosting configuration are completed.
 
 
+## SMTP email configuration
+
+Copy the example configuration:
+
+    cp config/mail.example.php config/mail.php
+
+Edit the private `config/mail.php` file and configure the SMTP provider:
+
+- `enabled` must be set to `true` when SMTP is ready.
+- Set the SMTP host and port supplied by the email provider.
+- Use `tls` for STARTTLS or `ssl` for implicit TLS.
+- Set the SMTP username and password.
+- Keep the sender identity exactly as follows:
+
+      'from_email' => 'info@qmenufy.com',
+      'from_name' => 'QMenuFy',
+
+The SMTP account must be authorized by the provider to send mail as
+`info@qmenufy.com`. The application rejects a different sender address
+or sender name.
+
+Keep `config/mail.php` private. Never commit SMTP credentials.
+
+The platform administrator can send a test message from the SMTP email
+page after signing in. The page does not display the SMTP password.
+
+Account creation, account status and password-change notifications use
+the official HTTPS login address:
+
+    https://qmenufy.com/login.php
+
+The application does not generate password-reset tokens or public
+password-reset links in this release.
+
 ## SMTP reliability verification
 
 Run the local SMTP protocol tests without sending an email:
@@ -317,6 +351,7 @@ It checks:
 
 - PHP syntax for all tracked PHP files.
 - SMTP reliability tests.
+- SMTP email identity tests.
 - Application system checks.
 - Compatibility with PHP 8.1 and PHP 8.5.
 

@@ -83,6 +83,46 @@ final class SmtpMailer
         return self::read($socket, $expected);
     }
 
+    public static function loginUrl(): string
+    {
+        $configPath = dirname(__DIR__, 2) . '/config/app.php';
+
+        if (!is_file($configPath) || !is_readable($configPath)) {
+            throw new RuntimeException('Application URL configuration is unavailable.');
+        }
+
+        $appConfig = require $configPath;
+
+        if (!is_array($appConfig)) {
+            throw new RuntimeException('Application URL configuration is invalid.');
+        }
+
+        $baseUrl = rtrim(
+            trim((string) ($appConfig['public_base_url'] ?? '')),
+            '/'
+        );
+
+        $parts = $baseUrl !== '' ? parse_url($baseUrl) : false;
+
+        if (
+            !is_array($parts) ||
+            strtolower((string) ($parts['scheme'] ?? '')) !== 'https' ||
+            strtolower((string) ($parts['host'] ?? '')) !== 'qmenufy.com' ||
+            isset($parts['user']) ||
+            isset($parts['pass']) ||
+            isset($parts['port']) ||
+            isset($parts['query']) ||
+            isset($parts['fragment']) ||
+            (isset($parts['path']) && $parts['path'] !== '')
+        ) {
+            throw new RuntimeException(
+                'Email links require the official HTTPS QMenuFy domain.'
+            );
+        }
+
+        return 'https://qmenufy.com/login.php';
+    }
+
     public static function send(
         array $config,
         string $recipient,
@@ -96,6 +136,21 @@ final class SmtpMailer
         $password = (string) ($config['password'] ?? '');
         $fromEmail = trim((string) ($config['from_email'] ?? ''));
         $fromName = trim((string) ($config['from_name'] ?? 'QMenuFy'));
+
+        $appConfig = require dirname(__DIR__, 2) . '/config/app.php';
+        $officialSender = is_array($appConfig)
+            ? strtolower(trim((string) ($appConfig['support']['email'] ?? '')))
+            : '';
+
+        if (
+            $officialSender === '' ||
+            strtolower($fromEmail) !== $officialSender ||
+            $fromName !== 'QMenuFy'
+        ) {
+            throw new RuntimeException(
+                'SMTP sender must use the official QMenuFy email identity.'
+            );
+        }
 
         if (
             $host === '' ||

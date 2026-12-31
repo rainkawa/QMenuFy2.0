@@ -99,6 +99,7 @@ $requiredFiles = [
     'System health page' => 'public/platform/health.php',
     'System health test' => 'bin/test-system-health.php',
     'SMTP email test' => 'bin/test-smtp-email.php',
+    'Email identity test' => 'bin/test-email-identity.php',
     'Platform restaurant management' => 'public/platform/edit.php',
     'Platform manager password reset' => 'public/platform/reset-password.php',
     'Platform manager password reset test' => 'bin/test-platform-password-reset.php',

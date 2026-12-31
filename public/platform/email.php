@@ -118,7 +118,12 @@ $csrfToken = Csrf::token();
             · Encryption: <?= smtp_page_e($mailConfig['encryption'] ?? 'Not configured') ?>
         </p>
         <p class="muted">
-            Sender: <?= smtp_page_e($mailConfig['from_email'] ?? 'Not configured') ?>
+            Sender:
+            <?= smtp_page_e($mailConfig['from_name'] ?? 'Not configured') ?>
+            &lt;<?= smtp_page_e($mailConfig['from_email'] ?? 'Not configured') ?>&gt;
+        </p>
+        <p class="muted">
+            Official sender identity: QMenuFy &lt;info@qmenufy.com&gt;
         </p>
 
         <?php if ($success !== null): ?>

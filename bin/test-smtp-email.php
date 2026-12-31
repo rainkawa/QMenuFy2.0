@@ -81,6 +81,24 @@ $checks = [
     'SMTP example supports encryption setting' =>
         str_contains($example, "'encryption' => 'tls'"),
 
+    'SMTP example uses official QMenuFy sender address' =>
+        str_contains($example, "'from_email' => 'info@qmenufy.com'"),
+
+    'SMTP example uses QMenuFy sender name' =>
+        str_contains($example, "'from_name' => 'QMenuFy'"),
+
+    'SMTP mailer enforces official sender email' =>
+        str_contains($mailer, "strtolower(\$fromEmail) !== \$officialSender"),
+
+    'SMTP mailer enforces QMenuFy sender name' =>
+        str_contains($mailer, "\$fromName !== 'QMenuFy'"),
+
+    'SMTP mailer provides official login URL' =>
+        str_contains($mailer, "return 'https://qmenufy.com/login.php';"),
+
+    'SMTP login URL rejects non-official domains' =>
+        str_contains($mailer, "!== 'qmenufy.com'"),
+
     'SMTP credentials are excluded from Git' =>
         str_contains($ignore, '/config/mail.php'),
 
@@ -107,6 +125,15 @@ $checks = [
 
     'Password reset sends security notification' =>
         str_contains($reset, 'Your QMenuFy password was changed'),
+
+    'Password reset notification includes official login URL' =>
+        str_contains($reset, 'SmtpMailer::loginUrl()'),
+
+    'Restaurant creation email includes official login URL' =>
+        str_contains($platform, 'SmtpMailer::loginUrl()'),
+
+    'Restaurant status email includes official login URL' =>
+        str_contains($platform, 'Sign in: '),
 
     'System check registers SMTP mailer' =>
         str_contains($check, "'SMTP mailer' => 'app/Core/SmtpMailer.php'"),
