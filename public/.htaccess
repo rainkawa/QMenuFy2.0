@@ -1,6 +1,12 @@
 Options -Indexes
 RewriteEngine On
 
+# Canonical production URL: HTTPS and non-www.
+RewriteCond %{HTTP_HOST} ^www\.qmenufy\.com$ [NC,OR]
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP_HOST} ^(www\.)?qmenufy\.com$ [NC]
+RewriteRule ^ https://qmenufy.com%{REQUEST_URI} [R=301,L,NE]
+
 # SEO endpoints
 RewriteRule ^sitemap\.xml$ sitemap.php [END]
 RewriteRule ^robots\.txt$ robots.php [END]

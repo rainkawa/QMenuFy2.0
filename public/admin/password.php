@@ -107,7 +107,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $update = $pdo->prepare(
             'UPDATE users
-             SET password_hash = :new_hash
+             SET password_hash = :new_hash,
+                 session_version = session_version + 1
              WHERE id = :user_id
                AND restaurant_id = :restaurant_id
                AND role = "restaurant"
@@ -127,6 +128,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'Password could not be changed. Please sign in again.'
             );
         }
+
+        $_SESSION['user']['session_version'] =
+            (int) ($_SESSION['user']['session_version'] ?? 1) + 1;
 
         session_regenerate_id(true);
         Csrf::regenerate();

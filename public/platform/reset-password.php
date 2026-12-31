@@ -113,7 +113,8 @@ try {
 
     $update = $pdo->prepare(
         'UPDATE users
-         SET password_hash = :password_hash
+         SET password_hash = :password_hash,
+             session_version = session_version + 1
          WHERE id = :manager_id
            AND restaurant_id = :restaurant_id
            AND role = "restaurant"'

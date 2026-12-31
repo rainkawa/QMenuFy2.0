@@ -22,6 +22,14 @@ try {
 
 date_default_timezone_set($timezoneObject->getName());
 
+$isProduction = ($appConfig['environment'] ?? 'production') === 'production';
+
+if ($isProduction) {
+    ini_set('display_errors', '0');
+    ini_set('display_startup_errors', '0');
+    ini_set('log_errors', '1');
+}
+
 $isHttps = isset($_SERVER['HTTPS']) &&
     $_SERVER['HTTPS'] !== '' &&
     strtolower((string) $_SERVER['HTTPS']) !== 'off';
@@ -33,8 +41,14 @@ if (!headers_sent()) {
     header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
     header('X-Permitted-Cross-Domain-Policies: none');
     header(
-        "Content-Security-Policy: frame-ancestors 'none'; "
-        . "object-src 'none'; base-uri 'self'; form-action 'self'"
+        "Content-Security-Policy: default-src 'self'; "
+        . "script-src 'self' 'unsafe-inline'; "
+        . "style-src 'self' 'unsafe-inline'; "
+        . "img-src 'self' data: https:; "
+        . "font-src 'self' data: https:; "
+        . "connect-src 'self'; "
+        . "frame-ancestors 'none'; object-src 'none'; "
+        . "base-uri 'self'; form-action 'self'"
     );
 
     if ($isHttps) {

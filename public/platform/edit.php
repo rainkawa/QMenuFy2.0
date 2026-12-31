@@ -206,7 +206,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'UPDATE users
                  SET name = :name,
                      email = :email,
-                     password_hash = :password_hash
+                     password_hash = :password_hash,
+                     session_version = session_version + 1
                  WHERE id = :id
                    AND restaurant_id = :restaurant_id
                    AND role = "restaurant"'

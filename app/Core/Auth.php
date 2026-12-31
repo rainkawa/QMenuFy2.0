@@ -14,7 +14,7 @@ final class Auth
 
         $statement = $pdo->prepare(
             'SELECT id, restaurant_id, name, email,
-                    password_hash, role, status
+                    password_hash, role, status, session_version
              FROM users
              WHERE email = :email
              LIMIT 1'
@@ -71,6 +71,7 @@ final class Auth
             'name' => $user['name'],
             'email' => $user['email'],
             'role' => $user['role'],
+            'session_version' => (int) $user['session_version'],
         ];
 
         try {
@@ -130,6 +131,7 @@ final class Auth
                     u.name,
                     u.email,
                     u.role,
+                    u.session_version,
                     u.status AS user_status,
                     r.status AS restaurant_status
                  FROM users u
@@ -147,6 +149,9 @@ final class Auth
 
             if (
                 !$user ||
+                !isset($_SESSION['user']['session_version']) ||
+                (int) $_SESSION['user']['session_version'] !==
+                    (int) $user['session_version'] ||
                 $user['user_status'] !== 'active' ||
                 !in_array(
                     $user['role'],
@@ -185,6 +190,7 @@ final class Auth
                 'name' => $user['name'],
                 'email' => $user['email'],
                 'role' => $user['role'],
+                'session_version' => (int) $user['session_version'],
             ];
 
             $_SESSION['last_activity'] = time();

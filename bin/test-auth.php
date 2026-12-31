@@ -2,8 +2,11 @@
 
 declare(strict_types=1);
 
+ob_start();
+
 require dirname(__DIR__) . '/app/bootstrap.php';
 
+use QMenuFy\Core\Auth;
 use QMenuFy\Core\Database;
 
 echo "======================================\n";
@@ -101,7 +104,7 @@ try {
 
     $columnNames = array_column($columns, 'Field');
 
-    foreach (['email', 'password_hash', 'role', 'status', 'last_login_at'] as $column) {
+    foreach (['email', 'password_hash', 'role', 'status', 'last_login_at', 'session_version'] as $column) {
         if (!in_array($column, $columnNames, true)) {
             throw new RuntimeException("Missing users column: " . $column);
         }
@@ -121,6 +124,72 @@ try {
 
     echo "[PASS] Password hashing and verification\n";
     echo "[PASS] Incorrect password rejection\n";
+
+    // Verify that changing session_version invalidates an existing session.
+    $sessionTestUserId = null;
+
+    try {
+        $testEmail = 'qmenufy-session-test-' .
+            bin2hex(random_bytes(8)) . '@example.invalid';
+
+        $insert = $pdo->prepare(
+            'INSERT INTO users
+                (restaurant_id, name, email, password_hash, role, status, session_version)
+             VALUES
+                (NULL, :name, :email, :password_hash, "platform_admin", "active", 1)'
+        );
+
+        $insert->execute([
+            'name' => 'QMenuFy Session Test',
+            'email' => $testEmail,
+            'password_hash' => password_hash(
+                bin2hex(random_bytes(16)),
+                PASSWORD_DEFAULT
+            ),
+        ]);
+
+        $sessionTestUserId = (int) $pdo->lastInsertId();
+
+        $_SESSION = [
+            'user' => [
+                'id' => $sessionTestUserId,
+                'session_version' => 1,
+            ],
+            'last_activity' => time(),
+        ];
+
+        if (!Auth::check()) {
+            throw new RuntimeException(
+                'A valid session was rejected before version change.'
+            );
+        }
+
+        echo "[PASS] Valid session accepted before version change\n";
+
+        $update = $pdo->prepare(
+            'UPDATE users
+             SET session_version = session_version + 1
+             WHERE id = :id'
+        );
+        $update->execute(['id' => $sessionTestUserId]);
+
+        if (Auth::check()) {
+            throw new RuntimeException(
+                'Old session remained valid after session_version changed.'
+            );
+        }
+
+        echo "[PASS] Old session rejected after session_version change\n";
+    } finally {
+        if ($sessionTestUserId !== null) {
+            $delete = $pdo->prepare(
+                'DELETE FROM users WHERE id = :id'
+            );
+            $delete->execute(['id' => $sessionTestUserId]);
+        }
+
+        $_SESSION = [];
+    }
 
     echo "--------------------------------------\n";
     echo "ALL AUTH DATABASE TESTS PASSED\n";
