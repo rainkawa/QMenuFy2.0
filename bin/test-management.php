@@ -24,8 +24,8 @@ $platform = file_get_contents($platformPath);
 $config = file_get_contents($configPath);
 
 $checks = [
-    'Application version is 2.4.4' =>
-        str_contains($config, "'version' => '2.4.4'"),
+    'Application version is 2.4.4.10' =>
+        str_contains($config, "'version' => '2.4.4.10'"),
 
     'Management page exists' =>
         is_file($editPath),
@@ -199,8 +199,8 @@ $checks['Dashboard links to password page'] =
         '/admin/password.php'
     );
 
-$checks['Application version is 2.4.4'] =
-    str_contains($config, "'version' => '2.4.4'");
+$checks['Application version is 2.4.4.10'] =
+    str_contains($config, "'version' => '2.4.4.10'");
 
 
 $accountPath = $root . '/public/admin/account.php';
@@ -268,8 +268,8 @@ $checks['Dashboard links to account management'] =
 $checks['System check includes account management page'] =
     str_contains($systemCheck, "'Restaurant account management' => 'public/admin/account.php'");
 
-$checks['Application version is 2.4.4'] =
-    str_contains($config, "'version' => '2.4.4'");
+$checks['Application version is 2.4.4.10'] =
+    str_contains($config, "'version' => '2.4.4.10'");
 
 $failed = false;
 

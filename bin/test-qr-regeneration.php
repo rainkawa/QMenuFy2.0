@@ -35,6 +35,25 @@ $checks = [
     'Symbolic link QR targets are rejected' =>
         str_contains($endpoint, 'is_link($target)'),
 
+    'QR service rejects symbolic link directories' =>
+        str_contains($service, 'is_link($cursor)') &&
+        str_contains($service, 'is_link($directory)'),
+
+    'QR service verifies project storage boundary' =>
+        str_contains($service, 'realpath(dirname(__DIR__, 2))') &&
+        str_contains($service, 'str_starts_with($directoryReal'),
+
+    'Restaurant QR download rejects symbolic links' =>
+        str_contains($download, 'is_link($qrDirectory)') &&
+        str_contains($download, 'is_link($file)'),
+
+    'Restaurant QR download verifies canonical path' =>
+        str_contains($download, 'realpath($qrDirectory)') &&
+        str_contains($download, '$fileReal !== $expectedFile'),
+
+    'Restaurant QR download verifies PNG signature' =>
+        str_contains($download, '$signature !== "\\x89PNG\\r\\n\\x1a\\n"'),
+
     'Existing QR cannot be overwritten by generate action' =>
         str_contains($endpoint, "\$qrAction === 'generate' && \$qrExists"),
 

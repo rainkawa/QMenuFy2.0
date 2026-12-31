@@ -23,7 +23,7 @@ $checks = [
     'Application name is QMenuFy' =>
         ($config['name'] ?? null) === 'QMenuFy',
 
-    'Application version is 2.4.4.5' =>
+    'Application version is 2.4.4.10' =>
         ($config['version'] ?? null) === '2.4.4.10',
 
     'Official public URL is HTTPS qmenufy.com' =>

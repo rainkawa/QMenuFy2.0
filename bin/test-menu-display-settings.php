@@ -15,8 +15,8 @@ $schema = file_get_contents($root . '/database/schema.sql');
 $migration = file_get_contents($root . '/database/migrate-2.2.3.sql');
 
 $checks = [
-    'Application version is 2.4.4' =>
-        str_contains($config, "'version' => '2.4.4'"),
+    'Application version is 2.4.4.10' =>
+        str_contains($config, "'version' => '2.4.4.10'"),
 
     'Currency column exists' =>
         str_contains($schema, 'currency_code CHAR(3)'),

@@ -13,8 +13,8 @@ $config = file_get_contents($root . '/config/app.php');
 $schema = file_get_contents($root . '/database/schema.sql');
 
 $checks = [
-    'Application version is 2.4.4' =>
-        str_contains($config, "'version' => '2.4.4'"),
+    'Application version is 2.4.4.10' =>
+        str_contains($config, "'version' => '2.4.4.10'"),
     'Restaurant search remains available' =>
         str_contains($page, 'id="restaurant-search"'),
     'Restaurant status filter remains available' =>

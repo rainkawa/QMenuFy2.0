@@ -23,8 +23,8 @@ $config = file_get_contents($configPath);
 $systemCheck = file_get_contents($checkPath);
 
 $checks = [
-    'Application version is 2.4.4.5' =>
-        str_contains($config, "'version' => '2.4.4.5'"),
+    'Application version is 2.4.4.10' =>
+        str_contains($config, "'version' => '2.4.4.10'"),
 
     'Dashboard loads public base URL configuration' =>
         str_contains($dashboard, "['public_base_url']"),

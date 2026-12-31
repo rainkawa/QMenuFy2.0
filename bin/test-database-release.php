@@ -32,8 +32,8 @@ $backup = $read('bin/backup-database.php');
 $restore = $read('bin/restore-database.php');
 $migrationGuide = $read('database/migrations/README.md');
 
-$checks['Application version is 2.4.4.9'] =
-    str_contains($config, "'version' => '2.4.4.9'");
+$checks['Application version is 2.4.4.10'] =
+    str_contains($config, "'version' => '2.4.4.10'");
 
 $expectedTables = [
     'restaurants',

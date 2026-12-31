@@ -41,8 +41,8 @@ $checks['QR uses PublicUrl helper'] =
 $checks['Apache rewrite routes restaurant slug'] =
     str_contains($rewrite, 'menu.php?slug=$1');
 
-$checks['Version is 2.2.5'] =
-    str_contains($config, "'version' => '2.4.4'");
+$checks['Version is 2.4.4.10'] =
+    str_contains($config, "'version' => '2.4.4.10'");
 
 $failed = false;
 

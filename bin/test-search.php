@@ -24,8 +24,8 @@ $category = file_get_contents($categoryPath);
 $config = file_get_contents($configPath);
 
 $checks = [
-    'Application version is 2.4.4' =>
-        str_contains($config, "'version' => '2.4.4'"),
+    'Application version is 2.4.4.10' =>
+        str_contains($config, "'version' => '2.4.4.10'"),
 
     'Product search input exists' =>
         str_contains($product, 'id="product-search"'),

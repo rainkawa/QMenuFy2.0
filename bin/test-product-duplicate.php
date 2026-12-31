@@ -26,8 +26,8 @@ $config = file_get_contents($configPath);
 $systemCheck = file_get_contents($checkPath);
 
 $checks = [
-    'Application version is 2.4.4' =>
-        str_contains($config, "'version' => '2.4.4'"),
+    'Application version is 2.4.4.10' =>
+        str_contains($config, "'version' => '2.4.4.10'"),
 
     'Duplicate action is handled' =>
         str_contains($products, "\$action === 'duplicate'"),

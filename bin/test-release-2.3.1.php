@@ -39,7 +39,7 @@ $platform = readFileContent('public/platform/index.php');
 $readme = readFileContent('README.md');
 
 check(
-    'Application version is 2.4.4',
+    'Application version is 2.4.4.10',
     ($app['version'] ?? null) === '2.4.4.10'
 );
 
@@ -156,7 +156,7 @@ check(
 );
 
 check(
-    'README identifies version 2.4.4',
+    'README identifies version 2.4.4.10',
     str_contains($readme, '# QMenuFy 2.4.4.10')
 );
 

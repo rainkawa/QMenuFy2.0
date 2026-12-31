@@ -20,13 +20,50 @@ if (!$user || empty($user['restaurant_id'])) {
 
 $restaurantId = (int) $user['restaurant_id'];
 
-$file = dirname(__DIR__) .
-    '/uploads/qr/restaurant-' . $restaurantId . '.png';
+$publicRoot = dirname(__DIR__);
+$uploadsRoot = $publicRoot . '/uploads';
+$qrDirectory = $uploadsRoot . '/qr';
+$file = $qrDirectory . '/restaurant-' . $restaurantId . '.png';
 
-if (!is_file($file)) {
+if (
+    is_link($publicRoot) ||
+    is_link($uploadsRoot) ||
+    is_link($qrDirectory) ||
+    is_link($file)
+) {
+    http_response_code(404);
+    exit('QR code is unavailable.');
+}
+
+$publicReal = realpath($publicRoot);
+$uploadsReal = realpath($uploadsRoot);
+$qrReal = realpath($qrDirectory);
+$fileReal = realpath($file);
+$expectedFile = $qrReal === false
+    ? false
+    : $qrReal . '/restaurant-' . $restaurantId . '.png';
+
+if (
+    $publicReal === false ||
+    $uploadsReal !== $publicReal . '/uploads' ||
+    $qrReal !== $uploadsReal . '/qr' ||
+    $fileReal === false ||
+    $fileReal !== $expectedFile ||
+    !is_file($fileReal) ||
+    !is_readable($fileReal)
+) {
     http_response_code(404);
     exit('QR code has not been created by the platform administrator yet.');
 }
+
+$signature = file_get_contents($fileReal, false, null, 0, 8);
+
+if ($signature !== "\x89PNG\r\n\x1a\n") {
+    http_response_code(404);
+    exit('QR code file is invalid.');
+}
+
+$file = $fileReal;
 
 header('Content-Type: image/png');
 header('Content-Disposition: attachment; filename="qmenufy-qr-1200px-' . $restaurantId . '.png"');

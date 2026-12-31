@@ -43,8 +43,8 @@ foreach ($files as $name => $path) {
 }
 
 $checks = [
-    'Release version is 2.4.4.8' =>
-        str_contains($sources['config'], "'version' => '2.4.4.8'"),
+    'Release version is 2.4.4.10' =>
+        str_contains($sources['config'], "'version' => '2.4.4.10'"),
 
     'Content Security Policy is configured' =>
         str_contains($sources['bootstrap'], 'Content-Security-Policy:'),

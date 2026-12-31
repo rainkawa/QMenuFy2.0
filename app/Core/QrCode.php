@@ -155,9 +155,49 @@ final class QrCode
             $chunk('IEND', '');
 
         $directory = dirname($targetPath);
+        $projectRoot = realpath(dirname(__DIR__, 2));
+        $directoryReal = realpath($directory);
 
-        if (!is_dir($directory)) {
-            throw new RuntimeException('QR storage directory is missing.');
+        if (
+            $projectRoot === false ||
+            $directoryReal === false ||
+            !is_dir($directory) ||
+            is_link($directory)
+        ) {
+            throw new RuntimeException('QR storage directory is unsafe.');
+        }
+
+        $projectPrefix = rtrim(
+            $projectRoot,
+            DIRECTORY_SEPARATOR
+        ) . DIRECTORY_SEPARATOR;
+
+        if (!str_starts_with($directoryReal, $projectPrefix)) {
+            throw new RuntimeException(
+                'QR storage directory is outside the project.'
+            );
+        }
+
+        $cursor = $directory;
+
+        while ($cursor !== dirname($cursor)) {
+            if (is_link($cursor)) {
+                throw new RuntimeException(
+                    'QR storage path contains a symbolic link.'
+                );
+            }
+
+            if ($cursor === $projectRoot) {
+                break;
+            }
+
+            $cursor = dirname($cursor);
+        }
+
+        if ($cursor !== $projectRoot) {
+            throw new RuntimeException(
+                'QR storage path is not rooted in the project.'
+            );
         }
 
         if (is_link($targetPath)) {
