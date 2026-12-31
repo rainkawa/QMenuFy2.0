@@ -1,8 +1,8 @@
-# QMenuFy 2.4.4.7
+# QMenuFy 2.4.4.8
 
-## Release 2.4.4.7
+## Release 2.4.4.8
 
-Official email identity, SMTP sender validation and consistent account login links.
+Security hardening, HTTP security headers, session protection and upload security verification.
 
 
 QMenuFy is a lightweight QR digital menu platform for restaurants.

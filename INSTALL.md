@@ -1,4 +1,4 @@
-# QMenuFy 2.4.4.7 Installation and Update Guide
+# QMenuFy 2.4.4.8 Installation and Update Guide
 
 This document describes fresh installation, production deployment and safe
 updates for QMenuFy.
@@ -247,7 +247,43 @@ Apache reads the project's `.htaccess` rules when `AllowOverride` is
 configured appropriately. Nginx does not read `.htaccess`; configure
 equivalent routing and access restrictions in the Nginx server block.
 
-## 6. Troubleshooting
+## 6. Security verification
+
+Run the security checks from the project root:
+
+    php bin/test-security.php
+    php bin/test-security-hardening.php
+    php bin/test-upload-storage.php
+    php bin/test-security-final.php
+
+The application applies these protections:
+
+- Strict, cookie-only PHP sessions.
+- HttpOnly and SameSite session cookies.
+- Secure session cookies when HTTPS is active.
+- Session ID regeneration after successful login.
+- Session inactivity timeout and database-backed account status checks.
+- Cryptographically random CSRF tokens with constant-time verification.
+- Role checks for platform and restaurant administration.
+- Login attempt rate limiting.
+- HTTP security headers, including Content Security Policy restrictions.
+- HTTPS-only HSTS response headers.
+- MIME validation, size limits and randomized filenames for image uploads.
+- Symbolic-link and canonical-path checks for upload storage.
+- Apache restrictions against executable files inside uploads.
+
+The production web document root must point to `public/`.
+Do not expose configuration files, database backups or the project root.
+
+The included `.htaccess` upload restrictions apply to Apache.
+For Nginx, configure equivalent restrictions in the server configuration;
+Nginx does not read `.htaccess` files.
+
+These automated checks verify application source and configuration.
+They do not replace a production penetration test, HTTPS inspection,
+server permission review or a properly configured Nginx/Apache deployment.
+
+## 7. Troubleshooting
 
 ### Database connection fails
 

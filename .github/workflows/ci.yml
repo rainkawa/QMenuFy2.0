@@ -66,6 +66,13 @@ jobs:
           php bin/test-smtp-email.php
           php bin/test-email-identity.php
 
+      - name: Run security tests
+        run: |
+          php bin/test-security.php
+          php bin/test-security-hardening.php
+          php bin/test-upload-storage.php
+          php bin/test-security-final.php
+
       - name: Run application configuration tests
         run: php bin/test-app-config.php
 

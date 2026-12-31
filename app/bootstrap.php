@@ -31,6 +31,11 @@ if (!headers_sent()) {
     header('X-Frame-Options: DENY');
     header('Referrer-Policy: strict-origin-when-cross-origin');
     header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+    header('X-Permitted-Cross-Domain-Policies: none');
+    header(
+        "Content-Security-Policy: frame-ancestors 'none'; "
+        . "object-src 'none'; base-uri 'self'; form-action 'self'"
+    );
 
     if ($isHttps) {
         header('Strict-Transport-Security: max-age=31536000');
