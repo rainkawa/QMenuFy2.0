@@ -50,8 +50,8 @@ function check(string $name, bool $result): void
     }
 }
 
-check('Application version is 2.3.12',
-    str_contains($configCode, "'version' => '2.3.12'"));
+check('Application version is 2.4.4',
+    str_contains($configCode, "'version' => '2.4.4'"));
 
 check('Local QR encoder library exists', is_file($library));
 check('QR encoder license exists', is_file($license));

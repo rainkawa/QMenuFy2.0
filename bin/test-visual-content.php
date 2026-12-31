@@ -91,7 +91,7 @@ $add(
 $add(
     'Application version remains unchanged during 2.4.3',
     is_array($config) &&
-    ($config['version'] ?? null) === '2.3.12'
+    ($config['version'] ?? null) === '2.4.4'
 );
 
 $footerFiles = [

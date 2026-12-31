@@ -39,13 +39,13 @@ $platform = readFileContent('public/platform/index.php');
 $readme = readFileContent('README.md');
 
 check(
-    'Application version is 2.3.12',
-    ($app['version'] ?? null) === '2.3.12'
+    'Application version is 2.4.4',
+    ($app['version'] ?? null) === '2.4.4'
 );
 
 check(
     'Homepage fallback version is current',
-    str_contains($home, "?? '2.3.12'")
+    str_contains($home, "?? '2.4.4'")
 );
 
 check(
@@ -156,8 +156,8 @@ check(
 );
 
 check(
-    'README identifies version 2.3.12',
-    str_contains($readme, '# QMenuFy 2.3.12')
+    'README identifies version 2.4.4',
+    str_contains($readme, '# QMenuFy 2.4.4')
 );
 
 check(

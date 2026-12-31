@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 return [
     'name' => 'QMenuFy',
-    'version' => '2.3.12',
+    'version' => '2.4.4',
     'public_base_url' => '',
     'environment' => 'development',
     'timezone' => 'Europe/Belgrade',

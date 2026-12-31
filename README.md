@@ -1,4 +1,9 @@
-# QMenuFy 2.3.12
+# QMenuFy 2.4.4
+
+## Release 2.4.4
+
+Final testing, release validation and deployment preparation.
+
 
 QMenuFy is a lightweight QR digital menu platform for restaurants.
 

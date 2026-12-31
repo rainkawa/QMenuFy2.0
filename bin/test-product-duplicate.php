@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 echo "========================================\n";
-echo " QMenuFy 2.3.12 PRODUCT DUPLICATION TEST\n";
+echo " QMenuFy 2.4.4 PRODUCT DUPLICATION TEST\n";
 echo "========================================\n";
 
 $root = dirname(__DIR__);
@@ -26,8 +26,8 @@ $config = file_get_contents($configPath);
 $systemCheck = file_get_contents($checkPath);
 
 $checks = [
-    'Application version is 2.3.12' =>
-        str_contains($config, "'version' => '2.3.12'"),
+    'Application version is 2.4.4' =>
+        str_contains($config, "'version' => '2.4.4'"),
 
     'Duplicate action is handled' =>
         str_contains($products, "\$action === 'duplicate'"),
