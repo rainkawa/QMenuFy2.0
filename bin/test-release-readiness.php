@@ -90,18 +90,26 @@ $checks = [
     'CI retains PHP 8.5 compatibility' =>
         str_contains($ci, "'8.5'"),
 
-    'CI runs application configuration test' =>
-        str_contains($ci, 'php bin/test-app-config.php'),
+    'CI automatically discovers PHP test files' =>
+        str_contains($ci, "find bin -maxdepth 1 -type f -name 'test-*.php'"),
 
-    'CI runs database release tests' =>
-        str_contains($ci, 'php bin/test-database-install.php') &&
-        str_contains($ci, 'php bin/test-database-release.php'),
+    'CI executes discovered PHP test files' =>
+        str_contains($ci, 'php "$test_file"'),
 
-    'CI runs security tests' =>
-        str_contains($ci, 'php bin/test-security-final.php'),
+    'CI includes application configuration test' =>
+        is_file($root . '/bin/test-app-config.php'),
 
-    'CI runs final release readiness test' =>
-        str_contains($ci, 'php bin/test-release-readiness.php'),
+    'CI includes database installation test' =>
+        is_file($root . '/bin/test-database-install.php'),
+
+    'CI includes database release test' =>
+        is_file($root . '/bin/test-database-release.php'),
+
+    'CI includes final security test' =>
+        is_file($root . '/bin/test-security-final.php'),
+
+    'CI includes final release readiness test' =>
+        is_file($root . '/bin/test-release-readiness.php'),
 
     'System check registers final release readiness test' =>
         str_contains($check, "'Release readiness test' => 'bin/test-release-readiness.php'"),
