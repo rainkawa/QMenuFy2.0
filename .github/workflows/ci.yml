@@ -1,0 +1,67 @@
+name: QMenuFy CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qmenufy-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: PHP ${{ matrix.php-version }} checks
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version:
+          - '8.1'
+          - '8.5'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php-version }}
+          extensions: pdo_mysql, fileinfo, mbstring, zlib
+          coverage: none
+
+      - name: Verify PHP version
+        run: php --version
+
+      - name: Lint all tracked PHP files
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mapfile -d '' php_files < <(git ls-files -z -- '*.php')
+
+          if ((${#php_files[@]} == 0)); then
+            echo "::error::No tracked PHP files found."
+            exit 1
+          fi
+
+          for file in "${php_files[@]}"; do
+            php -l "$file"
+          done
+
+      - name: Run SMTP reliability tests
+        run: php bin/test-smtp-mailer.php
+
+      - name: Run system checks
+        run: |
+          mkdir -p storage public/uploads
+          php bin/check.php

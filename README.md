@@ -151,6 +151,7 @@ Email: info@qmenufy.com
 - **2.4.4.1** — Documentation consistency and release history corrections.
 - **2.4.4.2** — Enforce user role and restaurant relationships at database level.
 - **2.4.4.3** — SMTP response validation, reliable socket writes and email header protection.
+- **2.4.4.4** — GitHub Actions CI automation and branch protection guidance.
 
 ### 2.3.x
 

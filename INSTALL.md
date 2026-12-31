@@ -1,4 +1,4 @@
-# QMenuFy 2.4.4.3 Installation and Update Guide
+# QMenuFy 2.4.4.4 Installation and Update Guide
 
 This document describes fresh installation, production deployment and safe
 updates for QMenuFy.
@@ -286,3 +286,31 @@ socket write completion, connection timeouts and final message acceptance.
 TLS certificate and hostname verification remain enabled.
 
 Keep `config/mail.php` private. Never commit SMTP credentials.
+
+
+## GitHub Actions CI
+
+The repository includes an automated GitHub Actions workflow:
+
+    .github/workflows/ci.yml
+
+The workflow runs on pushes and pull requests targeting `main`, and can
+also be started manually from the GitHub Actions tab.
+
+It checks:
+
+- PHP syntax for all tracked PHP files.
+- SMTP reliability tests.
+- Application system checks.
+- Compatibility with PHP 8.1 and PHP 8.5.
+
+The CI environment does not contain production database credentials.
+Database connection checks are therefore not production integration tests.
+
+## Branch protection
+
+See:
+
+    .github/BRANCH_PROTECTION.md
+
+Branch protection must be enabled separately in GitHub repository settings.
