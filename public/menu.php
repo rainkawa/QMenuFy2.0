@@ -566,20 +566,21 @@ $totalProducts = count($products);
 
     <style>
 
-/* QMenuFy public menu - warm minimal redesign */
 :root {
     color-scheme: light;
-    --menu-bg: #f8f6f0;
-    --menu-surface: #fffefa;
-    --menu-text: #292b24;
-    --menu-muted: #858477;
-    --menu-line: #e9e5d9;
-    --menu-accent: #66745a;
-    --menu-accent-dark: #48563e;
-    --menu-soft: #eeeee5;
+    --bg: #f6f4ee;
+    --surface: #fffefa;
+    --surface-soft: #eeece4;
+    --ink: #242a24;
+    --muted: #777b70;
+    --line: #e7e4da;
+    --green: #294b3b;
+    --green-dark: #1e392d;
+    --green-soft: #e7eee8;
+    --gold: #b18b51;
     font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    background: var(--menu-bg);
-    color: var(--menu-text);
+    background: var(--bg);
+    color: var(--ink);
     -webkit-font-smoothing: antialiased;
 }
 
@@ -587,14 +588,14 @@ $totalProducts = count($products);
 
 html {
     scroll-behavior: smooth;
-    scroll-padding-top: 105px;
+    scroll-padding-top: 145px;
 }
 
 body {
     margin: 0;
     min-height: 100vh;
-    background: var(--menu-bg);
-    color: var(--menu-text);
+    background: var(--bg);
+    color: var(--ink);
 }
 
 body, button, input { font-family: inherit; }
@@ -604,164 +605,128 @@ a { color: inherit; }
 .container {
     width: min(100% - 36px, 760px);
     margin: 0 auto;
-    padding: 22px 0 45px;
+    padding: 18px 0 35px;
 }
 
 .top {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 14px;
-    padding: 0 0 17px;
-    margin-bottom: 30px;
-    border-bottom: 1px solid var(--menu-line);
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 45px;
+    margin-bottom: 17px;
 }
 
 .brand {
     min-width: 0;
-    color: var(--menu-text);
+    color: var(--ink);
     font-size: 14px;
-    font-weight: 750;
-    letter-spacing: -.2px;
+    font-weight: 800;
+    letter-spacing: -.35px;
     overflow-wrap: anywhere;
 }
 
 .languages {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 3px;
+    flex-shrink: 0;
 }
 
 .languages a {
     display: inline-flex;
-    justify-content: center;
     align-items: center;
+    justify-content: center;
     min-width: 34px;
     height: 32px;
-    padding: 0 8px;
-    border-radius: 8px;
-    color: var(--menu-muted);
-    background: transparent;
-    font-size: 11px;
-    font-weight: 700;
+    padding: 0 7px;
+    border-radius: 7px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 750;
     text-decoration: none;
 }
 
 .languages a.selected {
+    background: var(--green);
     color: #fff;
-    background: var(--menu-accent-dark);
 }
 
 .hero {
-    padding: 20px 0 28px;
-    text-align: center;
-    background: transparent;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 205px;
+    padding: 27px 24px;
+    margin-bottom: 28px;
+    border-radius: 17px;
+    background: var(--green);
+    color: #fff;
+}
+
+.hero::after {
+    position: absolute;
+    right: -65px;
+    bottom: -115px;
+    width: 250px;
+    height: 250px;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 50%;
+    content: "";
+    pointer-events: none;
+}
+
+.hero::before {
+    position: absolute;
+    right: -15px;
+    bottom: -95px;
+    width: 180px;
+    height: 180px;
+    border: 1px solid rgba(255,255,255,.10);
+    border-radius: 50%;
+    content: "";
+    pointer-events: none;
 }
 
 .restaurant-logo {
-    display: block;
-    width: 78px;
-    height: 78px;
-    margin: 0 auto 17px;
-    border-radius: 18px;
+    width: 58px;
+    height: 58px;
+    margin: 0 0 17px;
+    border: 2px solid rgba(255,255,255,.35);
+    border-radius: 13px;
     object-fit: cover;
-    background: var(--menu-soft);
+    background: rgba(255,255,255,.12);
 }
 
 .hero h1 {
+    position: relative;
+    z-index: 1;
+    max-width: 100%;
     margin: 0;
-    color: var(--menu-text);
-    font-size: clamp(28px, 7vw, 39px);
-    line-height: 1.16;
-    font-weight: 780;
-    letter-spacing: -1.3px;
+    color: #fff;
+    font-size: clamp(27px, 7vw, 38px);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -1.1px;
     overflow-wrap: anywhere;
 }
 
 .hero p {
-    max-width: 520px;
-    margin: 11px auto 0;
-    color: var(--menu-muted);
-    font-size: 14px;
-    line-height: 1.7;
+    position: relative;
+    z-index: 1;
+    max-width: 500px;
+    margin: 10px 0 0;
+    color: rgba(255,255,255,.78);
+    font-size: 13px;
+    line-height: 1.65;
 }
 
 .hero .address {
-    margin-top: 8px;
-    font-size: 12px;
-}
-
-.featured-section {
-    margin: 15px 0 30px;
-}
-
-.featured-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 13px;
-}
-
-.featured-heading h2 {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 750;
-    letter-spacing: -.4px;
-}
-
-.featured-heading > span {
-    color: #b18a43;
-    font-size: 18px;
-}
-
-.featured-track {
-    display: flex;
-    gap: 12px;
-    overflow-x: auto;
-    padding: 2px 1px 12px;
-    scrollbar-width: thin;
-    scrollbar-color: #d8d2c4 transparent;
-    -webkit-overflow-scrolling: touch;
-}
-
-.featured-card {
-    flex: 0 0 155px;
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-    min-width: 0;
-    padding: 9px;
-    border: 1px solid var(--menu-line);
-    border-radius: 13px;
-    background: var(--menu-surface);
-    text-decoration: none;
-    transition: transform .18s, border-color .18s;
-}
-
-.featured-card:active { transform: scale(.98); }
-
-.featured-card img {
-    width: 100%;
-    height: 105px;
-    border-radius: 8px;
-    object-fit: cover;
-    background: var(--menu-soft);
-}
-
-.featured-card-name {
-    overflow: hidden;
-    color: var(--menu-text);
-    font-size: 12px;
-    font-weight: 700;
-    line-height: 1.4;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.featured-card strong {
-    color: var(--menu-accent-dark);
-    font-size: 12px;
-    font-weight: 800;
+    margin-top: 9px;
+    color: rgba(255,255,255,.65);
+    font-size: 11px;
 }
 
 .menu-heading {
@@ -769,65 +734,71 @@ a { color: inherit; }
     align-items: baseline;
     justify-content: space-between;
     gap: 12px;
-    margin: 25px 0 15px;
+    margin: 0 0 14px;
 }
 
 .menu-heading h2 {
     margin: 0;
-    font-size: 25px;
-    font-weight: 780;
-    letter-spacing: -.8px;
+    color: var(--ink);
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: -.9px;
 }
 
 .product-count {
-    color: var(--menu-muted);
+    color: var(--muted);
     font-size: 11px;
+    white-space: nowrap;
 }
 
 .search-box {
     position: relative;
-    margin: 0 0 18px;
+    margin-bottom: 14px;
 }
 
 .search-box input {
     width: 100%;
-    height: 48px;
-    padding: 0 42px 0 15px;
-    border: 1px solid var(--menu-line);
+    height: 49px;
+    padding: 0 45px 0 16px;
+    border: 1px solid var(--line);
     border-radius: 11px;
     outline: none;
-    background: var(--menu-surface);
-    color: var(--menu-text);
+    background: var(--surface);
+    color: var(--ink);
     font-size: 13px;
+    transition: border-color .18s, box-shadow .18s;
 }
 
+.search-box input::placeholder { color: #999b91; }
+
 .search-box input:focus {
-    border-color: var(--menu-accent);
-    box-shadow: 0 0 0 3px rgba(102,116,90,.10);
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(41,75,59,.09);
 }
 
 .search-icon {
     position: absolute;
     top: 50%;
-    right: 15px;
+    right: 16px;
     transform: translateY(-50%);
-    color: var(--menu-muted);
-    font-size: 20px;
+    color: var(--muted);
+    font-size: 21px;
     pointer-events: none;
 }
 
 .category-nav {
     position: sticky;
     top: 0;
-    z-index: 10;
+    z-index: 20;
     display: flex;
-    gap: 8px;
+    gap: 7px;
     overflow-x: auto;
-    margin: 0 -18px 25px;
+    margin: 0 -18px 23px;
     padding: 12px 18px;
-    border-top: 1px solid var(--menu-line);
-    border-bottom: 1px solid var(--menu-line);
-    background: rgba(248,246,240,.97);
+    border-top: 1px solid rgba(231,228,218,.9);
+    border-bottom: 1px solid rgba(231,228,218,.9);
+    background: rgba(246,244,238,.96);
+    backdrop-filter: blur(12px);
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
 }
@@ -836,43 +807,53 @@ a { color: inherit; }
 
 .category-nav a {
     flex: 0 0 auto;
-    padding: 9px 14px;
-    border: 1px solid transparent;
-    border-radius: 20px;
-    background: #eeece3;
-    color: #68695e;
-    font-size: 12px;
-    font-weight: 650;
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 15px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    color: #62685f;
+    font-size: 11px;
+    font-weight: 700;
     text-decoration: none;
     white-space: nowrap;
-    transition: background .18s, color .18s;
+    transition: background .18s, color .18s, border-color .18s;
 }
 
 .category-nav a.active {
-    border-color: var(--menu-accent-dark);
-    background: var(--menu-accent-dark);
+    border-color: var(--green);
+    background: var(--green);
     color: #fff;
 }
 
 .category-section {
-    margin: 0 0 30px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    scroll-margin-top: 100px;
+    margin: 0 0 29px;
+    scroll-margin-top: 112px;
 }
 
 .section-title {
-    margin: 0 0 8px;
-    color: var(--menu-text);
-    font-size: 20px;
-    font-weight: 760;
-    letter-spacing: -.5px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 13px;
+    color: var(--ink);
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -.45px;
+}
+
+.section-title::after {
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+    content: "";
 }
 
 .category-description {
-    margin: 0 0 13px;
-    color: var(--menu-muted);
+    margin: -5px 0 13px;
+    color: var(--muted);
     font-size: 12px;
     line-height: 1.6;
 }
@@ -880,29 +861,34 @@ a { color: inherit; }
 .product-list {
     display: flex;
     flex-direction: column;
-    gap: 0;
+    gap: 10px;
 }
 
 .product-card {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 82px;
+    grid-template-columns: minmax(0, 1fr) 88px;
     align-items: center;
-    gap: 10px 13px;
-    min-height: 88px;
-    padding: 13px 12px;
-    margin-bottom: 9px;
-    border: 1px solid var(--menu-line);
+    gap: 8px 13px;
+    min-height: 100px;
+    padding: 12px;
+    border: 1px solid var(--line);
     border-radius: 12px;
-    background: var(--menu-surface);
-    box-shadow: 0 2px 8px rgba(45,43,32,.025);
+    background: var(--surface);
+    box-shadow: 0 2px 7px rgba(32,39,31,.025);
     cursor: pointer;
     text-align: left;
+    transition: border-color .18s, transform .18s;
+}
+
+.product-card:active {
+    transform: scale(.99);
+    border-color: #c9d3c9;
 }
 
 .product-card[hidden] { display: none !important; }
 
 .product-card:focus-visible {
-    outline: 2px solid var(--menu-accent);
+    outline: 2px solid var(--green);
     outline-offset: 3px;
 }
 
@@ -914,77 +900,78 @@ a { color: inherit; }
 
 .product-info h3 {
     margin: 0;
-    color: var(--menu-text);
+    color: var(--ink);
     font-size: 14px;
-    font-weight: 730;
+    font-weight: 750;
     line-height: 1.4;
+    overflow-wrap: anywhere;
 }
 
 .product-info p {
     display: -webkit-box;
     overflow: hidden;
     margin: 5px 0 0;
-    color: var(--menu-muted);
+    color: var(--muted);
     font-size: 11px;
-    line-height: 1.5;
+    line-height: 1.55;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
 }
 
 .product-image {
     grid-column: 2;
-    grid-row: 1;
-    width: 82px;
-    height: 72px;
+    grid-row: 1 / span 2;
+    width: 88px;
+    height: 82px;
     border-radius: 9px;
     object-fit: cover;
-    background: var(--menu-soft);
+    background: var(--surface-soft);
 }
 
-.product-card:has(.product-image) {
-    grid-template-columns: minmax(0, 1fr) 82px;
-}
-
-.product-card:has(.product-image) .price {
-    display: block;
-    grid-column: 1;
-    grid-row: 2;
-}
-
-.product-card:not(:has(.product-image)) {
+.product-card:not(.has-image) {
     grid-template-columns: minmax(0, 1fr) auto;
 }
 
-.product-card:not(:has(.product-image)) .price {
-    grid-column: 2;
-    grid-row: 1;
+.price {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: end;
+    margin-top: 3px;
+    color: var(--green);
+    font-size: 14px;
+    font-weight: 850;
+    letter-spacing: -.2px;
+    white-space: nowrap;
 }
 
-.price {
-    color: var(--menu-accent-dark);
-    font-size: 13px;
-    font-weight: 800;
-    white-space: nowrap;
+.product-card:not(.has-image) .price {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    margin: 0 0 0 8px;
 }
 
 .featured-badge {
     display: inline-flex;
-    margin: 0 0 5px;
-    color: #9a783b;
-    font-size: 10px;
-    font-weight: 750;
+    align-items: center;
+    margin-bottom: 5px;
+    color: #9a7741;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .2px;
+    text-transform: uppercase;
 }
 
 .empty, .category-empty {
     padding: 20px 0;
-    color: var(--menu-muted);
+    color: var(--muted);
     font-size: 13px;
 }
 
 .search-empty {
     display: none;
     padding: 25px 0;
-    color: var(--menu-muted);
+    color: var(--muted);
     text-align: center;
     font-size: 13px;
 }
@@ -994,54 +981,54 @@ a { color: inherit; }
     max-height: min(84vh, 760px);
     padding: 0;
     overflow: auto;
-    border: 1px solid var(--menu-line);
+    border: 1px solid var(--line);
     border-radius: 17px;
-    background: var(--menu-surface);
-    color: var(--menu-text);
-    box-shadow: 0 18px 65px rgba(0,0,0,.18);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 18px 65px rgba(0,0,0,.2);
 }
 
 .product-dialog::backdrop {
-    background: rgba(35,34,28,.48);
+    background: rgba(25,35,28,.58);
     backdrop-filter: blur(3px);
 }
 
-.product-dialog-content { padding: 23px; }
+.product-dialog-content { padding: 22px; }
 
 .product-dialog-image {
     display: block;
-    width: calc(100% + 46px);
+    width: calc(100% + 44px);
     max-width: none;
     height: 220px;
-    margin: -23px -23px 20px;
+    margin: -22px -22px 20px;
     object-fit: cover;
-    background: var(--menu-soft);
+    background: var(--surface-soft);
 }
 
 .product-dialog-content h2 {
     margin: 0 0 10px;
     font-size: 23px;
-    font-weight: 760;
+    font-weight: 800;
 }
 
 .product-dialog-description,
 .product-dialog-content p {
-    color: var(--menu-muted);
+    color: var(--muted);
     font-size: 13px;
     line-height: 1.7;
 }
 
 .product-dialog-price {
     margin: 17px 0;
-    color: var(--menu-accent-dark);
-    font-size: 20px;
-    font-weight: 800;
+    color: var(--green);
+    font-size: 21px;
+    font-weight: 850;
 }
 
 .product-dialog-content section {
     margin-top: 20px;
     padding-top: 15px;
-    border-top: 1px solid var(--menu-line);
+    border-top: 1px solid var(--line);
 }
 
 .product-dialog-content section h3 {
@@ -1062,8 +1049,8 @@ a { color: inherit; }
 .product-dialog-content li {
     padding: 6px 9px;
     border-radius: 7px;
-    background: var(--menu-soft);
-    color: #626257;
+    background: var(--green-soft);
+    color: var(--green-dark);
     font-size: 11px;
 }
 
@@ -1071,25 +1058,33 @@ a { color: inherit; }
 
 .product-dialog-close {
     width: 100%;
-    min-height: 44px;
+    min-height: 45px;
     border: 0;
     border-radius: 9px;
-    background: var(--menu-accent-dark);
+    background: var(--green);
     color: #fff;
     font-size: 13px;
-    font-weight: 700;
+    font-weight: 750;
     cursor: pointer;
 }
 
 .contact {
-    margin-top: 35px;
+    margin-top: 30px;
     padding: 22px 0;
-    border-top: 1px solid var(--menu-line);
+    border-top: 1px solid var(--line);
     text-align: center;
 }
 
-.contact h2 { margin: 0 0 8px; font-size: 17px; }
-.contact p { color: var(--menu-muted); font-size: 13px; }
+.contact h2 {
+    margin: 0 0 8px;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.contact p {
+    color: var(--muted);
+    font-size: 13px;
+}
 
 .contact a {
     display: inline-flex;
@@ -1097,70 +1092,78 @@ a { color: inherit; }
     justify-content: center;
     min-height: 42px;
     margin-top: 5px;
-    padding: 0 18px;
-    border-radius: 9px;
-    background: var(--menu-accent-dark);
+    padding: 0 19px;
+    border-radius: 8px;
+    background: var(--green);
     color: #fff;
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 750;
     text-decoration: none;
 }
 
 .back-top {
+    position: fixed;
+    right: 17px;
+    bottom: 22px;
+    z-index: 30;
     display: flex;
     align-items: center;
     justify-content: center;
     width: 43px;
     height: 43px;
-    margin: 25px auto;
-    border: 1px solid var(--menu-line);
+    border: 1px solid var(--line);
     border-radius: 50%;
-    background: var(--menu-surface);
-    color: var(--menu-accent-dark);
-    font-size: 22px;
+    background: var(--surface);
+    color: var(--green);
+    font-size: 21px;
     text-decoration: none;
+    box-shadow: 0 3px 13px rgba(0,0,0,.08);
 }
 
 footer {
-    padding: 20px 0 0;
-    border-top: 1px solid var(--menu-line);
-    color: var(--menu-muted);
+    padding: 19px 0 5px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
     font-size: 11px;
     text-align: center;
 }
 
 footer a {
-    color: var(--menu-accent-dark);
-    font-weight: 750;
+    color: var(--green);
+    font-weight: 850;
     text-decoration: none;
 }
 
 @media (min-width: 700px) {
-    .container { padding-top: 30px; }
+    .container { padding-top: 25px; }
+    .hero { min-height: 235px; padding: 32px; }
     .category-nav { margin-left: 0; margin-right: 0; }
-    .product-card { grid-template-columns: minmax(0,1fr) 100px; }
-    .product-image { width: 100px; height: 82px; }
-    .product-card:has(.product-image) { grid-template-columns: minmax(0,1fr) 100px; }
+    .product-card { grid-template-columns: minmax(0, 1fr) 105px; }
+    .product-image { width: 105px; height: 88px; }
+    .product-card:not(.has-image) { grid-template-columns: minmax(0, 1fr) auto; }
 }
 
 @media (max-width: 480px) {
-    .container { width: calc(100% - 30px); padding-top: 15px; }
-    .top { margin-bottom: 22px; }
-    .hero { padding-top: 13px; }
+    .container { width: calc(100% - 30px); padding-top: 13px; }
+    .hero { min-height: 190px; padding: 23px 19px; }
     .hero h1 { font-size: 30px; }
     .category-nav { margin-left: -15px; margin-right: -15px; padding-left: 15px; padding-right: 15px; }
-    .product-card { grid-template-columns: minmax(0,1fr) 76px; padding: 11px; }
-    .product-image { width: 76px; height: 68px; }
-    .product-card:has(.product-image) { grid-template-columns: minmax(0,1fr) 76px; }
+    .product-card { grid-template-columns: minmax(0, 1fr) 78px; padding: 11px; }
+    .product-image { width: 78px; height: 75px; }
+    .product-card:not(.has-image) { grid-template-columns: minmax(0, 1fr) auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+    }
 }
 
 </style>
 </head>
 <body>
+
 
 <main class="container" id="top">
 
@@ -1203,51 +1206,6 @@ footer a {
             <p class="address"><?= menu_e($restaurant['address']) ?></p>
         <?php endif; ?>
     </section>
-
-
-    <?php
-    $featuredProducts = array_values(array_filter(
-        $products,
-        static fn(array $item): bool => (int) ($item['is_featured'] ?? 0) === 1
-    ));
-    ?>
-
-    <?php if ($featuredProducts): ?>
-        <section class="featured-section" aria-label="<?= menu_e($featuredLabels[$language]) ?>">
-            <div class="featured-heading">
-                <h2><?= menu_e($featuredLabels[$language]) ?></h2>
-                <span>★</span>
-            </div>
-
-            <div class="featured-track">
-                <?php foreach ($featuredProducts as $featuredProduct): ?>
-                    <?php
-                    $featuredFormattedPrice = number_format(
-                        (float) $featuredProduct['price'],
-                        $priceDecimals,
-                        $priceSeparators['decimal'],
-                        $priceSeparators['thousands']
-                    );
-                    $featuredDisplayPrice = ($restaurant['currency_position'] ?? 'after') === 'before'
-                        ? $currencySymbol . ' ' . $featuredFormattedPrice
-                        : $featuredFormattedPrice . ' ' . $currencySymbol;
-                    ?>
-                    <a class="featured-card"
-                       href="#product-<?= (int) $featuredProduct['id'] ?>">
-                        <?php if (!empty($featuredProduct['image_path'])): ?>
-                            <img src="<?= menu_e($featuredProduct['image_path']) ?>"
-                                 alt="<?= menu_e($featuredProduct['name']) ?>"
-                                 loading="lazy">
-                        <?php endif; ?>
-                        <span class="featured-card-name">
-                            <?= menu_e($featuredProduct['name']) ?>
-                        </span>
-                        <strong><?= menu_e($featuredDisplayPrice) ?></strong>
-                    </a>
-                <?php endforeach; ?>
-            </div>
-        </section>
-    <?php endif; ?>
 
     <div class="menu-heading">
         <h2><?= menu_e($t['menu']) ?></h2>
@@ -1324,10 +1282,11 @@ footer a {
                                 $displayPrice = ($restaurant['currency_position'] ?? 'after') === 'before'
                                     ? $currencySymbol . ' ' . $formattedPrice
                                     : $formattedPrice . ' ' . $currencySymbol;
+
+                                $hasImage = !empty($product['image_path']);
                                 ?>
                                 <article
-                                    class="product-card"
-                                    id="product-<?= (int) $product['id'] ?>"
+                                    class="product-card<?= $hasImage ? ' has-image' : '' ?>"
                                     data-product
                                     role="button"
                                     tabindex="0"
@@ -1336,25 +1295,33 @@ footer a {
                                     data-description="<?= menu_e($product['description'] ?? '') ?>"
                                     data-ingredients="<?= menu_e($product['ingredients'] ?? '') ?>"
                                     data-price="<?= menu_e($displayPrice) ?>"
-                                    data-allergens="<?= menu_e(
-                                        implode(',', $product['allergens'] ?? [])
-                                    ) ?>"
-                                    data-diet-labels="<?= menu_e(
-                                        implode(',', $product['diet_labels'] ?? [])
-                                    ) ?>"
-                                    data-image="<?= menu_e(
-                                        (string) ($product['image_path'] ?? '')
-                                    ) ?>"
-                                    data-search="<?= menu_e(
-                                        mb_strtolower(
-                                            $product['name'] . ' ' .
-                                            ($product['description'] ?? '') . ' ' .
-                                            ($product['ingredients'] ?? ''),
-                                            'UTF-8'
-                                        )
-                                    ) ?>"
+                                    data-allergens="<?= menu_e(implode(',', $product['allergens'] ?? [])) ?>"
+                                    data-diet-labels="<?= menu_e(implode(',', $product['diet_labels'] ?? [])) ?>"
+                                    data-image="<?= menu_e((string) ($product['image_path'] ?? '')) ?>"
+                                    data-search="<?= menu_e(mb_strtolower(
+                                        $product['name'] . ' ' .
+                                        ($product['description'] ?? '') . ' ' .
+                                        ($product['ingredients'] ?? ''),
+                                        'UTF-8'
+                                    )) ?>"
                                 >
-                                    <?php if (!empty($product['image_path'])): ?>
+                                    <div class="product-info">
+                                        <?php if ((int) $product['is_featured'] === 1): ?>
+                                            <span class="featured-badge">
+                                                ★ <?= menu_e($featuredLabels[$language]) ?>
+                                            </span>
+                                        <?php endif; ?>
+
+                                        <h3><?= menu_e($product['name']) ?></h3>
+
+                                        <?php if (!empty($product['description'])): ?>
+                                            <p><?= menu_e($product['description']) ?></p>
+                                        <?php endif; ?>
+                                    </div>
+
+                                    <div class="price"><?= menu_e($displayPrice) ?></div>
+
+                                    <?php if ($hasImage): ?>
                                         <img
                                             class="product-image"
                                             src="<?= menu_e($product['image_path']) ?>"
@@ -1363,23 +1330,6 @@ footer a {
                                             decoding="async"
                                         >
                                     <?php endif; ?>
-
-                                    <div class="product-info">
-                                        <?php if ((int) $product['is_featured'] === 1): ?>
-                                            <span class="featured-badge">
-                                                ★ <?= menu_e($featuredLabels[$language]) ?>
-                                            </span>
-                                        <?php endif; ?>
-                                        <h3><?= menu_e($product['name']) ?></h3>
-
-                                        <?php if (!empty($product['description'])): ?>
-                                            <p><?= menu_e($product['description']) ?></p>
-                                        <?php endif; ?>
-                                    </div>
-
-                                    <div class="price">
-                                        <?= menu_e($displayPrice) ?>
-                                    </div>
                                 </article>
                             <?php endforeach; ?>
                         </div>
@@ -1482,92 +1432,6 @@ footer a {
 
 </main>
 
-<script>
-(function () {
-    'use strict';
-
-    const search = document.getElementById('menu-search');
-
-    if (!search) {
-        return;
-    }
-
-    const products = Array.from(
-        document.querySelectorAll('[data-product]')
-    );
-
-    const categories = Array.from(
-        document.querySelectorAll('[data-category]')
-    );
-
-    const count = document.getElementById('product-count');
-    const empty = document.getElementById('search-empty');
-
-    const productLabel = <?= json_encode(
-        $t['products'],
-        JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
-    ) ?>;
-
-    const normalize = function (value) {
-        let normalized = String(value || '').toLocaleLowerCase();
-
-        if (typeof normalized.normalize === 'function') {
-            normalized = normalized.normalize('NFD');
-            normalized = normalized.replace(/[\u0300-\u036f]/g, '');
-        }
-
-        return normalized.trim();
-    };
-
-    search.addEventListener('input', function () {
-        const query = normalize(search.value);
-        let visibleCount = 0;
-
-        products.forEach(function (product) {
-            const content = normalize(
-                product.getAttribute('data-search') || ''
-            );
-
-            const visible = content.indexOf(query) !== -1;
-
-            product.hidden = !visible;
-
-            if (visible) {
-                visibleCount++;
-            }
-        });
-
-        categories.forEach(function (category) {
-            const categoryProducts = Array.from(
-                category.querySelectorAll('[data-product]')
-            );
-
-            const hasVisibleProduct = categoryProducts.some(
-                function (product) {
-                    return !product.hidden;
-                }
-            );
-
-            const originallyEmpty = categoryProducts.length === 0;
-
-            category.hidden = query !== '' &&
-                !hasVisibleProduct &&
-                !originallyEmpty;
-        });
-
-        if (count) {
-            count.textContent = visibleCount + ' ' + productLabel;
-        }
-
-        if (empty) {
-            empty.style.display =
-                query !== '' && visibleCount === 0
-                    ? 'block'
-                    : 'none';
-        }
-    });
-})();
-</script>
 
 <script>
 (function () {
@@ -1587,19 +1451,29 @@ footer a {
 
     function normalize(value) {
         let result = String(value || '').toLocaleLowerCase();
+
         if (typeof result.normalize === 'function') {
             result = result.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
         }
+
         return result.trim();
     }
 
-    function setActiveCategory(id) {
+    function setActiveCategory(id, scrollLink) {
         links.forEach(function (link) {
             const active = link.getAttribute('href') === '#' + id;
             link.classList.toggle('active', active);
+
             if (active) {
                 link.setAttribute('aria-current', 'location');
-                link.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+
+                if (scrollLink) {
+                    link.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'nearest',
+                        inline: 'center'
+                    });
+                }
             } else {
                 link.removeAttribute('aria-current');
             }
@@ -1609,21 +1483,25 @@ footer a {
     links.forEach(function (link) {
         link.addEventListener('click', function () {
             const id = (link.getAttribute('href') || '').slice(1);
-            if (id) setActiveCategory(id);
+            if (id) setActiveCategory(id, true);
         });
     });
 
     if ('IntersectionObserver' in window) {
         const observer = new IntersectionObserver(function (entries) {
             const visible = entries
-                .filter(function (entry) { return entry.isIntersecting; })
+                .filter(function (entry) {
+                    return entry.isIntersecting;
+                })
                 .sort(function (a, b) {
                     return b.intersectionRatio - a.intersectionRatio;
                 })[0];
 
-            if (visible) setActiveCategory(visible.target.id);
+            if (visible) {
+                setActiveCategory(visible.target.id, false);
+            }
         }, {
-            rootMargin: '-110px 0px -58% 0px',
+            rootMargin: '-125px 0px -58% 0px',
             threshold: [0, 0.15, 0.35, 0.6]
         });
 
@@ -1631,7 +1509,7 @@ footer a {
             observer.observe(category);
         });
     } else if (categories.length) {
-        setActiveCategory(categories[0].id);
+        setActiveCategory(categories[0].id, false);
     }
 
     if (!search) return;
@@ -1643,24 +1521,28 @@ footer a {
         products.forEach(function (product) {
             const content = normalize(product.getAttribute('data-search') || '');
             const visible = content.indexOf(query) !== -1;
+
             product.hidden = !visible;
+
             if (visible) visibleCount++;
         });
 
         categories.forEach(function (category) {
             const items = Array.from(category.querySelectorAll('[data-product]'));
-            const hasVisible = items.some(function (item) { return !item.hidden; });
+            const hasVisible = items.some(function (item) {
+                return !item.hidden;
+            });
+
             category.hidden = query !== '' && !hasVisible && items.length > 0;
         });
 
-        if (count) count.textContent = visibleCount + ' ' + productLabel;
-        if (empty) empty.style.display = query !== '' && visibleCount === 0 ? 'block' : 'none';
+        if (count) {
+            count.textContent = visibleCount + ' ' + productLabel;
+        }
 
-        if (query === '' && categories.length) {
-            const active = links.find(function (link) {
-                return link.classList.contains('active');
-            });
-            if (active) setActiveCategory(active.getAttribute('href').slice(1));
+        if (empty) {
+            empty.style.display =
+                query !== '' && visibleCount === 0 ? 'block' : 'none';
         }
     });
 })();
