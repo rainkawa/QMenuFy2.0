@@ -372,7 +372,7 @@ $csrfToken = Csrf::token();
 </head>
 <body>
 <main class="container">
-    <div class="brand">QMenuFy<span>2.0</span></div>
+    <a class="brand" href="/" aria-label="QMenuFy homepage">QMenuFy</a>
 
     <section class="panel">
         <div class="header">
