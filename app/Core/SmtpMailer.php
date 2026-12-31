@@ -8,45 +8,79 @@ use RuntimeException;
 
 final class SmtpMailer
 {
-    private static function read($socket): string
+    private static function writeAll($socket, string $data): void
+    {
+        $length = strlen($data);
+        $offset = 0;
+
+        while ($offset < $length) {
+            $written = fwrite($socket, substr($data, $offset));
+
+            if ($written === false || $written === 0) {
+                throw new RuntimeException('SMTP data could not be fully sent.');
+            }
+
+            $offset += $written;
+        }
+    }
+
+    private static function read($socket, array $expected): string
     {
         $response = '';
+        $responseCode = null;
+        $lineCount = 0;
 
-        while (($line = fgets($socket, 515)) !== false) {
-            $response .= $line;
+        do {
+            $line = fgets($socket, 515);
 
-            if (strlen($line) < 4 || $line[3] === ' ') {
-                break;
+            if ($line === false) {
+                $metadata = stream_get_meta_data($socket);
+
+                if (!empty($metadata['timed_out'])) {
+                    throw new RuntimeException('SMTP server response timed out.');
+                }
+
+                throw new RuntimeException('SMTP server closed the connection unexpectedly.');
             }
-        }
 
-        if ($response === '' || !preg_match('/^(\d{3})/', $response, $matches)) {
-            throw new RuntimeException('Invalid SMTP server response.');
-        }
+            $lineCount++;
 
-        $code = (int) $matches[1];
+            if (
+                $lineCount > 100 ||
+                !preg_match('/^(\d{3})([ -])/', $line, $matches)
+            ) {
+                throw new RuntimeException('Invalid SMTP server response.');
+            }
 
-        if ($code < 200 || $code >= 400) {
-            throw new RuntimeException('SMTP server rejected a command.');
+            $lineCode = (int) $matches[1];
+
+            if ($responseCode === null) {
+                $responseCode = $lineCode;
+            } elseif ($responseCode !== $lineCode) {
+                throw new RuntimeException('Inconsistent SMTP multiline response.');
+            }
+
+            $response .= $line;
+            $separator = $matches[2];
+        } while ($separator === '-');
+
+        if (!in_array($responseCode, $expected, true)) {
+            throw new RuntimeException(
+                'Unexpected SMTP response code: ' . $responseCode
+            );
         }
 
         return $response;
     }
 
-    private static function command($socket, string $command, array $expected): string
-    {
-        if (fwrite($socket, $command . "\r\n") === false) {
-            throw new RuntimeException('SMTP command could not be sent.');
-        }
+    private static function command(
+        $socket,
+        string $command,
+        array $expected
+    ): string {
+        self::writeAll($socket, $command . "\r\n");
 
-        $response = self::read($socket);
-        $code = (int) substr($response, 0, 3);
-
-        if (!in_array($code, $expected, true)) {
-            throw new RuntimeException('Unexpected SMTP response.');
-        }
-
-        return $response;
+        return self::read($socket, $expected);
     }
 
     public static function send(
@@ -74,8 +108,23 @@ final class SmtpMailer
             throw new RuntimeException('SMTP configuration or recipient is invalid.');
         }
 
-        if (preg_match('/[\r\n]/', $host . $fromEmail . $fromName . $recipient)) {
+        if (
+            preg_match('/[\r\n]/', $host . $fromEmail . $fromName . $recipient) ||
+            preg_match('/[\r\n]/', $subject)
+        ) {
             throw new RuntimeException('Invalid SMTP header value.');
+        }
+
+        if (($username === '') !== ($password === '')) {
+            throw new RuntimeException(
+                'SMTP username and password must both be configured.'
+            );
+        }
+
+        if ($username !== '' && $encryption === 'none') {
+            throw new RuntimeException(
+                'SMTP authentication requires TLS or SSL.'
+            );
         }
 
         $remote = ($encryption === 'ssl' ? 'ssl://' : 'tcp://') .
@@ -105,7 +154,7 @@ final class SmtpMailer
         stream_set_timeout($socket, 15);
 
         try {
-            self::read($socket);
+            self::read($socket, [220]);
 
             $hostname = gethostname() ?: 'localhost';
 
@@ -153,18 +202,33 @@ final class SmtpMailer
                 'Content-Transfer-Encoding: base64',
             ];
 
+            $normalizedBody = str_replace(
+                ["\r\n", "\r"],
+                "\n",
+                $body
+            );
+
+            $normalizedBody = str_replace("\n", "\r\n", $normalizedBody);
+
             $message = implode("\r\n", $headers) .
                 "\r\n\r\n" .
-                chunk_split(base64_encode($body), 76, "\r\n");
+                chunk_split(base64_encode($normalizedBody), 76, "\r\n");
 
             $message = preg_replace('/(?m)^\./', '..', $message);
 
-            if (fwrite($socket, $message . "\r\n.\r\n") === false) {
-                throw new RuntimeException('SMTP message could not be sent.');
-            }
+            self::writeAll($socket, $message . "\r\n.\r\n");
 
-            self::read($socket);
-            self::command($socket, 'QUIT', [221]);
+            // A successful DATA command is not enough: the server must
+            // explicitly confirm that it accepted the complete message.
+            self::read($socket, [250]);
+
+            // The server has already accepted the message.
+            // QUIT is best-effort and must not turn success into failure.
+            try {
+                self::command($socket, 'QUIT', [221]);
+            } catch (\Throwable) {
+                // Ignore shutdown errors after successful message acceptance.
+            }
         } finally {
             fclose($socket);
         }
@@ -192,8 +256,10 @@ final class SmtpMailer
 
             return true;
         } catch (\Throwable $exception) {
-            error_log('QMenuFy SMTP notification failed: ' .
-                $exception->getMessage());
+            error_log(
+                'QMenuFy SMTP notification failed: ' .
+                $exception->getMessage()
+            );
 
             return false;
         }

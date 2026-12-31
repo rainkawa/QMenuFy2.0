@@ -1,4 +1,4 @@
-# QMenuFy 2.4.4.2 Installation and Update Guide
+# QMenuFy 2.4.4.3 Installation and Update Guide
 
 This document describes fresh installation, production deployment and safe
 updates for QMenuFy.
@@ -273,3 +273,16 @@ Open:
 
 Use a development database and never expose the local development server
 directly to the public internet.
+
+
+## SMTP reliability verification
+
+Run the local SMTP protocol tests without sending an email:
+
+    php bin/test-smtp-mailer.php
+
+The SMTP client verifies server response codes, multiline responses,
+socket write completion, connection timeouts and final message acceptance.
+TLS certificate and hostname verification remain enabled.
+
+Keep `config/mail.php` private. Never commit SMTP credentials.
