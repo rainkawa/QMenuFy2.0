@@ -42,8 +42,9 @@ $checks = [
     'Sitemap uses configured public base URL' =>
         str_contains($sitemap, "['public_base_url']"),
 
-    'Sitemap validates public base URL' =>
-        str_contains($sitemap, "['http', 'https']"),
+    'Sitemap requires official HTTPS domain' =>
+        str_contains($sitemap, "=== 'https'") &&
+        str_contains($sitemap, "=== 'qmenufy.com'"),
 
     'Sitemap queries active restaurants only' =>
         str_contains($sitemap, 'WHERE status = "active"'),

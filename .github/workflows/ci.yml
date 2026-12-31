@@ -64,6 +64,12 @@ jobs:
       - name: Run application configuration tests
         run: php bin/test-app-config.php
 
+      - name: Run SEO tests
+        run: |
+          php bin/test-menu-seo.php
+          php bin/test-sitemap.php
+          php bin/test-public-seo.php
+
       - name: Run system checks
         run: |
           mkdir -p storage public/uploads

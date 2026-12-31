@@ -113,6 +113,22 @@ $checks = [
         str_contains($menu, 'menu_e($seoTitle)') &&
         str_contains($menu, 'menu_e($seoDescription)'),
 
+    'Four language alternatives are generated' =>
+        str_contains($menu, "['sq', 'en', 'tr', 'de']") &&
+        str_contains($menu, 'hreflang="<?= menu_e($alternateLanguage) ?>"'),
+
+    'Default language has x-default alternate URL' =>
+        str_contains($menu, 'hreflang="x-default"') &&
+        str_contains($menu, '$languageUrls[$defaultLanguage]'),
+
+    'Canonical URL requires official HTTPS domain' =>
+        str_contains($menu, "=== 'https'") &&
+        str_contains($menu, "=== 'qmenufy.com'"),
+
+    'Social image has alternative text' =>
+        str_contains($menu, 'property="og:image:alt"') &&
+        str_contains($menu, 'name="twitter:image:alt"'),
+
     'Existing public menu route remains unchanged' =>
         str_contains($menu, 'PublicUrl::isValidSlug($slug)'),
 

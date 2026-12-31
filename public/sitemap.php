@@ -13,14 +13,18 @@ $baseUrl = rtrim(trim((string) ($app['public_base_url'] ?? '')), '/');
 $parts = $baseUrl !== '' ? parse_url($baseUrl) : false;
 
 $validBaseUrl = is_array($parts)
-    && !empty($parts['scheme'])
-    && !empty($parts['host'])
-    && in_array(
-        strtolower((string) $parts['scheme']),
-        ['http', 'https'],
-        true
-    )
-    && !isset($parts['user'], $parts['pass'], $parts['query'], $parts['fragment']);
+    && strtolower((string) ($parts['scheme'] ?? '')) === 'https'
+    && strtolower((string) ($parts['host'] ?? '')) === 'qmenufy.com'
+    && !isset($parts['user'])
+    && !isset($parts['pass'])
+    && !isset($parts['query'])
+    && !isset($parts['fragment'])
+    && !isset($parts['port'])
+    && (
+        !isset($parts['path']) ||
+        $parts['path'] === '' ||
+        $parts['path'] === '/'
+    );
 
 if (!$validBaseUrl) {
     http_response_code(503);

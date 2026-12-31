@@ -1,4 +1,4 @@
-# QMenuFy 2.4.4.5 Installation and Update Guide
+# QMenuFy 2.4.4.6 Installation and Update Guide
 
 This document describes fresh installation, production deployment and safe
 updates for QMenuFy.
@@ -131,6 +131,10 @@ Run:
 Also verify the following in a browser:
 
 - Homepage loads over HTTPS.
+- `https://qmenufy.com/robots.txt` returns the robots directives.
+- `https://qmenufy.com/sitemap.xml` returns a valid XML sitemap.
+- Homepage and legal pages expose canonical and social metadata.
+- Restaurant menu pages expose canonical and language-alternate URLs.
 - Login and logout work.
 - Platform administrator can sign in.
 - Platform administrator can create and manage a restaurant.

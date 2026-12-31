@@ -50,6 +50,7 @@ $requiredFiles = [
     'SMTP mailer' => 'app/Core/SmtpMailer.php',
     'SMTP mailer reliability test' => 'bin/test-smtp-mailer.php',
     'Application configuration test' => 'bin/test-app-config.php',
+    'Public SEO metadata test' => 'bin/test-public-seo.php',
     'SMTP example configuration' => 'config/mail.example.php',
     'SMTP test page' => 'public/platform/email.php',
     'CSRF class' => 'app/Core/Csrf.php',

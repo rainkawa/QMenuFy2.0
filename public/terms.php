@@ -4,13 +4,43 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/app/bootstrap.php';
 
+$app = require dirname(__DIR__) . '/config/app.php';
+$baseUrl = rtrim((string) ($app['public_base_url'] ?? ''), '/');
+$canonicalUrl = $baseUrl !== '' ? $baseUrl . '/terms.php' : '';
+$ogImageUrl = $baseUrl !== '' ? $baseUrl . '/assets/images/og-image.svg' : '';
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="QMenuFy Terms of Service.">
+    <meta name="description" content="<?= htmlspecialchars('Read the QMenuFy Terms of Service for using the digital restaurant menu platform.', ENT_QUOTES, 'UTF-8') ?>">
+    <meta name="robots" content="index,follow">
+
+    <?php if ($canonicalUrl !== ''): ?>
+        <link rel="canonical" href="<?= htmlspecialchars($canonicalUrl, ENT_QUOTES, 'UTF-8') ?>">
+    <?php endif; ?>
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="QMenuFy">
+    <meta property="og:title" content="Terms of Service - QMenuFy">
+    <meta property="og:description" content="<?= htmlspecialchars('Read the QMenuFy Terms of Service for using the digital restaurant menu platform.', ENT_QUOTES, 'UTF-8') ?>">
+    <?php if ($canonicalUrl !== ''): ?>
+        <meta property="og:url" content="<?= htmlspecialchars($canonicalUrl, ENT_QUOTES, 'UTF-8') ?>">
+        <meta property="og:image" content="<?= htmlspecialchars($ogImageUrl, ENT_QUOTES, 'UTF-8') ?>">
+        <meta property="og:image:alt" content="QMenuFy digital QR menu platform">
+    <?php endif; ?>
+    <meta property="og:locale" content="en_US">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Terms of Service - QMenuFy">
+    <meta name="twitter:description" content="<?= htmlspecialchars('Read the QMenuFy Terms of Service for using the digital restaurant menu platform.', ENT_QUOTES, 'UTF-8') ?>">
+    <?php if ($ogImageUrl !== ''): ?>
+        <meta name="twitter:image" content="<?= htmlspecialchars($ogImageUrl, ENT_QUOTES, 'UTF-8') ?>">
+        <meta name="twitter:image:alt" content="QMenuFy digital QR menu platform">
+    <?php endif; ?>
+
     <title>Terms of Service - QMenuFy</title>
     <link rel="stylesheet" href="/assets/css/app.css">
     <style>

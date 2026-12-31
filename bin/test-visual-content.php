@@ -89,9 +89,9 @@ $add(
 );
 
 $add(
-    'Application version matches release 2.4.4.5',
+    'Application version matches release 2.4.4.6',
     is_array($config) &&
-    ($config['version'] ?? null) === '2.4.4.5'
+    ($config['version'] ?? null) === '2.4.4.6'
 );
 
 $footerFiles = [

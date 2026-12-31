@@ -5,15 +5,21 @@ declare(strict_types=1);
 $app = require dirname(__DIR__) . '/config/app.php';
 
 $baseUrl = rtrim(trim((string) ($app['public_base_url'] ?? '')), '/');
-$parts = parse_url($baseUrl);
+$parts = $baseUrl !== '' ? parse_url($baseUrl) : false;
 
-$validBaseUrl = (
-    $baseUrl !== '' &&
-    is_array($parts) &&
-    !empty($parts['scheme']) &&
-    !empty($parts['host']) &&
-    in_array(strtolower($parts['scheme']), ['http', 'https'], true)
-);
+$validBaseUrl = is_array($parts)
+    && strtolower((string) ($parts['scheme'] ?? '')) === 'https'
+    && strtolower((string) ($parts['host'] ?? '')) === 'qmenufy.com'
+    && !isset($parts['user'])
+    && !isset($parts['pass'])
+    && !isset($parts['query'])
+    && !isset($parts['fragment'])
+    && !isset($parts['port'])
+    && (
+        !isset($parts['path']) ||
+        $parts['path'] === '' ||
+        $parts['path'] === '/'
+    );
 
 header('Content-Type: text/plain; charset=UTF-8');
 header('X-Content-Type-Options: nosniff');

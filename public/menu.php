@@ -263,29 +263,46 @@ $baseUrl = rtrim(
 $baseUrlParts = $baseUrl !== '' ? parse_url($baseUrl) : false;
 
 $validBaseUrl = is_array($baseUrlParts)
-    && isset($baseUrlParts['scheme'], $baseUrlParts['host'])
-    && in_array(
-        strtolower((string) $baseUrlParts['scheme']),
-        ['http', 'https'],
-        true
+    && strtolower((string) ($baseUrlParts['scheme'] ?? '')) === 'https'
+    && strtolower((string) ($baseUrlParts['host'] ?? '')) === 'qmenufy.com'
+    && !isset($baseUrlParts['user'])
+    && !isset($baseUrlParts['pass'])
+    && !isset($baseUrlParts['query'])
+    && !isset($baseUrlParts['fragment'])
+    && !isset($baseUrlParts['port'])
+    && (
+        !isset($baseUrlParts['path']) ||
+        $baseUrlParts['path'] === '' ||
+        $baseUrlParts['path'] === '/'
     );
 
 $canonicalUrl = null;
 $ogImageUrl = null;
+$languageUrls = [];
 
 if ($validBaseUrl) {
-    $canonicalUrl = $baseUrl . '/' . rawurlencode($slug);
+    $canonicalUrl = 'https://qmenufy.com/' . rawurlencode($slug);
 
     if ($language !== $defaultLanguage) {
         $canonicalUrl .= '?lang=' . rawurlencode($language);
     }
 
+    foreach ($allowedLanguages as $alternateLanguage) {
+        $alternateUrl = 'https://qmenufy.com/' . rawurlencode($slug);
+
+        if ($alternateLanguage !== $defaultLanguage) {
+            $alternateUrl .= '?lang=' . rawurlencode($alternateLanguage);
+        }
+
+        $languageUrls[$alternateLanguage] = $alternateUrl;
+    }
+
     $logoPath = (string) ($restaurant['logo_path'] ?? '');
 
     if (str_starts_with($logoPath, '/uploads/')) {
-        $ogImageUrl = $baseUrl . $logoPath;
+        $ogImageUrl = 'https://qmenufy.com' . $logoPath;
     } elseif (str_starts_with($logoPath, 'uploads/')) {
-        $ogImageUrl = $baseUrl . '/' . $logoPath;
+        $ogImageUrl = 'https://qmenufy.com/' . $logoPath;
     }
 }
 
@@ -508,6 +525,18 @@ $totalProducts = count($products);
         <link rel="canonical" href="<?= menu_e($canonicalUrl) ?>">
     <?php endif; ?>
 
+    <?php foreach ($languageUrls as $alternateLanguage => $alternateUrl): ?>
+        <link rel="alternate"
+              hreflang="<?= menu_e($alternateLanguage) ?>"
+              href="<?= menu_e($alternateUrl) ?>">
+    <?php endforeach; ?>
+
+    <?php if (isset($languageUrls[$defaultLanguage])): ?>
+        <link rel="alternate"
+              hreflang="x-default"
+              href="<?= menu_e($languageUrls[$defaultLanguage]) ?>">
+    <?php endif; ?>
+
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="QMenuFy">
     <meta property="og:title" content="<?= menu_e($seoTitle) ?>">
@@ -520,6 +549,7 @@ $totalProducts = count($products);
 
     <?php if ($ogImageUrl !== null): ?>
         <meta property="og:image" content="<?= menu_e($ogImageUrl) ?>">
+        <meta property="og:image:alt" content="<?= menu_e($restaurant['name'] . ' logo') ?>">
     <?php endif; ?>
 
     <meta name="twitter:card"
@@ -529,6 +559,7 @@ $totalProducts = count($products);
 
     <?php if ($ogImageUrl !== null): ?>
         <meta name="twitter:image" content="<?= menu_e($ogImageUrl) ?>">
+        <meta name="twitter:image:alt" content="<?= menu_e($restaurant['name'] . ' logo') ?>">
     <?php endif; ?>
 
     <title><?= menu_e($seoTitle) ?></title>

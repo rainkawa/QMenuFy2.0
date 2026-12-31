@@ -55,11 +55,18 @@ function home_e(mixed $value): string
     <?php if ($canonicalUrl !== ''): ?>
         <meta property="og:url" content="<?= home_e($canonicalUrl) ?>">
         <meta property="og:image" content="<?= home_e($baseUrl . '/assets/images/og-image.svg') ?>">
+        <meta property="og:image:alt" content="QMenuFy digital QR menu platform">
     <?php endif; ?>
+
+    <meta property="og:locale" content="en_US">
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="QMenuFy - Digital Menus for Restaurants">
     <meta name="twitter:description" content="<?= home_e($description) ?>">
+    <?php if ($baseUrl !== ''): ?>
+        <meta name="twitter:image" content="<?= home_e($baseUrl . '/assets/images/og-image.svg') ?>">
+        <meta name="twitter:image:alt" content="QMenuFy digital QR menu platform">
+    <?php endif; ?>
 
     <title>QMenuFy - Digital Menus for Restaurants</title>
 
