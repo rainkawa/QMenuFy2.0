@@ -1,4 +1,4 @@
-# QMenuFy 2.4.4.4 Installation and Update Guide
+# QMenuFy 2.4.4.5 Installation and Update Guide
 
 This document describes fresh installation, production deployment and safe
 updates for QMenuFy.
@@ -65,15 +65,21 @@ Do not import this initial schema over an existing production database.
 
 Open `config/app.php` and set `public_base_url` to the HTTPS origin.
 
-Example:
+QMenuFy uses this official canonical address:
 
-    'public_base_url' => 'https://example.com',
+    'public_base_url' => 'https://qmenufy.com',
 
-Do not include a path, query string or fragment.
+Do not add `www`, a path, query string or fragment.
 
-Set the environment to production:
+The application environment must be:
 
     'environment' => 'production',
+
+The configured public URL is used for canonical metadata, sitemap
+entries and restaurant QR menu links. The domain does not need to be
+active for local development. Local testing continues through the
+local development URL; QR links use the configured official domain
+and become publicly reachable after DNS and hosting are configured.
 
 ### Step 6: Prepare writable directories
 
@@ -273,6 +279,12 @@ Open:
 
 Use a development database and never expose the local development server
 directly to the public internet.
+
+The application configuration keeps the official public URL set to
+`https://qmenufy.com`, even during local development. This does not
+redirect local requests or require the domain to resolve. Generated
+public QR links use the official domain and will work after production
+DNS and hosting configuration are completed.
 
 
 ## SMTP reliability verification

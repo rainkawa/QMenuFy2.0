@@ -49,6 +49,7 @@ $requiredFiles = [
     'Authentication class' => 'app/Core/Auth.php',
     'SMTP mailer' => 'app/Core/SmtpMailer.php',
     'SMTP mailer reliability test' => 'bin/test-smtp-mailer.php',
+    'Application configuration test' => 'bin/test-app-config.php',
     'SMTP example configuration' => 'config/mail.example.php',
     'SMTP test page' => 'public/platform/email.php',
     'CSRF class' => 'app/Core/Csrf.php',

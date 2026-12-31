@@ -1,8 +1,8 @@
-# QMenuFy 2.4.4
+# QMenuFy 2.4.4.5
 
-## Release 2.4.4
+## Release 2.4.4.5
 
-Final testing, release validation and deployment preparation.
+Official domain configuration and production application identity.
 
 
 QMenuFy is a lightweight QR digital menu platform for restaurants.
@@ -106,11 +106,17 @@ The initial `database/schema.sql` remains the fresh-install schema.
 
 Set `public_base_url` in `config/app.php` to the HTTPS origin.
 
-Example:
+Official QMenuFy domain:
 
-    'public_base_url' => 'https://example.com',
+    'public_base_url' => 'https://qmenufy.com',
 
+The canonical host is `qmenufy.com` without the `www` prefix.
 Do not include a path, query string or fragment.
+
+The configured public URL is used for canonical metadata, sitemap
+entries and restaurant QR menu links. DNS and hosting activation are
+not required for local development, but public QR links will only
+be reachable after the domain is connected to the production server.
 
 ## Production deployment
 
@@ -152,6 +158,7 @@ Email: info@qmenufy.com
 - **2.4.4.2** — Enforce user role and restaurant relationships at database level.
 - **2.4.4.3** — SMTP response validation, reliable socket writes and email header protection.
 - **2.4.4.4** — GitHub Actions CI automation and branch protection guidance.
+- **2.4.4.5** — Official qmenufy.com domain, production application identity and configuration validation.
 
 ### 2.3.x
 
