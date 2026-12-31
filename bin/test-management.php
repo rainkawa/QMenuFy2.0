@@ -138,10 +138,10 @@ $checks = [
             'uq_users_restaurant_role'
         ),
 
-    'Fresh schema enforces single manager' =>
+    'Fresh installation migration enforces single manager' =>
         str_contains(
-            file_get_contents($root . '/database/schema.sql'),
-            'UNIQUE KEY uq_users_restaurant_role (restaurant_id, role)'
+            file_get_contents($root . '/database/migrations/20261230_010000_enforce_single_restaurant_manager.php'),
+            'ADD UNIQUE KEY uq_users_restaurant_role'
         ),
 
     'Platform handles duplicate manager constraint' =>
