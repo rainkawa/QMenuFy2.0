@@ -118,10 +118,10 @@ check('Temporary QR files are ignored by Git',
     str_contains($gitignoreCode, '/public/uploads/qr/*.tmp'));
 
 check('Restaurant dashboard footer shows current version',
-    str_contains($adminPage, 'QMenuFy 2.3.12 · Restaurant administration'));
+    str_contains($adminPage, 'QMenuFy · Restaurant administration'));
 
 check('Platform dashboard footer shows current version',
-    str_contains($platformPage, 'QMenuFy 2.3.12 · Platform administration'));
+    str_contains($platformPage, 'QMenuFy · Platform administration'));
 
 check('Platform page offers print-ready download',
     str_contains($platformPage, 'download='));

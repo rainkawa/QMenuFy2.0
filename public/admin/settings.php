@@ -695,7 +695,7 @@ $publicMenuPath = '/' . $restaurant['slug'];
         </section>
     </section>
 
-    <footer>QMenuFy 2.3.6 · Restaurant settings</footer>
+    <footer>QMenuFy · Restaurant settings</footer>
 </main>
 </body>
 </html>

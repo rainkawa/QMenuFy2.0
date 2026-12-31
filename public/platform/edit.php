@@ -600,7 +600,7 @@ $csrfToken = Csrf::token();
         <?php endif; ?>
     </section>
 
-    <footer>QMenuFy 2.3.6 · Platform management</footer>
+    <footer>QMenuFy · Platform management</footer>
 </main>
 </body>
 </html>

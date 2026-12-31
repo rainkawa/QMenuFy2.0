@@ -50,12 +50,12 @@ check(
 
 check(
     'Restaurant dashboard footer is current',
-    str_contains($admin, 'QMenuFy 2.3.12 · Restaurant administration')
+    str_contains($admin, 'QMenuFy · Restaurant administration')
 );
 
 check(
     'Platform dashboard footer is current',
-    str_contains($platform, 'QMenuFy 2.3.12 · Platform administration')
+    str_contains($platform, 'QMenuFy · Platform administration')
 );
 
 check(
@@ -140,18 +140,18 @@ check(
 );
 
 check(
-    'Privacy page shows version 2.3.12',
+    'Privacy page footer uses version-independent branding',
     str_contains(
         readFileContent('public/privacy.php'),
-        'QMenuFy 2.3.12'
+        '<footer>QMenuFy</footer>'
     )
 );
 
 check(
-    'Terms page shows version 2.3.12',
+    'Terms page footer uses version-independent branding',
     str_contains(
         readFileContent('public/terms.php'),
-        'QMenuFy 2.3.12'
+        '<footer>QMenuFy</footer>'
     )
 );
 

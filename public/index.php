@@ -303,10 +303,11 @@ function home_e(mixed $value): string
 
                 <article class="workflow-step">
                     <span class="step-number">03</span>
-                    <h3>Publish with QR</h3>
+                    <h3>Share your QR code</h3>
                     <p>
-                        Your restaurant receives its own menu
-                        link and QR code for customers.
+                        A QMenuFy platform administrator generates
+                        your restaurant's QR code. Share it with customers
+                        to open your public menu.
                     </p>
                 </article>
             </div>

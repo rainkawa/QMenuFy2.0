@@ -1435,7 +1435,7 @@ foreach ($successMessages as $key => $message) {
     })();
     </script>
 
-    <footer>QMenuFy 2.3.12 · Product management</footer>
+    <footer>QMenuFy · Product management</footer>
 </main>
 </body>
 </html>

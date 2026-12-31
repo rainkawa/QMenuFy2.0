@@ -470,7 +470,7 @@ $success = isset($_GET['saved']);
         </section>
     </section>
 
-    <footer>QMenuFy 2.3.6 · Product and category translations</footer>
+    <footer>QMenuFy · Product and category translations</footer>
 </main>
 </body>
 </html>

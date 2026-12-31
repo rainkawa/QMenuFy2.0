@@ -621,7 +621,7 @@ foreach ($successMessages as $key => $message) {
     })();
     </script>
 
-    <footer>QMenuFy 2.3.10 · Category management</footer>
+    <footer>QMenuFy · Category management</footer>
 </main>
 </body>
 </html>

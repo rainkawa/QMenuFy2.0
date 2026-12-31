@@ -443,7 +443,7 @@ if ($publicBaseUrl !== '') {
         </section>
     </section>
 
-    <footer>QMenuFy 2.3.12 · Restaurant administration · <a href="/privacy.php">Privacy</a> · <a href="/terms.php">Terms</a></footer>
+    <footer>QMenuFy · Restaurant administration · <a href="/privacy.php">Privacy</a> · <a href="/terms.php">Terms</a></footer>
 </main>
 
 <script>

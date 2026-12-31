@@ -785,20 +785,36 @@
 @media (max-width: 680px) {
     .site-header-inner {
         width: calc(100% - 32px);
-        min-height: 68px;
-        gap: 12px;
+        min-height: auto;
+        flex-wrap: wrap;
+        gap: 10px 12px;
+        padding: 12px 0 8px;
     }
 
     .site-logo {
+        order: 1;
         font-size: 22px;
     }
 
-    .site-nav {
-        display: none;
+    .header-login {
+        order: 2;
+        padding: 10px 13px;
+        font-size: 11px;
     }
 
-    .header-login {
-        padding: 10px 13px;
+    .site-nav {
+        display: flex;
+        order: 3;
+        flex: 1 0 100%;
+        justify-content: center;
+        gap: clamp(14px, 5vw, 28px);
+        padding: 3px 0 5px;
+    }
+
+    .site-nav a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 36px;
         font-size: 11px;
     }
 
@@ -984,6 +1000,13 @@
         padding: 9px 11px;
         font-size: 9px;
     }
+}
+
+
+/* Accessible keyboard focus indicators */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 3px solid #a78bfa;
+    outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {

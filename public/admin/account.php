@@ -346,7 +346,7 @@ $csrfToken = Csrf::token();
         </div>
     </section>
 
-    <footer>QMenuFy 2.3.10 · Account management</footer>
+    <footer>QMenuFy · Account management</footer>
 </main>
 </body>
 </html>
