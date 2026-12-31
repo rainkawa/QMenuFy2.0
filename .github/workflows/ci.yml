@@ -87,6 +87,9 @@ jobs:
           php bin/test-database-install.php
           php bin/test-database-release.php
 
+      - name: Run final release readiness test
+        run: php bin/test-release-readiness.php
+
       - name: Run system checks
         run: |
           mkdir -p storage public/uploads

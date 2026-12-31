@@ -116,6 +116,7 @@ $requiredFiles = [
     'Database backup command' => 'bin/backup-database.php',
     'Database restore command' => 'bin/restore-database.php',
     'Database release test' => 'bin/test-database-release.php',
+    'Release readiness test' => 'bin/test-release-readiness.php',
     'Database installation test' => 'bin/test-database-install.php',
     'Database relationship integrity test' => 'bin/test-relationship-integrity.php',
     'Database migration instructions' => 'database/migrations/README.md',

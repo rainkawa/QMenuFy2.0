@@ -1,8 +1,8 @@
-# QMenuFy 2.4.4.9
+# QMenuFy 2.4.4.10
 
-## Release 2.4.4.9
+## Release 2.4.4.10
 
-Database integrity verification, migration validation and protected database backup/restore commands.
+Final release audit, version consistency, CI verification and 2.5.0 launch readiness.
 
 
 QMenuFy is a lightweight QR digital menu platform for restaurants.
@@ -120,6 +120,16 @@ Restore a selected backup after reviewing it:
 
 Backups are stored in `storage/backups/`, outside the public directory and excluded from Git. Restore replaces existing database tables and data.
 
+## 2.5.0 launch readiness
+
+Release 2.4.4.10 is the final pre-launch audit. Before the 2.5.0 launch,
+verify the production domain and HTTPS, database credentials, SMTP delivery,
+administrator access, restaurant isolation, public menu URLs, QR downloads,
+upload permissions and independent database/file backups.
+
+Do not treat passing automated tests as a substitute for verifying the
+actual production hosting environment.
+
 ## Public URL configuration
 
 Set `public_base_url` in `config/app.php` to the HTTPS origin.
@@ -181,6 +191,7 @@ Email: info@qmenufy.com
 - **2.4.4.7** — Official SMTP sender identity, email validation and consistent QMenuFy login links.
 - **2.4.4.8** — HTTP security headers, session protection and upload security verification.
 - **2.4.4.9** — Database integrity checks, migration validation and protected backup/restore commands.
+- **2.4.4.10** — Final release audit, version consistency, documentation and 2.5.0 readiness.
 
 ### 2.3.x
 

@@ -9,7 +9,7 @@ use QMenuFy\Core\Auth;
 $user = Auth::user();
 $app = require dirname(__DIR__) . '/config/app.php';
 
-$version = (string) ($app['version'] ?? '2.4.4');
+$version = (string) ($app['version'] ?? '2.4.4.10');
 $baseUrl = rtrim((string) ($app['public_base_url'] ?? ''), '/');
 
 $canonicalUrl = $baseUrl !== '' ? $baseUrl . '/' : '';

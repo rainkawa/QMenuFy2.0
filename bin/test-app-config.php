@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 echo "========================================\\n";
-echo " QMenuFy 2.4.4.5 APPLICATION CONFIG TEST\\n";
+echo " QMenuFy 2.4.4.10 APPLICATION CONFIG TEST\\n";
 echo "========================================\\n";
 
 $root = dirname(__DIR__);
@@ -24,7 +24,7 @@ $checks = [
         ($config['name'] ?? null) === 'QMenuFy',
 
     'Application version is 2.4.4.5' =>
-        ($config['version'] ?? null) === '2.4.4.5',
+        ($config['version'] ?? null) === '2.4.4.10',
 
     'Official public URL is HTTPS qmenufy.com' =>
         $baseUrl === 'https://qmenufy.com',

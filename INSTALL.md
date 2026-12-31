@@ -1,4 +1,4 @@
-# QMenuFy 2.4.4.9 Installation and Update Guide
+# QMenuFy 2.4.4.10 Installation and Update Guide
 
 This document describes fresh installation, production deployment and safe
 updates for QMenuFy.
@@ -319,7 +319,7 @@ Also verify PHP upload limits and available disk space.
 Check Apache rewrite configuration or the equivalent Nginx routing rules.
 Confirm that the web server document root points to `public/`.
 
-## 7. Local development
+## 8. Local development
 
 From the project root:
 
@@ -414,7 +414,7 @@ See:
 
 Branch protection must be enabled separately in GitHub repository settings.
 
-## 8. Database backup and restore
+## 9. Database backup and restore
 
 Create a database backup:
 
@@ -435,3 +435,27 @@ Always preserve an independent backup before restoring.
 The application does not automatically schedule backups or upload them
 to an external storage provider. Configure off-server backup retention
 separately.
+
+## 10. Final release readiness
+
+Before deploying the 2.5.0 production release, verify each item:
+
+- Confirm `config/app.php` identifies the application as QMenuFy.
+- Confirm the application version matches the deployed release.
+- Confirm the canonical public URL is `https://qmenufy.com`.
+- Confirm DNS resolves to the intended production server.
+- Confirm HTTPS is valid and HTTP requests are redirected appropriately by the web server.
+- Confirm the document root points only to `public/`.
+- Confirm `config/database.php` and `config/mail.php` remain private.
+- Confirm SMTP can deliver mail from `info@qmenufy.com`.
+- Confirm a platform administrator can sign in.
+- Confirm restaurant managers can access only their assigned restaurant.
+- Confirm public restaurant menus and QR links resolve on the production domain.
+- Confirm image uploads and download permissions work.
+- Create a database backup and an independent copy of uploaded files.
+- Verify the latest GitHub Actions workflow passes on PHP 8.1 and PHP 8.5.
+- Review server error logs after production smoke tests.
+
+Automated source tests do not prove DNS, hosting, TLS, SMTP provider,
+filesystem ownership or production database permissions are configured
+correctly. Verify those directly on the production environment.

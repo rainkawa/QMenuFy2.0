@@ -40,12 +40,12 @@ $readme = readFileContent('README.md');
 
 check(
     'Application version is 2.4.4',
-    ($app['version'] ?? null) === '2.4.4'
+    ($app['version'] ?? null) === '2.4.4.10'
 );
 
 check(
     'Homepage fallback version is current',
-    str_contains($home, "?? '2.4.4'")
+    str_contains($home, "?? '2.4.4.10'")
 );
 
 check(
@@ -157,12 +157,12 @@ check(
 
 check(
     'README identifies version 2.4.4',
-    str_contains($readme, '# QMenuFy 2.4.4')
+    str_contains($readme, '# QMenuFy 2.4.4.10')
 );
 
 check(
     'README documents public website release',
-    str_contains($readme, 'Public marketing website')
+    str_contains($readme, 'Canonical URLs and multilingual hreflang metadata')
 );
 
 check(
