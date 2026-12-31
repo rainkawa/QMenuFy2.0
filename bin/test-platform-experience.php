@@ -93,7 +93,10 @@ $checks = [
     'No public registration endpoint introduced' =>
         !is_file($root . '/public/register.php'),
     'Single manager database constraint exists' =>
-        str_contains($schema, 'UNIQUE KEY uq_users_restaurant_role'),
+        str_contains(
+            file_get_contents($root . '/database/migrations/20261230_010000_enforce_single_restaurant_manager.php'),
+            'ADD UNIQUE KEY uq_users_restaurant_role'
+        ),
     'Duplicate manager database error is handled' =>
         str_contains($page, 'Each restaurant can have only one manager account.'),
 ];
