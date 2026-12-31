@@ -1,4 +1,4 @@
-# QMenuFy 2.4.4.8 Installation and Update Guide
+# QMenuFy 2.4.4.9 Installation and Update Guide
 
 This document describes fresh installation, production deployment and safe
 updates for QMenuFy.
@@ -148,6 +148,12 @@ Also verify the following in a browser:
 
 ### Step 1: Back up the database
 
+Create an application-managed backup from the project root:
+
+    php bin/backup-database.php
+
+The SQL file is stored in `storage/backups/`. Keep a separate copy outside the server.
+
 Create a complete database backup before updating.
 
 Example using `mysqldump`:
@@ -197,6 +203,12 @@ migration runner.
 
 Never edit a migration file after it has been applied. Create a new
 migration for subsequent database changes.
+
+To restore a backup, use the exact filename and configured database name. This replaces existing database tables and data:
+
+    php bin/restore-database.php BACKUP_FILENAME.sql --confirm=DATABASE_NAME
+
+Review the backup before restoring. Do not restore an untrusted SQL file.
 
 ### Step 5: Run system checks
 
@@ -401,3 +413,25 @@ See:
     .github/BRANCH_PROTECTION.md
 
 Branch protection must be enabled separately in GitHub repository settings.
+
+## 8. Database backup and restore
+
+Create a database backup:
+
+    php bin/backup-database.php
+
+Backups are stored in `storage/backups/`, outside the public document root.
+The backup command uses the configured database credentials and a
+transactional dump for InnoDB tables.
+
+Restore a backup:
+
+    php bin/restore-database.php BACKUP_FILENAME.sql --confirm=DATABASE_NAME
+
+The confirmation value must exactly match the database name in
+`config/database.php`. Restore replaces existing tables and data.
+Always preserve an independent backup before restoring.
+
+The application does not automatically schedule backups or upload them
+to an external storage provider. Configure off-server backup retention
+separately.

@@ -1,8 +1,8 @@
-# QMenuFy 2.4.4.8
+# QMenuFy 2.4.4.9
 
-## Release 2.4.4.8
+## Release 2.4.4.9
 
-Security hardening, HTTP security headers, session protection and upload security verification.
+Database integrity verification, migration validation and protected database backup/restore commands.
 
 
 QMenuFy is a lightweight QR digital menu platform for restaurants.
@@ -108,6 +108,18 @@ not automatically execute legacy one-off migration scripts.
 
 The initial `database/schema.sql` remains the fresh-install schema.
 
+## Database backup and restore
+
+Create a database backup:
+
+    php bin/backup-database.php
+
+Restore a selected backup after reviewing it:
+
+    php bin/restore-database.php BACKUP_FILENAME.sql --confirm=DATABASE_NAME
+
+Backups are stored in `storage/backups/`, outside the public directory and excluded from Git. Restore replaces existing database tables and data.
+
 ## Public URL configuration
 
 Set `public_base_url` in `config/app.php` to the HTTPS origin.
@@ -167,6 +179,8 @@ Email: info@qmenufy.com
 - **2.4.4.5** — Official qmenufy.com domain, production application identity and configuration validation.
 - **2.4.4.6** — Canonical metadata, multilingual hreflang, social previews and strict sitemap/robots domain validation.
 - **2.4.4.7** — Official SMTP sender identity, email validation and consistent QMenuFy login links.
+- **2.4.4.8** — HTTP security headers, session protection and upload security verification.
+- **2.4.4.9** — Database integrity checks, migration validation and protected backup/restore commands.
 
 ### 2.3.x
 

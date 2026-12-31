@@ -71,3 +71,22 @@ Show help:
 The existing `database/schema.sql` remains the initial database schema.
 The legacy migration scripts remain available for historical installations
 and are not executed by the new migration runner.
+
+## Database backup and restore
+
+Create a database backup from the project root:
+
+    php bin/backup-database.php
+
+Backups are written to `storage/backups/` with restrictive file
+permissions. The backup directory is excluded from Git.
+
+Restore only after reviewing the selected backup. Restore replaces
+existing tables and data in the configured database.
+
+    php bin/restore-database.php BACKUP_FILENAME.sql --confirm=DATABASE_NAME
+
+Replace the filename and database name with their exact values.
+The restore command refuses to run without explicit database confirmation.
+
+Keep an independent copy of important backups outside the application server.

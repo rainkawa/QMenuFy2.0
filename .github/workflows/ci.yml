@@ -82,6 +82,11 @@ jobs:
           php bin/test-sitemap.php
           php bin/test-public-seo.php
 
+      - name: Run database installation and integrity tests
+        run: |
+          php bin/test-database-install.php
+          php bin/test-database-release.php
+
       - name: Run system checks
         run: |
           mkdir -p storage public/uploads

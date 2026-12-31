@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 return [
     'name' => 'QMenuFy',
-    'version' => '2.4.4.8',
+    'version' => '2.4.4.9',
     'public_base_url' => 'https://qmenufy.com',
     'environment' => 'production',
     'timezone' => 'Europe/Belgrade',
