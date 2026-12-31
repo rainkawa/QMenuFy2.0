@@ -1411,6 +1411,386 @@ $totalProducts = count($products);
             }
         }
 
+
+
+/* QMenuFy — Clean minimal restaurant menu */
+:root {
+    color-scheme: light;
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    background: #ffffff;
+    color: #202124;
+}
+
+html {
+    scroll-padding-top: 78px;
+}
+
+body {
+    background: #ffffff;
+    color: #202124;
+}
+
+.container {
+    width: min(720px, 100%);
+    padding: 18px 18px 40px;
+}
+
+.top {
+    margin-bottom: 18px;
+}
+
+.brand {
+    color: #555b61;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+}
+
+.languages {
+    gap: 4px;
+}
+
+.languages a {
+    padding: 6px 9px;
+    border: 1px solid #e8e8e8;
+    border-radius: 6px;
+    background: #fff;
+    color: #666;
+}
+
+.languages a.selected {
+    border-color: #222;
+    background: #222;
+    color: #fff;
+}
+
+.hero {
+    padding: 12px 0 20px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    text-align: left;
+}
+
+.restaurant-logo {
+    width: 68px;
+    height: 68px;
+    margin: 0 0 14px;
+    border: 0;
+    border-radius: 10px;
+    background: #f5f5f5;
+}
+
+.hero h1 {
+    color: #202124;
+    font-size: clamp(25px, 6vw, 32px);
+    letter-spacing: -0.7px;
+}
+
+.hero p {
+    margin: 8px 0 0;
+    color: #777;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.hero .address {
+    color: #555;
+}
+
+.menu-heading {
+    margin: 20px 0 12px;
+}
+
+.menu-heading h2 {
+    color: #202124;
+    font-size: 20px;
+}
+
+.product-count {
+    color: #888;
+}
+
+.search-box {
+    margin-bottom: 12px;
+}
+
+.search-box input {
+    padding: 12px 42px 12px 13px;
+    border: 1px solid #e7e7e7;
+    border-radius: 8px;
+    background: #fafafa;
+    color: #202124;
+    font-size: 14px;
+}
+
+.search-box input:focus {
+    border-color: #888;
+}
+
+.search-icon {
+    color: #777;
+}
+
+.category-nav {
+    top: 0;
+    gap: 18px;
+    margin: 0 -18px 14px;
+    padding: 12px 18px;
+    border: 0;
+    border-bottom: 1px solid #eeeeee;
+    background: rgba(255,255,255,.97);
+    scrollbar-width: none;
+}
+
+.category-nav::-webkit-scrollbar {
+    display: none;
+}
+
+.category-nav a {
+    padding: 7px 0;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: #666;
+    font-size: 13px;
+}
+
+.category-nav a:hover,
+.category-nav a:focus {
+    border-color: #222;
+    background: transparent;
+    color: #222;
+}
+
+.category-section {
+    padding-top: 4px;
+    margin-bottom: 24px;
+}
+
+.section-title {
+    margin: 14px 0 10px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid #eeeeee;
+    color: #202124;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.category-description {
+    color: #777;
+    font-size: 12px;
+}
+
+.product-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.product-card {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 13px 0;
+    border: 0;
+    border-bottom: 1px solid #eeeeee;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    cursor: pointer;
+}
+
+.product-card:last-child {
+    border-bottom: 0;
+}
+
+.product-image {
+    width: 76px;
+    height: 76px;
+    flex: 0 0 76px;
+    border: 0;
+    border-radius: 8px;
+    background: #f3f3f3;
+    object-fit: cover;
+}
+
+.product-info {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+}
+
+.product-info h3 {
+    margin: 0 0 5px;
+    color: #202124;
+    font-size: 14px;
+    font-weight: 650;
+    line-height: 1.4;
+}
+
+.product-info p {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    margin: 0;
+    color: #777;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.price {
+    flex: 0 0 auto;
+    color: #202124;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.featured-badge {
+    margin-bottom: 5px;
+    padding: 2px 6px;
+    border: 0;
+    border-radius: 4px;
+    background: #f2f2f2;
+    color: #555;
+    font-size: 10px;
+}
+
+.product-dialog {
+    border: 1px solid #eeeeee;
+    border-radius: 12px;
+    background: #fff;
+    color: #202124;
+}
+
+.product-dialog::backdrop {
+    background: rgba(0,0,0,.48);
+    backdrop-filter: none;
+}
+
+.product-dialog-content {
+    padding: 18px;
+}
+
+.product-dialog-image {
+    border: 0;
+    border-radius: 8px;
+    background: #f5f5f5;
+}
+
+.product-dialog h2,
+.product-dialog-price {
+    color: #202124;
+}
+
+.product-dialog-description {
+    color: #666;
+}
+
+.product-dialog-allergens,
+.product-dialog-diet-labels {
+    border: 0;
+    border-radius: 8px;
+    background: #f7f7f7;
+}
+
+.product-dialog-allergens h3,
+.product-dialog-diet-labels h3 {
+    color: #333;
+}
+
+.product-dialog-allergens li {
+    border-color: #e5e5e5;
+    background: #fff;
+    color: #444;
+}
+
+.product-dialog-diet-labels li {
+    border-color: #dce9df;
+    background: #fff;
+    color: #356344;
+}
+
+.product-dialog-close {
+    border-color: #222;
+    border-radius: 7px;
+    background: #222;
+    color: #fff;
+}
+
+.contact {
+    padding: 16px 0;
+    border: 0;
+    border-top: 1px solid #eee;
+    border-radius: 0;
+    background: transparent;
+}
+
+.contact h2 {
+    color: #222;
+}
+
+.contact p {
+    color: #666;
+}
+
+.contact a {
+    border-color: #222;
+    border-radius: 7px;
+    background: #222;
+    color: #fff;
+}
+
+.back-top {
+    border: 0;
+    color: #666;
+}
+
+footer {
+    color: #999;
+}
+
+@media (max-width: 560px) {
+    .container {
+        padding: 14px 14px 32px;
+    }
+
+    .category-nav {
+        margin-left: -14px;
+        margin-right: -14px;
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+
+    .product-card {
+        flex-direction: row;
+        gap: 11px;
+        padding: 12px 0;
+    }
+
+    .product-image {
+        width: 68px;
+        height: 68px;
+        flex-basis: 68px;
+    }
+
+    .product-info {
+        padding: 0;
+    }
+
+    .product-info h3 {
+        font-size: 14px;
+    }
+
+    .price {
+        font-size: 13px;
+    }
+}
+
     </style>
 </head>
 <body>

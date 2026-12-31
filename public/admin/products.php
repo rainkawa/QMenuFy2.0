@@ -958,7 +958,53 @@ foreach ($successMessages as $key => $message) {
             border-bottom:1px solid #29253a;
         }
         .product:last-child { border-bottom:0; }
-        .product-name { font-weight:700; font-size:16px; }
+        .product-name { font-weight:700; font-size:15px; }
+        .product-editor {
+            margin-top: 10px;
+            border-top: 1px solid #29253a;
+        }
+        .product-editor summary {
+            display: inline-flex;
+            align-items: center;
+            min-height: 38px;
+            padding: 7px 12px;
+            border: 1px solid #383349;
+            border-radius: 7px;
+            background: #191725;
+            color: #ddd6fe;
+            font-size: 12px;
+            font-weight: 650;
+            cursor: pointer;
+            list-style: none;
+        }
+        .product-editor summary::-webkit-details-marker {
+            display: none;
+        }
+        .product-editor summary::before {
+            content: "+";
+            margin-right: 7px;
+            font-size: 16px;
+        }
+        .product-editor[open] summary::before {
+            content: "−";
+        }
+        .product-editor[open] {
+            padding-top: 12px;
+        }
+        .product-editor > form,
+        .product-editor > .actions {
+            margin-top: 12px;
+        }
+        .product-editor .field {
+            margin: 12px 0;
+        }
+        .product-editor .allergen-grid {
+            grid-template-columns: repeat(auto-fit,minmax(160px,1fr));
+        }
+        .product-editor .allergen-option {
+            padding: 8px;
+            font-size: 12px;
+        }
         .featured-option {
             display:flex !important;
             align-items:center;
@@ -1181,6 +1227,9 @@ foreach ($successMessages as $key => $message) {
                         </span>
                     </p>
 
+                    <details class="product-editor">
+                        <summary>Edit product</summary>
+
                     <?php if (!empty($product['image_path'])): ?>
                         <img
                             src="<?= product_e($product['image_path']) ?>"
@@ -1392,6 +1441,7 @@ foreach ($successMessages as $key => $message) {
                             <button class="danger" type="submit">Delete</button>
                         </form>
                     </div>
+                    </details>
                 </article>
             <?php endforeach; ?>
         </section>
