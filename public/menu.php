@@ -575,420 +575,553 @@ $totalProducts = count($products);
     <title><?= menu_e($seoTitle) ?></title>
 
     <style>
-
 :root {
-    color-scheme: light;
-    --bg: #f5f5f2;
-    --surface: #ffffff;
-    --ink: #20211f;
-    --muted: #777a73;
-    --line: #e8e9e4;
-    --accent: #315c45;
-    --accent-soft: #eaf0eb;
-    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    color: var(--ink);
-    background: var(--bg);
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
+    color-scheme: dark;
+    --bg: #09090f;
+    --panel: #11101a;
+    --panel-2: #171323;
+    --panel-3: #1c172b;
+    --border: #29253a;
+    --border-hover: #51436e;
+    --purple: #a78bfa;
+    --purple-strong: #8b5cf6;
+    --text: #f5f3ff;
+    --muted: #aaa3ba;
+    --soft: #777087;
+    --success: #42c995;
+    --radius: 17px;
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
+
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+
+html {
+    min-width: 320px;
+    scroll-behavior: smooth;
+    background: var(--bg);
+}
+
 body {
     margin: 0;
     min-height: 100vh;
-    background: var(--bg);
-    color: var(--ink);
+    color: var(--text);
+    background:
+        radial-gradient(ellipse at 50% -15%, rgba(88, 54, 145, .24), transparent 43%),
+        radial-gradient(ellipse at 100% 35%, rgba(74, 48, 120, .09), transparent 34%),
+        var(--bg);
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
 }
+
 body, button, input { font-family: inherit; }
-button, input { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
 a { color: inherit; }
+
+[hidden] { display: none !important; }
+
 .menu-shell {
-    width: min(100% - 32px, 760px);
+    width: min(1040px, calc(100% - 40px));
     margin: 0 auto;
-    padding: 18px 0 42px;
+    padding: 22px 0 45px;
 }
+
+/* Brand bar */
 .top {
+    min-height: 58px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    min-height: 36px;
-    margin-bottom: 18px;
+    gap: 16px;
+    padding: 0 0 17px;
+    border-bottom: 1px solid rgba(255,255,255,.07);
 }
+
 .brand {
-    color: var(--muted);
-    font-size: 11px;
-    font-weight: 750;
-    letter-spacing: .12em;
-    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: #f5f3ff;
+    font-size: 19px;
+    font-weight: 850;
+    letter-spacing: -.8px;
 }
+
+.brand::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+    background: var(--purple);
+    box-shadow: 0 0 18px rgba(167,139,250,.75);
+    transform: rotate(45deg);
+}
+
 .languages {
     display: flex;
     align-items: center;
-    gap: 4px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 5px;
 }
+
 .languages a {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 34px;
-    height: 30px;
-    padding: 0 8px;
-    border-radius: 6px;
+    min-width: 37px;
+    padding: 7px 9px;
+    border: 1px solid transparent;
+    border-radius: 8px;
     color: var(--muted);
     font-size: 10px;
-    font-weight: 750;
+    font-weight: 800;
+    text-align: center;
     text-decoration: none;
+    transition: .2s ease;
 }
+
+.languages a:hover,
 .languages a.selected {
-    background: var(--ink);
-    color: #fff;
+    border-color: rgba(167,139,250,.35);
+    color: #e9ddff;
+    background: rgba(139,92,246,.13);
 }
+
+/* Restaurant identity */
 .restaurant-header {
+    position: relative;
     display: grid;
-    grid-template-columns: 88px minmax(0, 1fr);
+    grid-template-columns: 104px minmax(0,1fr);
     align-items: center;
-    gap: 18px;
-    padding: 8px 0 25px;
-    border-bottom: 1px solid var(--line);
+    gap: 24px;
+    margin: 30px 0 34px;
+    padding: 29px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    background:
+        radial-gradient(ellipse at 90% 0%, rgba(139,92,246,.18), transparent 48%),
+        linear-gradient(135deg, #171323, #100f18 75%);
+    box-shadow: 0 22px 65px rgba(0,0,0,.22);
 }
-.restaurant-logo, .restaurant-logo-placeholder {
-    width: 88px;
-    height: 88px;
-    border-radius: 10px;
+
+.restaurant-header::after {
+    position: absolute;
+    right: -70px;
+    bottom: -125px;
+    width: 260px;
+    height: 260px;
+    border: 1px solid rgba(167,139,250,.12);
+    border-radius: 50%;
+    content: "";
+    pointer-events: none;
 }
-.restaurant-logo {
-    display: block;
-    object-fit: cover;
-    background: #e7e8e2;
-}
+
+.restaurant-logo,
 .restaurant-logo-placeholder {
+    position: relative;
+    z-index: 1;
     display: flex;
+    width: 104px;
+    height: 104px;
     align-items: center;
     justify-content: center;
-    background: #e7e8e2;
-    color: #687267;
-    font-size: 30px;
-    font-weight: 800;
+    border: 1px solid rgba(167,139,250,.3);
+    border-radius: 19px;
+    background: linear-gradient(145deg, #29203e, #171323);
+    color: var(--purple);
+    object-fit: cover;
+    font-size: 38px;
+    font-weight: 850;
+    box-shadow: 0 10px 30px rgba(0,0,0,.25);
 }
-.restaurant-copy { min-width: 0; }
+
+.restaurant-copy { position: relative; z-index: 1; min-width: 0; }
+
 .restaurant-eyebrow {
-    margin: 0 0 6px;
-    color: var(--accent);
+    margin: 0 0 7px;
+    color: var(--purple);
     font-size: 10px;
-    font-weight: 800;
-    letter-spacing: .13em;
+    font-weight: 850;
+    letter-spacing: 2px;
 }
+
 .restaurant-header h1 {
     margin: 0;
-    font-size: clamp(24px, 5vw, 34px);
-    font-weight: 780;
-    line-height: 1.12;
-    letter-spacing: -.9px;
+    color: var(--text);
+    font-size: clamp(25px, 4vw, 37px);
+    font-weight: 850;
+    line-height: 1.15;
+    letter-spacing: -1.5px;
     overflow-wrap: anywhere;
 }
+
 .restaurant-description {
-    margin: 7px 0 0;
+    max-width: 680px;
+    margin: 10px 0 0;
     color: var(--muted);
-    font-size: 12px;
-    line-height: 1.55;
+    font-size: 13px;
+    line-height: 1.75;
 }
+
 .restaurant-meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 7px 15px;
-    margin-top: 10px;
-}
-.restaurant-meta a, .restaurant-meta span {
-    color: #62665f;
+    gap: 9px 18px;
+    margin-top: 16px;
+    color: #c4bbd5;
     font-size: 11px;
+}
+
+.restaurant-meta span,
+.restaurant-meta a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #c4bbd5;
     text-decoration: none;
 }
+
+.restaurant-meta span::before { content: "⌖"; color: var(--purple); }
+.restaurant-meta a::before { content: "↗"; color: var(--purple); }
+
+/* Menu heading and search */
 .menu-heading {
     display: flex;
-    align-items: baseline;
+    align-items: flex-end;
     justify-content: space-between;
-    gap: 12px;
-    margin: 28px 0 15px;
-}
-.menu-heading h2 {
-    margin: 0;
-    font-size: 25px;
-    font-weight: 800;
-    letter-spacing: -.7px;
-}
-.product-count {
-    color: var(--muted);
-    font-size: 11px;
-    white-space: nowrap;
-}
-.search-box {
-    position: relative;
+    gap: 15px;
     margin: 0 0 17px;
 }
+
+.menu-heading h2 {
+    margin: 0;
+    color: var(--text);
+    font-size: 25px;
+    font-weight: 820;
+    letter-spacing: -.9px;
+}
+
+.product-count {
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--purple);
+    background: rgba(139,92,246,.08);
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.search-box {
+    position: relative;
+    margin: 0 0 23px;
+}
+
 .search-box input {
     display: block;
     width: 100%;
-    height: 47px;
-    padding: 0 45px 0 15px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
+    height: 49px;
+    padding: 0 48px 0 17px;
     outline: none;
-    background: var(--surface);
-    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    color: var(--text);
+    background: rgba(17,16,26,.92);
     font-size: 13px;
+    transition: .2s ease;
 }
+
+.search-box input::placeholder { color: var(--soft); }
+
 .search-box input:focus {
-    border-color: #aab9ad;
-    box-shadow: 0 0 0 3px rgba(49,92,69,.07);
+    border-color: var(--purple-strong);
+    box-shadow: 0 0 0 3px rgba(139,92,246,.12);
 }
-.search-box input::placeholder { color: #999d95; }
+
 .search-icon {
     position: absolute;
     top: 50%;
-    right: 15px;
+    right: 17px;
+    color: var(--purple);
+    font-size: 22px;
     transform: translateY(-50%);
-    color: var(--muted);
-    font-size: 20px;
     pointer-events: none;
 }
+
+/* Main menu layout */
+.menu-layout {
+    display: grid;
+    grid-template-columns: 220px minmax(0,1fr);
+    align-items: start;
+    gap: 23px;
+}
+
 .category-overview {
     position: sticky;
-    top: 0;
-    z-index: 20;
-    margin: 0 -16px 22px;
-    padding: 10px 16px;
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-    background: rgba(245,245,242,.96);
-    backdrop-filter: blur(12px);
+    top: 18px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: rgba(17,16,26,.92);
 }
-.section-heading { display: none; }
+
+.category-overview-label {
+    margin: 3px 9px 10px;
+    color: var(--soft);
+    font-size: 9px;
+    font-weight: 850;
+    letter-spacing: 1.7px;
+    text-transform: uppercase;
+}
+
 .category-grid {
     display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    scrollbar-width: none;
-    overscroll-behavior-x: contain;
+    flex-direction: column;
+    gap: 5px;
 }
-.category-grid::-webkit-scrollbar { display: none; }
+
 .category-tile {
-    display: inline-flex;
-    flex: 0 0 auto;
+    display: flex;
     align-items: center;
-    justify-content: center;
-    min-height: 39px;
-    max-width: 230px;
-    padding: 0 15px;
-    overflow: hidden;
-    border: 1px solid #e1e3dc;
-    border-radius: 7px;
-    background: #fff;
-    color: #555b53;
+    justify-content: space-between;
+    gap: 9px;
+    min-height: 43px;
+    padding: 10px 11px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    color: #b9b1c9;
+    background: transparent;
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 650;
     text-decoration: none;
-    white-space: nowrap;
-    transition: background .18s, color .18s, border-color .18s;
+    transition: .18s ease;
 }
-.category-tile.active {
-    border-color: var(--accent);
-    background: var(--accent);
+
+.category-tile::after {
+    content: "›";
+    color: #716987;
+    font-size: 19px;
+    line-height: 1;
+}
+
+.category-tile:hover {
     color: #fff;
+    background: rgba(255,255,255,.035);
 }
-.category-tile-number, .category-tile img { display: none; }
-.category-tile-title {
-    overflow: hidden;
-    text-overflow: ellipsis;
+
+.category-tile.active {
+    border-color: rgba(167,139,250,.24);
+    color: #eee8ff;
+    background: linear-gradient(100deg, rgba(139,92,246,.19), rgba(139,92,246,.06));
 }
-.category-section {
-    display: none;
-    margin: 0 0 30px;
-    scroll-margin-top: 78px;
+
+.category-tile.active::after { color: var(--purple); }
+
+.menu-content {
+    min-width: 0;
+    padding: 21px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: linear-gradient(150deg, rgba(19,17,29,.98), rgba(14,13,21,.98));
+    box-shadow: 0 16px 45px rgba(0,0,0,.15);
 }
-.category-section.active { display: block; }
-.category-section[hidden] { display: none !important; }
+
+.category-section { min-width: 0; }
+
 .category-title-row {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin: 0 0 15px;
-    padding: 0 0 12px;
-    border-bottom: 1px solid var(--line);
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
 }
+
 .category-title-row h2 {
     margin: 0;
-    font-size: 22px;
-    font-weight: 800;
-    letter-spacing: -.55px;
+    color: var(--text);
+    font-size: 21px;
+    font-weight: 820;
+    letter-spacing: -.7px;
+    overflow-wrap: anywhere;
 }
+
 .category-title-row span {
-    color: var(--muted);
-    font-size: 11px;
+    color: var(--soft);
+    font-size: 10px;
     white-space: nowrap;
 }
+
 .category-description {
-    margin: -3px 0 15px;
+    margin: 13px 0 3px;
     color: var(--muted);
     font-size: 12px;
-    line-height: 1.6;
+    line-height: 1.7;
 }
-.product-list {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0;
+
+.category-empty,
+.empty {
+    margin-top: 15px;
+    padding: 25px;
+    border: 1px dashed var(--border-hover);
+    border-radius: 11px;
+    color: var(--muted);
+    text-align: center;
 }
+
+/* Product rows */
+.product-list { display: flex; flex-direction: column; }
+
 .product-card {
     display: grid;
-    grid-template-columns: 112px minmax(0, 1fr);
+    grid-template-columns: 104px minmax(0,1fr);
     align-items: center;
-    gap: 14px;
+    gap: 17px;
     min-width: 0;
-    padding: 15px 0;
-    border: 0;
-    border-bottom: 1px solid var(--line);
-    border-radius: 0;
-    background: transparent;
+    padding: 17px 0;
+    border-bottom: 1px solid rgba(255,255,255,.065);
     cursor: pointer;
-    text-align: left;
-    transition: background .15s;
+    transition: background .18s ease;
 }
-.product-card:active { background: rgba(49,92,69,.035); }
-.product-card[hidden] { display: none !important; }
-.product-card:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
-}
+
+.product-card:last-child { border-bottom: 0; }
+.product-card:hover .product-info h3 { color: var(--purple); }
+
 .product-media {
-    width: 112px;
-    height: 96px;
+    width: 104px;
+    height: 91px;
     overflow: hidden;
-    border-radius: 8px;
-    background: #e8e9e3;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: linear-gradient(145deg, #211a31, #15121f);
 }
+
 .product-media img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transition: transform .3s ease;
 }
+
+.product-card:hover .product-media img { transform: scale(1.045); }
+
 .product-media-placeholder {
     display: flex;
-    align-items: center;
-    justify-content: center;
     width: 100%;
     height: 100%;
-    background: #e8e9e3;
-    color: #858b80;
-    font-size: 25px;
-    font-weight: 750;
+    align-items: center;
+    justify-content: center;
+    color: rgba(167,139,250,.75);
+    font-size: 27px;
+    font-weight: 850;
 }
+
 .product-content { min-width: 0; }
+
 .product-topline {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 10px;
+    gap: 14px;
 }
-.product-info { min-width: 0; flex: 1; }
+
+.product-info { min-width: 0; }
+
 .product-info h3 {
     margin: 0;
-    color: var(--ink);
+    color: #f1edfa;
     font-size: 14px;
     font-weight: 760;
     line-height: 1.4;
+    transition: color .18s ease;
     overflow-wrap: anywhere;
 }
+
 .product-info p {
     display: -webkit-box;
-    margin: 6px 0 0;
+    margin: 5px 0 0;
     overflow: hidden;
-    color: var(--muted);
+    color: #9991a9;
     font-size: 11px;
-    line-height: 1.5;
+    line-height: 1.65;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 2;
 }
+
 .price {
     flex: 0 0 auto;
-    color: var(--accent);
-    font-size: 13px;
-    font-weight: 800;
+    padding: 6px 9px;
+    border: 1px solid rgba(167,139,250,.23);
+    border-radius: 8px;
+    color: #d9caff;
+    background: rgba(139,92,246,.10);
+    font-size: 12px;
+    font-weight: 850;
     white-space: nowrap;
 }
+
 .featured-badge {
     display: inline-flex;
-    margin: 0 0 4px;
-    color: var(--accent);
+    margin-bottom: 5px;
+    color: #c5a9ff;
     font-size: 9px;
-    font-weight: 800;
-    letter-spacing: .04em;
-    text-transform: uppercase;
+    font-weight: 850;
+    letter-spacing: .4px;
 }
-.empty, .category-empty {
-    padding: 22px 0;
-    color: var(--muted);
-    font-size: 13px;
-}
-.search-empty {
-    display: none;
-    padding: 25px 0;
-    color: var(--muted);
-    text-align: center;
-    font-size: 13px;
-}
+
+/* Product detail */
 .product-dialog {
-    width: min(450px, calc(100% - 24px));
+    width: min(470px, calc(100% - 28px));
+    max-width: 470px;
     max-height: min(88vh, 760px);
     padding: 0;
     overflow: auto;
-    border: 0;
-    border-radius: 12px;
-    background: var(--surface);
-    color: var(--ink);
-    box-shadow: 0 18px 60px rgba(0,0,0,.2);
+    border: 1px solid var(--border-hover);
+    border-radius: 18px;
+    color: var(--text);
+    background: #12101b;
+    box-shadow: 0 25px 100px rgba(0,0,0,.65);
 }
-.product-dialog::backdrop {
-    background: rgba(20,22,20,.58);
-    backdrop-filter: blur(3px);
-}
-.product-dialog-content { padding: 19px; }
+
+.product-dialog::backdrop { background: rgba(4,3,8,.82); backdrop-filter: blur(5px); }
+
+.product-dialog-content { padding: 23px; }
+
 .product-dialog-image {
     display: block;
-    width: calc(100% + 38px);
-    max-width: none;
-    height: 230px;
-    margin: -19px -19px 18px;
+    width: 100%;
+    max-height: 240px;
+    margin-bottom: 19px;
+    border-radius: 12px;
     object-fit: cover;
-    background: #e8e9e3;
 }
+
 .product-dialog-content h2 {
-    margin: 0 0 8px;
-    font-size: 22px;
-    font-weight: 800;
-}
-.product-dialog-description, .product-dialog-content p {
-    color: var(--muted);
-    font-size: 13px;
-    line-height: 1.65;
-}
-.product-dialog-price {
-    margin: 16px 0;
-    color: var(--accent);
-    font-size: 21px;
-    font-weight: 850;
-}
-.product-dialog-content section {
-    margin-top: 17px;
-    padding-top: 14px;
-    border-top: 1px solid var(--line);
-}
-.product-dialog-content section h3 {
     margin: 0 0 9px;
-    font-size: 13px;
-    font-weight: 800;
+    color: var(--text);
+    font-size: 22px;
+    font-weight: 830;
+    line-height: 1.3;
 }
+
+.product-dialog-description,
+.product-dialog-ingredients p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.75;
+}
+
+.product-dialog-content section { margin-top: 18px; }
+
+.product-dialog-content section h3 {
+    margin: 0 0 8px;
+    color: var(--purple);
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
 .product-dialog-content ul {
     display: flex;
     flex-wrap: wrap;
@@ -997,102 +1130,154 @@ a { color: inherit; }
     padding: 0;
     list-style: none;
 }
+
 .product-dialog-content li {
     padding: 6px 9px;
-    border-radius: 6px;
-    background: #f0f2ed;
-    color: #555d53;
-    font-size: 11px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: #c9c0d8;
+    background: var(--panel-2);
+    font-size: 10px;
 }
-.product-dialog-actions { margin-top: 20px; }
+
+.product-dialog-price {
+    margin-top: 17px;
+    color: #d8c6ff;
+    font-size: 19px;
+    font-weight: 850;
+}
+
+.product-dialog-actions { margin-top: 22px; }
+
 .product-dialog-close {
     width: 100%;
-    min-height: 44px;
-    border: 0;
-    border-radius: 7px;
-    background: var(--ink);
-    color: #fff;
-    font-size: 13px;
-    font-weight: 750;
+    min-height: 45px;
+    border: 1px solid rgba(167,139,250,.4);
+    border-radius: 9px;
+    color: #f4edff;
+    background: linear-gradient(110deg, #7045c7, #8b5cf6);
+    font-size: 12px;
+    font-weight: 800;
     cursor: pointer;
 }
+
 .contact {
-    margin-top: 30px;
-    padding: 22px 0;
-    border-top: 1px solid var(--line);
+    margin-top: 25px;
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--panel);
     text-align: center;
 }
-.contact h2 { margin: 0 0 7px; font-size: 17px; font-weight: 800; }
+
+.contact h2 { margin: 0 0 5px; font-size: 16px; font-weight: 800; }
 .contact p { color: var(--muted); font-size: 12px; }
+
 .contact a {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 42px;
-    margin-top: 4px;
-    padding: 0 19px;
-    border-radius: 7px;
-    background: var(--accent);
-    color: #fff;
-    font-size: 12px;
-    font-weight: 750;
-    text-decoration: none;
-}
-.back-top {
-    position: fixed;
-    right: 15px;
-    bottom: 18px;
-    z-index: 30;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border: 1px solid var(--line);
-    border-radius: 50%;
-    background: #fff;
-    color: var(--ink);
-    font-size: 19px;
-    text-decoration: none;
-    box-shadow: 0 3px 12px rgba(0,0,0,.08);
-}
-footer {
-    padding: 17px 0 4px;
-    border-top: 1px solid var(--line);
-    color: var(--muted);
+    min-height: 40px;
+    margin-top: 5px;
+    padding: 0 17px;
+    border: 1px solid rgba(167,139,250,.35);
+    border-radius: 8px;
+    color: #eee6ff;
+    background: rgba(139,92,246,.15);
     font-size: 11px;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.search-empty {
+    display: none;
+    margin-top: 15px;
+    padding: 20px;
+    border: 1px dashed var(--border-hover);
+    border-radius: 10px;
+    color: var(--muted);
     text-align: center;
 }
-footer a { color: var(--ink); font-weight: 800; text-decoration: none; }
-@media (min-width: 650px) {
-    .menu-shell { padding-top: 24px; }
-    .restaurant-header { grid-template-columns: 100px minmax(0,1fr); }
-    .restaurant-logo, .restaurant-logo-placeholder {
-        width: 100px; height: 100px;
-    }
-    .category-overview { margin-left: -20px; margin-right: -20px; padding-left: 20px; padding-right: 20px; }
-    .product-card { grid-template-columns: 136px minmax(0,1fr); gap: 18px; padding: 17px 0; }
-    .product-media { width: 136px; height: 104px; }
-    .product-info h3 { font-size: 15px; }
-    .product-info p { font-size: 12px; }
+
+.back-top {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 30;
+    display: flex;
+    width: 43px;
+    height: 43px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-hover);
+    border-radius: 12px;
+    color: var(--purple);
+    background: rgba(17,16,26,.94);
+    font-size: 20px;
+    text-decoration: none;
+    box-shadow: 0 8px 25px rgba(0,0,0,.3);
+    backdrop-filter: blur(12px);
 }
-@media (max-width: 380px) {
-    .menu-shell { width: calc(100% - 24px); }
-    .restaurant-header { grid-template-columns: 66px minmax(0,1fr); gap: 12px; }
-    .restaurant-logo, .restaurant-logo-placeholder { width: 66px; height: 66px; }
-    .restaurant-header h1 { font-size: 22px; }
-    .product-card { grid-template-columns: 94px minmax(0,1fr); gap: 11px; }
-    .product-media { width: 94px; height: 84px; }
-    .product-info h3 { font-size: 13px; }
-    .price { font-size: 12px; }
+
+footer {
+    padding: 22px 0 4px;
+    color: var(--soft);
+    font-size: 10px;
+    text-align: center;
 }
+
+footer a {
+    color: #c4b0ff;
+    font-weight: 850;
+    letter-spacing: .2px;
+    text-decoration: none;
+}
+
+@media (max-width: 700px) {
+    .menu-shell { width: min(100% - 28px, 560px); padding-top: 14px; }
+    .restaurant-header { grid-template-columns: 76px minmax(0,1fr); gap: 16px; padding: 20px; margin: 21px 0 27px; border-radius: 17px; }
+    .restaurant-logo, .restaurant-logo-placeholder { width: 76px; height: 76px; border-radius: 14px; font-size: 29px; }
+    .restaurant-header h1 { font-size: 25px; }
+    .restaurant-description { font-size: 12px; }
+    .menu-layout { display: block; }
+    .category-overview { position: static; margin-bottom: 12px; padding: 9px; overflow: hidden; }
+    .category-overview-label { margin: 2px 7px 7px; }
+    .category-grid { flex-direction: row; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .category-grid::-webkit-scrollbar { display: none; }
+    .category-tile { flex: 0 0 auto; min-height: 37px; padding: 8px 12px; border-color: var(--border); white-space: nowrap; font-size: 11px; }
+    .category-tile::after { display: none; }
+    .menu-content { padding: 16px; }
+    .category-title-row h2 { font-size: 19px; }
+}
+
+@media (max-width: 430px) {
+    .menu-shell { width: calc(100% - 22px); }
+    .top { min-height: 49px; }
+    .brand { font-size: 17px; }
+    .languages { gap: 2px; }
+    .languages a { min-width: 31px; padding: 6px 5px; font-size: 9px; }
+    .restaurant-header { grid-template-columns: 62px minmax(0,1fr); gap: 13px; padding: 16px; }
+    .restaurant-logo, .restaurant-logo-placeholder { width: 62px; height: 62px; border-radius: 12px; font-size: 24px; }
+    .restaurant-header h1 { font-size: 22px; letter-spacing: -.8px; }
+    .restaurant-eyebrow { font-size: 8px; }
+    .restaurant-meta { gap: 7px 12px; font-size: 10px; }
+    .menu-heading h2 { font-size: 22px; }
+    .product-card { grid-template-columns: 83px minmax(0,1fr); gap: 11px; padding: 14px 0; }
+    .product-media { width: 83px; height: 79px; border-radius: 9px; }
+    .product-info h3 { font-size: 12px; }
+    .product-info p { font-size: 10px; -webkit-line-clamp: 2; }
+    .price { padding: 5px 7px; font-size: 10px; }
+    .product-topline { gap: 7px; }
+    .menu-content { padding: 13px; }
+    .category-title-row h2 { font-size: 17px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         scroll-behavior: auto !important;
         transition-duration: .01ms !important;
     }
 }
-
 </style>
 </head>
 <body>
@@ -1181,130 +1366,127 @@ footer a { color: var(--ink); font-weight: 800; text-decoration: none; }
         <div class="empty"><?= menu_e($t['empty']) ?></div>
     <?php else: ?>
 
-        <section class="category-overview" aria-label="Menu categories">
-            <div class="category-grid" role="tablist">
-                <?php foreach ($groups as $index => $group): ?>
-                    <a
-                        class="category-tile<?= $index === array_key_first($groups) ? ' active' : '' ?>"
-                        href="#<?= menu_e($group['id']) ?>"
-                        data-category-link
-                        role="tab"
-                        aria-selected="<?= $index === array_key_first($groups) ? 'true' : 'false' ?>"
+        <div class="menu-layout">
+            <section class="category-overview" aria-label="Menu categories">
+                <p class="category-overview-label">Categories</p>
+                <div class="category-grid" role="tablist">
+                    <?php foreach ($groups as $index => $group): ?>
+                        <a
+                            class="category-tile<?= $index === array_key_first($groups) ? ' active' : '' ?>"
+                            href="#<?= menu_e($group['id']) ?>"
+                            data-category-link
+                            role="tab"
+                            aria-selected="<?= $index === array_key_first($groups) ? 'true' : 'false' ?>"
+                        ><?= menu_e($group['name']) ?></a>
+                    <?php endforeach; ?>
+                </div>
+            </section>
+
+            <div class="menu-content" id="menu-groups">
+                <?php $firstGroup = true; ?>
+                <?php foreach ($groups as $group): ?>
+                    <section
+                        class="category-section<?= $firstGroup ? ' active' : '' ?>"
+                        id="<?= menu_e($group['id']) ?>"
+                        data-category
+                        <?= $firstGroup ? '' : 'hidden' ?>
                     >
-                        <span class="category-tile-title"><?= menu_e($group['name']) ?></span>
-                    </a>
-                <?php endforeach; ?>
-            </div>
-        </section>
-
-        <div id="menu-groups">
-            <?php $firstGroup = true; ?>
-            <?php foreach ($groups as $group): ?>
-                <section
-                    class="category-section<?= $firstGroup ? ' active' : '' ?>"
-                    id="<?= menu_e($group['id']) ?>"
-                    data-category
-                    <?= $firstGroup ? '' : 'hidden' ?>
-                >
-                    <div class="category-title-row">
-                        <h2><?= menu_e($group['name']) ?></h2>
-                        <span><?= count($group['products']) ?> <?= menu_e($t['products']) ?></span>
-                    </div>
-
-                    <?php if (!empty($group['description'])): ?>
-                        <p class="category-description">
-                            <?= nl2br(menu_e($group['description'])) ?>
-                        </p>
-                    <?php endif; ?>
-
-                    <?php if (!$group['products']): ?>
-                        <div class="category-empty">
-                            <?php
-                            $emptyText = [
-                                'sq' => 'Nuk ka produkte në këtë kategori.',
-                                'en' => 'No products in this category yet.',
-                                'tr' => 'Bu kategoride henüz ürün yok.',
-                                'de' => 'Noch keine Produkte in dieser Kategorie.',
-                            ];
-                            ?>
-                            <?= menu_e($emptyText[$language]) ?>
+                        <div class="category-title-row">
+                            <h2><?= menu_e($group['name']) ?></h2>
+                            <span><?= count($group['products']) ?> <?= menu_e($t['products']) ?></span>
                         </div>
-                    <?php else: ?>
-                        <div class="product-list">
-                            <?php foreach ($group['products'] as $product): ?>
+
+                        <?php if (!empty($group['description'])): ?>
+                            <p class="category-description">
+                                <?= nl2br(menu_e($group['description'])) ?>
+                            </p>
+                        <?php endif; ?>
+
+                        <?php if (!$group['products']): ?>
+                            <div class="category-empty">
                                 <?php
-                                $formattedPrice = number_format(
-                                    (float) $product['price'],
-                                    $priceDecimals,
-                                    $priceSeparators['decimal'],
-                                    $priceSeparators['thousands']
-                                );
-
-                                $displayPrice = ($restaurant['currency_position'] ?? 'after') === 'before'
-                                    ? $currencySymbol . ' ' . $formattedPrice
-                                    : $formattedPrice . ' ' . $currencySymbol;
-
-                                $hasImage = !empty($restaurant['show_product_images'])
-                                    && !empty($product['image_path']);
+                                $emptyText = [
+                                    'sq' => 'Nuk ka produkte në këtë kategori.',
+                                    'en' => 'No products in this category yet.',
+                                    'tr' => 'Bu kategoride henüz ürün yok.',
+                                    'de' => 'Noch keine Produkte in dieser Kategorie.',
+                                ];
                                 ?>
-                                <article
-                                    class="product-card"
-                                    data-product
-                                    role="button"
-                                    tabindex="0"
-                                    aria-haspopup="dialog"
-                                    data-name="<?= menu_e($product['name']) ?>"
-                                    data-description="<?= menu_e($product['description'] ?? '') ?>"
-                                    data-ingredients="<?= menu_e($product['ingredients'] ?? '') ?>"
-                                    data-price="<?= menu_e($displayPrice) ?>"
-                                    data-allergens="<?= menu_e(implode(',', $product['allergens'] ?? [])) ?>"
-                                    data-diet-labels="<?= menu_e(implode(',', $product['diet_labels'] ?? [])) ?>"
-                                    data-image="<?= menu_e($hasImage ? (string) $product['image_path'] : '') ?>"
-                                    data-search="<?= menu_e(mb_strtolower(
-                                        $product['name'] . ' ' .
-                                        ($product['description'] ?? '') . ' ' .
-                                        ($product['ingredients'] ?? ''),
-                                        'UTF-8'
-                                    )) ?>"
-                                >
-                                    <div class="product-media">
+                                <?= menu_e($emptyText[$language] ?? $emptyText['en']) ?>
+                            </div>
+                        <?php else: ?>
+                            <div class="product-list">
+                                <?php foreach ($group['products'] as $product): ?>
+                                    <?php
+                                    $formattedPrice = number_format(
+                                        (float) $product['price'],
+                                        $priceDecimals,
+                                        $priceSeparators['decimal'],
+                                        $priceSeparators['thousands']
+                                    );
+
+                                    $displayPrice = ($restaurant['currency_position'] ?? 'after') === 'before'
+                                        ? $currencySymbol . ' ' . $formattedPrice
+                                        : $formattedPrice . ' ' . $currencySymbol;
+
+                                    $hasImage = !empty($restaurant['show_product_images'])
+                                        && !empty($product['image_path']);
+                                    ?>
+                                    <article
+                                        class="product-card"
+                                        data-product
+                                        role="button"
+                                        tabindex="0"
+                                        aria-haspopup="dialog"
+                                        data-name="<?= menu_e($product['name']) ?>"
+                                        data-description="<?= menu_e($product['description'] ?? '') ?>"
+                                        data-ingredients="<?= menu_e($product['ingredients'] ?? '') ?>"
+                                        data-price="<?= menu_e($displayPrice) ?>"
+                                        data-allergens="<?= menu_e(implode(',', $product['allergens'] ?? [])) ?>"
+                                        data-diet-labels="<?= menu_e(implode(',', $product['diet_labels'] ?? [])) ?>"
+                                        data-image="<?= menu_e($hasImage ? (string) $product['image_path'] : '') ?>"
+                                        data-search="<?= menu_e(mb_strtolower(
+                                            $product['name'] . ' ' .
+                                            ($product['description'] ?? '') . ' ' .
+                                            ($product['ingredients'] ?? ''),
+                                            'UTF-8'
+                                        )) ?>"
+                                    >
                                         <?php if ($hasImage): ?>
-                                            <img
-                                                src="<?= menu_e($product['image_path']) ?>"
-                                                alt="<?= menu_e($product['name']) ?>"
-                                                loading="lazy"
-                                                decoding="async"
-                                            >
-                                        <?php else: ?>
-                                            <div class="product-media-placeholder" aria-hidden="true">
-                                                <?= menu_e(mb_strtoupper(mb_substr($product['name'], 0, 1, 'UTF-8'), 'UTF-8')) ?>
+                                            <div class="product-media">
+                                                <img
+                                                    src="<?= menu_e($product['image_path']) ?>"
+                                                    alt="<?= menu_e($product['name']) ?>"
+                                                    loading="lazy"
+                                                    decoding="async"
+                                                >
                                             </div>
                                         <?php endif; ?>
-                                    </div>
 
-                                    <div class="product-content">
-                                        <div class="product-topline">
-                                            <div class="product-info">
-                                                <?php if ((int) $product['is_featured'] === 1): ?>
-                                                    <span class="featured-badge">
-                                                        ★ <?= menu_e($featuredLabels[$language]) ?>
-                                                    </span>
-                                                <?php endif; ?>
-                                                <h3><?= menu_e($product['name']) ?></h3>
-                                                <?php if (!empty($product['description'])): ?>
-                                                    <p><?= menu_e($product['description']) ?></p>
-                                                <?php endif; ?>
+                                        <div class="product-content">
+                                            <div class="product-topline">
+                                                <div class="product-info">
+                                                    <?php if ((int) $product['is_featured'] === 1): ?>
+                                                        <span class="featured-badge">
+                                                            ★ <?= menu_e($featuredLabels[$language]) ?>
+                                                        </span>
+                                                    <?php endif; ?>
+                                                    <h3><?= menu_e($product['name']) ?></h3>
+                                                    <?php if (!empty($product['description'])): ?>
+                                                        <p><?= menu_e($product['description']) ?></p>
+                                                    <?php endif; ?>
+                                                </div>
+                                                <div class="price"><?= menu_e($displayPrice) ?></div>
                                             </div>
-                                            <div class="price"><?= menu_e($displayPrice) ?></div>
                                         </div>
-                                    </div>
-                                </article>
-                            <?php endforeach; ?>
-                        </div>
-                    <?php endif; ?>
-                </section>
-                <?php $firstGroup = false; ?>
-            <?php endforeach; ?>
+                                    </article>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
+                    </section>
+                    <?php $firstGroup = false; ?>
+                <?php endforeach; ?>
+            </div>
         </div>
 
         <div class="search-empty" id="search-empty">
@@ -1462,11 +1644,11 @@ footer a { color: var(--ink); font-weight: 800; text-decoration: none; }
         link.addEventListener('click', function (event) {
             event.preventDefault();
             const id = (link.getAttribute('href') || '').slice(1);
-            activateCategory(id, true);
             if (search && search.value.trim() !== '') {
                 search.value = '';
                 filterProducts();
             }
+            activateCategory(id, true);
         });
     });
 
@@ -1482,8 +1664,9 @@ footer a { color: var(--ink); font-weight: 800; text-decoration: none; }
         });
 
         categories.forEach(function (category) {
-            const items = Array.from(category.querySelectorAll('[data-product]'));
-            const matching = items.some(function (item) {
+            const matching = Array.from(
+                category.querySelectorAll('[data-product]')
+            ).some(function (item) {
                 return !item.hidden;
             });
             category.dataset.hasMatches = matching ? '1' : '0';
@@ -1492,29 +1675,38 @@ footer a { color: var(--ink); font-weight: 800; text-decoration: none; }
         links.forEach(function (link) {
             const id = (link.getAttribute('href') || '').slice(1);
             const category = document.getElementById(id);
-            const hasMatches = category && category.dataset.hasMatches === '1';
-            link.hidden = query !== '' && !hasMatches;
+            link.hidden = query !== '' &&
+                !(category && category.dataset.hasMatches === '1');
         });
 
         if (query !== '') {
             const firstMatch = categories.find(function (category) {
                 return category.dataset.hasMatches === '1';
             });
-            if (firstMatch) activateCategory(firstMatch.id, false);
+            if (firstMatch) {
+                activateCategory(firstMatch.id, false);
+            } else {
+                categories.forEach(function (category) {
+                    category.hidden = true;
+                });
+            }
+        } else if (categories.length) {
+            const current = categories.find(function (category) {
+                return category.classList.contains('active');
+            });
+            activateCategory(current ? current.id : categories[0].id, false);
         }
 
         if (count) count.textContent = visibleCount + ' ' + productLabel;
-        if (empty) {
-            empty.style.display =
-                query !== '' && visibleCount === 0 ? 'block' : 'none';
-        }
+        if (empty) empty.style.display =
+            query !== '' && visibleCount === 0 ? 'block' : 'none';
     }
 
     if (search) search.addEventListener('input', filterProducts);
 
     const initialHash = decodeURIComponent(location.hash.slice(1));
     if (initialHash && activateCategory(initialHash, false)) {
-        // A valid category hash opens the selected category.
+        // Valid category hash.
     } else if (categories.length) {
         activateCategory(categories[0].id, false);
     }
