@@ -13,7 +13,7 @@ See [INSTALL.md](INSTALL.md) for fresh installation, production deployment, data
 
 ## Technology
 
-- PHP 8+
+- PHP 8.1 or newer
 - MariaDB
 - PDO
 - HTML, CSS and Vanilla JavaScript
@@ -139,22 +139,31 @@ WhatsApp: +383 49 317 381
 
 Email: info@qmenufy.com
 
-## Version
+## Version history
 
-2.2.5 - Public marketing website, SEO metadata, Open Graph image, sitemap and robots.txt.
-2.3.1 - Active application version alignment and stale version reference cleanup.
-2.3.2 - Updated system environment and configuration checks.
-2.3.3 - Centralized database migration runner and upgrade tracking.
-2.3.4 - Installation and update guide.
+### 2.4.x
 
-2.3.5 - Enforce one restaurant manager per restaurant.
-2.3.6 - Enforce product/category restaurant ownership at database level.
+- **2.4.0** — Database and installation validation.
+- **2.4.1** — Application integrity checks.
+- **2.4.2** — Security and filesystem hardening.
+- **2.4.3** — Visual and content review.
+- **2.4.4** — Final tests and release validation.
+- **2.4.4.1** — Documentation consistency and release history corrections.
 
-2.3.7 - Atomic login attempt reservations and concurrent brute-force protection.
+### 2.3.x
 
-2.3.8 - Restaurant manager self-service password changes.
-2.3.9 - Restaurant manager self-service account name and email management.
-2.3.9 - Restaurant manager self-service account details.
-2.3.10 - Product and category search in restaurant administration.
-2.3.11 - Copy public restaurant menu link from the restaurant dashboard.
-2.3.12 - Duplicate products, including translations and independent image copies.
+- **2.3.1–2.3.27** — Application feature development, restaurant management,
+  public menu improvements, product and category functionality, security,
+  support, legal pages and system management.
+- **2.3.1** — Application version alignment and stale version reference cleanup.
+- **2.3.2** — System environment and configuration checks.
+- **2.3.3** — Centralized database migration runner and upgrade tracking.
+- **2.3.4** — Installation and update guide.
+- **2.3.5** — One restaurant manager per restaurant.
+- **2.3.6** — Product and category restaurant ownership enforcement.
+- **2.3.7** — Atomic login attempt reservations and concurrent brute-force protection.
+- **2.3.8** — Restaurant manager password management.
+- **2.3.9** — Restaurant manager account details management.
+- **2.3.10** — Product and category search.
+- **2.3.11** — Copy public restaurant menu link.
+- **2.3.12** — Product duplication with translations and independent image copies.

@@ -1,4 +1,4 @@
-# QMenuFy Installation and Update Guide
+# QMenuFy 2.4.4.1 Installation and Update Guide
 
 This document describes fresh installation, production deployment and safe
 updates for QMenuFy.
@@ -31,8 +31,10 @@ directory. Do not expose the project root as the public document root.
 
 Create an empty MariaDB database and a dedicated database user.
 
-Grant that user the permissions required by the application, including
-the ability to create and alter tables during installation and upgrades.
+The configured database account must have the permissions required by
+the application and by the migration runner. The current deployment
+configuration uses the same database account for application access
+and migrations, so it must also be able to create and alter tables.
 
 ### Step 3: Configure the database connection
 
@@ -97,8 +99,11 @@ Then verify:
 
     php bin/migrate.php status
 
-The migration runner records applied migration files. The initial schema
-is still imported separately from `database/schema.sql`.
+The migration runner records applied migration files.
+
+For a fresh installation, import `database/schema.sql` before running
+pending migrations. Do not import the initial schema again when updating
+an existing database.
 
 ### Step 8: Create the platform administrator
 
