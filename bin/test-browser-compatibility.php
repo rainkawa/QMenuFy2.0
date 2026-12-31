@@ -22,16 +22,16 @@ $checks = [
         str_contains($menu, "typeof dialog.showModal === 'function'"),
 
     'Fallback dialog CSS exists' =>
-        str_contains($menu, '.product-dialog.is-fallback-open'),
+        str_contains($menu, '.product-dialog.is-fallback-open {'),
 
     'Fallback dialog is displayed above page content' =>
-        str_contains($menu, 'z-index: 1000'),
+        str_contains($menu, 'z-index: 1000;'),
 
     'Fallback dialog uses fixed positioning' =>
         str_contains($menu, 'position: fixed;'),
 
     'Fallback dialog has a visible backdrop effect' =>
-        str_contains($menu, 'box-shadow: 0 0 0 100vmax'),
+        str_contains($menu, '0 0 0 100vmax rgba(4,3,8,.82)'),
 
     'Fallback dialog receives accessible dialog role' =>
         str_contains($menu, "dialog.setAttribute('role', 'dialog')"),
@@ -67,7 +67,7 @@ $checks = [
         str_contains($menu, 'lastTrigger.focus();'),
 
     'Search normalization checks normalize support' =>
-        str_contains($menu, "typeof normalized.normalize === 'function'"),
+        str_contains($menu, "typeof result.normalize === 'function'"),
 
     'Search normalization has a lowercase fallback' =>
         str_contains($menu, "String(value || '').toLocaleLowerCase()"),
@@ -93,7 +93,7 @@ $checks = [
         str_contains($menu, "search.addEventListener('input'"),
 
     'Reduced motion preference remains supported' =>
-        str_contains($menu, '@media(prefers-reduced-motion: reduce)'),
+        str_contains($menu, '@media (prefers-reduced-motion: reduce)'),
 
     'Browser compatibility test is registered in system check' =>
         str_contains($check, "'Browser compatibility test' => 'bin/test-browser-compatibility.php'"),

@@ -177,6 +177,12 @@ $escape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTE
     <?php endif; ?>
     <meta property="og:locale" content="sq_AL">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="<?= $escape($metaTitle) ?>">
+    <meta name="twitter:description" content="<?= $escape($metaDescription) ?>">
+    <?php if ($ogImageUrl !== ''): ?>
+    <meta name="twitter:image" content="<?= $escape($ogImageUrl) ?>">
+    <meta name="twitter:image:alt" content="QMenuFy digital QR menu platform">
+    <?php endif; ?>
     <title><?= $escape($metaTitle) ?></title>
     <link rel="stylesheet" href="/assets/css/legal.css">
     <script defer src="/assets/js/legal.js"></script>

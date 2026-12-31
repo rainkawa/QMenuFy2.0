@@ -23,8 +23,10 @@ $read = static function (string $path) use ($root): string {
 $config = require $root . '/config/app.php';
 
 $home = $read('public/index.php');
-$privacy = $read('public/privacy.php');
-$terms = $read('public/terms.php');
+$privacy = $read('public/legal-page.php');
+$terms = $read('public/legal-page.php');
+$privacyWrapper = $read('public/privacy.php');
+$termsWrapper = $read('public/terms.php');
 $menu = $read('public/menu.php');
 $sitemap = $read('public/sitemap.php');
 $robots = $read('public/robots.php');
@@ -47,6 +49,12 @@ $checks = [
     'Homepage has Twitter image metadata' =>
         str_contains($home, 'name="twitter:image"') &&
         str_contains($home, 'name="twitter:image:alt"'),
+
+    'Privacy page uses shared legal template' =>
+        str_contains($privacyWrapper, "require __DIR__ . '/legal-page.php'"),
+
+    'Terms page uses shared legal template' =>
+        str_contains($termsWrapper, "require __DIR__ . '/legal-page.php'"),
 
     'Privacy page has canonical metadata' =>
         str_contains($privacy, '<link rel="canonical"'),

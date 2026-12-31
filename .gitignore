@@ -1,25 +1,47 @@
-/config/database.php
+# Dependencies
 /vendor/
-/.env
-*.log
-.DS_Store
 
-# Runtime login rate-limit data
+# Environment and private credentials
+/.env
+/.env.*
+!/.env.example
+/config/database.php
+/config/mail.php
+/auth.json
+/credentials.json
+
+# Logs and temporary files
+*.log
+*.tmp
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Runtime storage and private backups
+/storage/*
+!/storage/.gitkeep
+/storage/backups/
+/storage/prelaunch-backups/
 /storage/rate-limit/
+
+# Uploaded restaurant content
+/public/uploads/logos/*
+!/public/uploads/logos/.htaccess
+
+/public/uploads/products/*
+!/public/uploads/products/.htaccess
 
 /public/uploads/qr/*.png
 /public/uploads/qr/*.tmp
 
-# Runtime restaurant logo uploads
-/public/uploads/logos/*
-
-# Private SMTP credentials
-/config/mail.php
-
-# Runtime product image uploads
-/public/uploads/products/*/*.jpg
-/public/uploads/products/*/*.png
-/public/uploads/products/*/*.webp
-
-# Private database backups
-/storage/backups/
+# Local backups and historical working copies
+*.bak
+*.bak.*
+*.backup
+*.backup-*
+*.before-*
+*.ux-backup
+/backup-marketing-*/
+/redesign-menu.py
+/qmenufy-prelaunch-cleanup.py

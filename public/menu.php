@@ -71,6 +71,9 @@ $translations = [
         'details' => 'Detajet e produktit',
         'ingredients' => 'Përbërësit',
         'close' => 'Mbyll',
+        'restaurant_menu' => 'MENU E RESTORANTIT',
+        'categories' => 'Kategoritë',
+        'category_aria' => 'Kategoritë e menusë',
     ],
     'en' => [
         'menu' => 'Menu',
@@ -87,6 +90,9 @@ $translations = [
         'details' => 'Product details',
         'ingredients' => 'Ingredients',
         'close' => 'Close',
+        'restaurant_menu' => 'RESTAURANT MENU',
+        'categories' => 'Categories',
+        'category_aria' => 'Menu categories',
     ],
     'tr' => [
         'menu' => 'Menü',
@@ -103,6 +109,9 @@ $translations = [
         'details' => 'Ürün detayları',
         'ingredients' => 'İçindekiler',
         'close' => 'Kapat',
+        'restaurant_menu' => 'RESTORAN MENÜSÜ',
+        'categories' => 'Kategoriler',
+        'category_aria' => 'Menü kategorileri',
     ],
     'de' => [
         'menu' => 'Speisekarte',
@@ -119,6 +128,9 @@ $translations = [
         'details' => 'Produktdetails',
         'ingredients' => 'Zutaten',
         'close' => 'Schließen',
+        'restaurant_menu' => 'RESTAURANTMENÜ',
+        'categories' => 'Kategorien',
+        'category_aria' => 'Menükategorien',
     ],
 ];
 
@@ -1085,6 +1097,21 @@ a { color: inherit; }
 
 .product-dialog::backdrop { background: rgba(4,3,8,.82); backdrop-filter: blur(5px); }
 
+/* Accessible fallback for browsers without native dialog.showModal(). */
+.product-dialog.is-fallback-open {
+    position: fixed;
+    inset: 50% auto auto 50%;
+    z-index: 1000;
+    display: block;
+    transform: translate(-50%, -50%);
+    max-width: min(470px, calc(100% - 28px));
+    max-height: min(88vh, 760px);
+    box-shadow:
+        0 0 0 100vmax rgba(4,3,8,.82),
+        0 25px 100px rgba(0,0,0,.65);
+}
+
+
 .product-dialog-content { padding: 23px; }
 
 .product-dialog-image {
@@ -1315,7 +1342,7 @@ footer a {
         <?php endif; ?>
 
         <div class="restaurant-copy">
-            <p class="restaurant-eyebrow">RESTAURANT MENU</p>
+            <p class="restaurant-eyebrow"><?= menu_e($t['restaurant_menu']) ?></p>
             <h1><?= menu_e($restaurant['name']) ?></h1>
 
             <?php if (!empty($restaurant['description'])): ?>
@@ -1367,8 +1394,8 @@ footer a {
     <?php else: ?>
 
         <div class="menu-layout">
-            <section class="category-overview" aria-label="Menu categories">
-                <p class="category-overview-label">Categories</p>
+            <section class="category-overview" aria-label="<?= menu_e($t['category_aria']) ?>">
+                <p class="category-overview-label"><?= menu_e($t['categories']) ?></p>
                 <div class="category-grid" role="tablist">
                     <?php foreach ($groups as $index => $group): ?>
                         <a

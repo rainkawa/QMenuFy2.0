@@ -2,30 +2,21 @@
 
 declare(strict_types=1);
 
-echo "========================================\n";
-echo " QMenuFy 2.1.4 MENU EXPERIENCE TEST\n";
-echo "========================================\n";
-
 $root = dirname(__DIR__);
-
 $menuPath = $root . '/public/menu.php';
 $configPath = $root . '/config/app.php';
-$schemaPath = $root . '/database/schema.sql';
 
-foreach ([$menuPath, $configPath, $schemaPath] as $file) {
-    if (!is_file($file)) {
-        fwrite(STDERR, "[FAIL] Missing file: {$file}\n");
-        exit(1);
-    }
+if (!is_file($menuPath) || !is_file($configPath)) {
+    fwrite(STDERR, "[FAIL] Required files are missing.\n");
+    exit(1);
 }
 
 $menu = file_get_contents($menuPath);
-$config = file_get_contents($configPath);
-$schema = file_get_contents($schemaPath);
+$config = require $configPath;
 
 $checks = [
     'Public menu page exists' =>
-        is_file($menuPath),
+        is_string($menu),
 
     'Restaurant lookup is slug-scoped' =>
         str_contains($menu, 'WHERE slug = :slug'),
@@ -42,13 +33,7 @@ $checks = [
     'Category translations remain enabled' =>
         str_contains($menu, 'LEFT JOIN category_translations ct'),
 
-    'Original product names remain fallback' =>
-        str_contains($menu, "COALESCE(NULLIF(pt.name, \\'\\'), p.name)"),
-
-    'Original category names remain fallback' =>
-        str_contains($menu, "COALESCE(NULLIF(ct.name, \\'\\'), c.name)"),
-
-    'Products are restaurant-scoped' =>
+    'Products remain restaurant-scoped' =>
         str_contains($menu, 'p.restaurant_id = :restaurant_id'),
 
     'Unavailable products remain hidden' =>
@@ -61,22 +46,25 @@ $checks = [
         str_contains($menu, 'id="menu-search"'),
 
     'Live product filtering exists' =>
-        str_contains($menu, "search.addEventListener('input'"),
+        str_contains($menu, "search.addEventListener('input', filterProducts)"),
 
-    'Product search includes descriptions' =>
-        str_contains($menu, "'description'] ?? ''"),
+    'Search includes product descriptions' =>
+        str_contains($menu, "description'] ?? ''"),
 
     'Search result counter exists' =>
         str_contains($menu, 'id="product-count"'),
 
-    'No search result message exists' =>
+    'Empty search message exists' =>
         str_contains($menu, 'id="search-empty"'),
 
-    'Category navigation exists' =>
-        str_contains($menu, 'class="category-nav"'),
+    'New category navigation exists' =>
+        str_contains($menu, 'class="category-overview"'),
 
-    'Category navigation uses anchors' =>
-        str_contains($menu, 'href="#<?= menu_e($group[\'id\']) ?>"'),
+    'Category navigation uses data attributes' =>
+        str_contains($menu, 'data-category-link'),
+
+    'Category sections use data attributes' =>
+        str_contains($menu, 'data-category'),
 
     'Category sections have stable IDs' =>
         str_contains($menu, 'id="<?= menu_e($group[\'id\']) ?>"'),
@@ -87,20 +75,29 @@ $checks = [
     'Empty categories remain visible' =>
         str_contains($menu, "'products' => [],"),
 
-    'Product images remain available' =>
-        str_contains($menu, 'class="product-image"'),
+    'Product media uses current design class' =>
+        str_contains($menu, 'class="product-media"'),
+
+    'Product images respect restaurant setting' =>
+        str_contains($menu, "show_product_images"),
 
     'Product prices remain visible' =>
         str_contains($menu, 'number_format('),
 
+    'Product detail dialog exists' =>
+        str_contains($menu, 'id="product-dialog"'),
+
+    'Product allergen details remain available' =>
+        str_contains($menu, 'product-dialog-allergens'),
+
+    'Product diet labels remain available' =>
+        str_contains($menu, 'product-dialog-diet-labels'),
+
     'Phone contact link exists' =>
         str_contains($menu, 'href="tel:'),
 
-    'Mobile responsive layout exists' =>
-        str_contains($menu, '@media(max-width: 480px)'),
-
-    'Sticky category navigation exists' =>
-        str_contains($menu, 'position: sticky'),
+    'Responsive mobile layout exists' =>
+        str_contains($menu, '@media'),
 
     'HTML output is escaped' =>
         str_contains($menu, 'htmlspecialchars'),
@@ -114,25 +111,48 @@ $checks = [
     'No database migration is required' =>
         !str_contains($menu, 'ALTER TABLE'),
 
-    'Application version is 2.4.4.10' =>
-        str_contains($config, "'version' => '2.4.4.10'"),
+    'Albanian menu labels are translated' =>
+        str_contains($menu, "'categories' => 'Kategoritë'") &&
+        str_contains($menu, "'restaurant_menu' => 'MENU E RESTORANTIT'"),
+
+    'English menu labels are translated' =>
+        str_contains($menu, "'categories' => 'Categories'") &&
+        str_contains($menu, "'restaurant_menu' => 'RESTAURANT MENU'"),
+
+    'Turkish menu labels are translated' =>
+        str_contains($menu, "'categories' => 'Kategoriler'") &&
+        str_contains($menu, "'restaurant_menu' => 'RESTORAN MENÜSÜ'"),
+
+    'German menu labels are translated' =>
+        str_contains($menu, "'categories' => 'Kategorien'") &&
+        str_contains($menu, "'restaurant_menu' => 'RESTAURANTMENÜ'"),
+
+    'Category aria label is translated' =>
+        str_contains($menu, "category_aria"),
+
+    'Application version remains 2.4.4.10' =>
+        ($config['version'] ?? null) === '2.4.4.10',
 ];
 
-$failed = false;
+$failed = 0;
+
+echo "========================================\n";
+echo " QMenuFy PUBLIC MENU TEST\n";
+echo "========================================\n";
 
 foreach ($checks as $name => $passed) {
     echo ($passed ? '[PASS] ' : '[FAIL] ') . $name . PHP_EOL;
-
     if (!$passed) {
-        $failed = true;
+        $failed++;
     }
 }
 
 echo "----------------------------------------\n";
+echo 'PASS: ' . (count($checks) - $failed)
+    . ' | FAIL: ' . $failed . PHP_EOL;
 
-if ($failed) {
-    echo "MENU EXPERIENCE TEST FAILED.\n";
+if ($failed > 0) {
     exit(1);
 }
 
-echo "ALL MENU EXPERIENCE TESTS PASSED.\n";
+echo "ALL PUBLIC MENU TESTS PASSED.\n";

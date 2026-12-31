@@ -90,7 +90,7 @@ $checks = [
         str_contains($menu, "'close' => 'Schließen'"),
 
     'Dialog styles are responsive' =>
-        str_contains($menu, 'width: min(520px, calc(100% - 28px))'),
+        str_contains($menu, 'width: min(470px, calc(100% - 28px))'),
 
     'Product details test is registered in system check' =>
         str_contains(

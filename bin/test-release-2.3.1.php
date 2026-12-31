@@ -140,18 +140,34 @@ check(
 );
 
 check(
-    'Privacy page footer uses version-independent branding',
+    'Privacy page uses shared version-independent footer',
     str_contains(
         readFileContent('public/privacy.php'),
-        '<footer>QMenuFy</footer>'
+        "require __DIR__ . '/legal-page.php'"
+    ) &&
+    str_contains(
+        readFileContent('public/legal-page.php'),
+        '<footer class="legal-footer">'
+    ) &&
+    str_contains(
+        readFileContent('public/legal-page.php'),
+        '<a href="/">QMenuFy</a>'
     )
 );
 
 check(
-    'Terms page footer uses version-independent branding',
+    'Terms page uses shared version-independent footer',
     str_contains(
         readFileContent('public/terms.php'),
-        '<footer>QMenuFy</footer>'
+        "require __DIR__ . '/legal-page.php'"
+    ) &&
+    str_contains(
+        readFileContent('public/legal-page.php'),
+        '<footer class="legal-footer">'
+    ) &&
+    str_contains(
+        readFileContent('public/legal-page.php'),
+        '<a href="/">QMenuFy</a>'
     )
 );
 

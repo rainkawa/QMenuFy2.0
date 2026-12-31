@@ -96,7 +96,7 @@ $checks = [
         str_contains($sources['bootstrap'], "'samesite' => 'Lax'"),
 
     'Session cookie Secure flag follows HTTPS' =>
-        str_contains($sources['bootstrap'], "'secure' => $isHttps"),
+        str_contains($sources['bootstrap'], "'secure' => " . chr(36) . "isHttps"),
 
     'Session ID is regenerated after authentication' =>
         str_contains($sources['auth'], 'session_regenerate_id(true)'),

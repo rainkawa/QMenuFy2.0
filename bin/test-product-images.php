@@ -78,8 +78,9 @@ $checks = [
         str_contains($menu, 'p.image_path'),
 
     'Public menu renders image safely' =>
-        str_contains($menu, 'class="product-image"') &&
-        str_contains($menu, 'menu_e($product'),
+        str_contains($menu, 'class="product-media"') &&
+        str_contains($menu, 'src="<?= menu_e($product[\'image_path\']) ?>"') &&
+        str_contains($menu, 'alt="<?= menu_e($product[\'name\']) ?>"'),
 
     'Image deletion validates filename' =>
         str_contains($service, "preg_match('/^[a-f0-9]{32}\\.(jpg|png|webp)$/"),

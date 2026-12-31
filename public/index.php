@@ -61,6 +61,7 @@ function home_e(mixed $value): string
     <meta name="twitter:description" content="<?= home_e($description) ?>">
     <?php if ($baseUrl !== ''): ?>
         <meta name="twitter:image" content="<?= home_e($baseUrl . '/assets/images/og-image.svg') ?>">
+        <meta name="twitter:image:alt" content="QMenuFy digital QR menu platform">
     <?php endif; ?>
 
     <title>QMenuFy - Digital Menus for Restaurants</title>
