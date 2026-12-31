@@ -143,8 +143,8 @@ if (
         count($tables[0]) > 0 &&
         count($tables[0]) === count($charsets[0]);
 
-    $checks['Fresh schema enforces single manager'] =
-        str_contains($schema, 'uq_users_restaurant_role');
+    $checks['Fresh schema leaves manager index to migration'] =
+        !str_contains($schema, 'uq_users_restaurant_role');
 
     $checks['Manager migration creates unique index'] =
         str_contains($migration, 'ADD UNIQUE KEY uq_users_restaurant_role');

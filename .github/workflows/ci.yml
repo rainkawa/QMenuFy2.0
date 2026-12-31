@@ -21,6 +21,20 @@ jobs:
     name: PHP ${{ matrix.php-version }} checks
     runs-on: ubuntu-latest
 
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: qmenufy_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
     strategy:
       fail-fast: false
       matrix:
@@ -39,8 +53,41 @@ jobs:
           extensions: pdo_mysql, fileinfo, mbstring, zlib, gd
           coverage: none
 
+      - name: Install MariaDB client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mariadb-client
+
       - name: Verify PHP version
         run: php --version
+
+      - name: Configure temporary test database
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          cat > config/database.php <<'PHP'
+          <?php
+
+          return [
+              'host' => '127.0.0.1',
+              'port' => 3306,
+              'database' => 'qmenufy_test',
+              'username' => 'root',
+              'password' => 'root',
+              'charset' => 'utf8mb4',
+          ];
+          PHP
+
+          mysql \
+            --host=127.0.0.1 \
+            --port=3306 \
+            --user=root \
+            --password=root \
+            qmenufy_test < database/schema.sql
+
+          php bin/migrate.php up
+          php bin/migrate.php status
 
       - name: Lint all tracked PHP files
         shell: bash
