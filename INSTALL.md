@@ -1,4 +1,4 @@
-# QMenuFy 2.4.4.1 Installation and Update Guide
+# QMenuFy 2.4.4.2 Installation and Update Guide
 
 This document describes fresh installation, production deployment and safe
 updates for QMenuFy.
@@ -6,7 +6,7 @@ updates for QMenuFy.
 ## 1. Server requirements
 
 - PHP 8.1 or newer
-- MariaDB 10.5+ or compatible MySQL
+- MariaDB 10.5+ or MySQL 8.0.16+
 - PDO and PDO MySQL extensions
 - Fileinfo extension
 - Mbstring extension
@@ -209,6 +209,7 @@ Review the PHP error log for unexpected errors.
 ## 4. Migration safety
 
 - Always back up the database before production migrations.
+- User role CHECK constraints require MariaDB 10.5+ or MySQL 8.0.16+.
 - Run migration commands from the project root.
 - Do not delete applied migration files.
 - Do not modify applied migration files.

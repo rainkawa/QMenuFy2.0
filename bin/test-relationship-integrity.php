@@ -7,7 +7,7 @@ require dirname(__DIR__) . '/app/bootstrap.php';
 use QMenuFy\Core\Database;
 
 echo "========================================\n";
-echo " QMenuFy 2.3.6 RELATIONSHIP INTEGRITY TEST\n";
+echo " QMenuFy 2.4.4.2 RELATIONSHIP INTEGRITY TEST\n";
 echo "========================================\n";
 
 $pdo = Database::connection();
@@ -78,6 +78,101 @@ try {
         'slug' => 'relationship-test-b-' . $suffix,
     ]);
     $restaurantB = (int) $pdo->lastInsertId();
+
+    // Verify the database-level user role constraint.
+    $roleConstraint = $pdo->prepare(
+        "SELECT COUNT(*)
+         FROM information_schema.table_constraints
+         WHERE constraint_schema = DATABASE()
+           AND table_name = 'users'
+           AND constraint_name = 'chk_users_role_restaurant'
+           AND constraint_type = 'CHECK'"
+    );
+    $roleConstraint->execute();
+
+    relationship_check(
+        'User role and restaurant CHECK constraint exists',
+        (int) $roleConstraint->fetchColumn() === 1
+    );
+
+    $userInsert = $pdo->prepare(
+        'INSERT INTO users
+            (restaurant_id, name, email, password_hash, role)
+         VALUES
+            (:restaurant_id, :name, :email, :password_hash, :role)'
+    );
+
+    $validPlatformAdmin = $userInsert->execute([
+        'restaurant_id' => null,
+        'name' => 'Valid Platform Admin',
+        'email' => 'valid-admin-' . $suffix . '@example.test',
+        'password_hash' => 'relationship-test-hash',
+        'role' => 'platform_admin',
+    ]);
+
+    relationship_check(
+        'Platform administrator with NULL restaurant is allowed',
+        $validPlatformAdmin && $userInsert->rowCount() === 1
+    );
+
+    $validRestaurantManager = $userInsert->execute([
+        'restaurant_id' => $restaurantA,
+        'name' => 'Valid Restaurant Manager',
+        'email' => 'valid-manager-' . $suffix . '@example.test',
+        'password_hash' => 'relationship-test-hash',
+        'role' => 'restaurant',
+    ]);
+
+    relationship_check(
+        'Restaurant manager with restaurant assignment is allowed',
+        $validRestaurantManager && $userInsert->rowCount() === 1
+    );
+
+    $invalidManagerBlocked = false;
+
+    try {
+        $userInsert->execute([
+            'restaurant_id' => null,
+            'name' => 'Invalid Restaurant Manager',
+            'email' => 'invalid-manager-' . $suffix . '@example.test',
+            'password_hash' => 'relationship-test-hash',
+            'role' => 'restaurant',
+        ]);
+    } catch (PDOException $exception) {
+        $invalidManagerBlocked = in_array(
+            (int) ($exception->errorInfo[1] ?? 0),
+            [4025, 3819],
+            true
+        );
+    }
+
+    relationship_check(
+        'Restaurant manager without restaurant is blocked',
+        $invalidManagerBlocked
+    );
+
+    $invalidAdminBlocked = false;
+
+    try {
+        $userInsert->execute([
+            'restaurant_id' => $restaurantA,
+            'name' => 'Invalid Platform Admin',
+            'email' => 'invalid-admin-' . $suffix . '@example.test',
+            'password_hash' => 'relationship-test-hash',
+            'role' => 'platform_admin',
+        ]);
+    } catch (PDOException $exception) {
+        $invalidAdminBlocked = in_array(
+            (int) ($exception->errorInfo[1] ?? 0),
+            [4025, 3819],
+            true
+        );
+    }
+
+    relationship_check(
+        'Platform administrator assigned to restaurant is blocked',
+        $invalidAdminBlocked
+    );
 
     $categoryInsert = $pdo->prepare(
         'INSERT INTO categories (restaurant_id, name)

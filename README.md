@@ -59,7 +59,7 @@ Its license is included at `app/ThirdParty/LICENSE`.
 ## Requirements
 
 - PHP 8.1 or newer
-- MariaDB 10.5+ or compatible MySQL
+- MariaDB 10.5+ or MySQL 8.0.16+
 - PDO MySQL extension
 - Fileinfo extension
 - Mbstring extension
@@ -149,6 +149,7 @@ Email: info@qmenufy.com
 - **2.4.3** — Visual and content review.
 - **2.4.4** — Final tests and release validation.
 - **2.4.4.1** — Documentation consistency and release history corrections.
+- **2.4.4.2** — Enforce user role and restaurant relationships at database level.
 
 ### 2.3.x
 

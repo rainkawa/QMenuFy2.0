@@ -106,6 +106,7 @@ $requiredFiles = [
     'Admin creation CLI' => 'bin/create-admin.php',
     'Database migration runner' => 'bin/migrate.php',
     'Database installation test' => 'bin/test-database-install.php',
+    'Database relationship integrity test' => 'bin/test-relationship-integrity.php',
     'Database migration instructions' => 'database/migrations/README.md',
 ];
 
