@@ -189,9 +189,10 @@ $checks['System check registers backup and restore commands'] =
 $checks['System check registers database release test'] =
     str_contains($check, 'bin/test-database-release.php');
 
-$checks['CI runs database installation and release tests'] =
-    str_contains($ci, 'php bin/test-database-install.php') &&
-    str_contains($ci, 'php bin/test-database-release.php');
+$checks['CI runs all database installation and release tests'] =
+    str_contains($ci, "find bin -maxdepth 1 -type f -name 'test-*.php'") &&
+    str_contains($ci, 'php "$test_file"') &&
+    str_contains($ci, 'php bin/migrate.php up');
 
 $checks['Installation guide documents backup command'] =
     str_contains($install, 'php bin/backup-database.php');
