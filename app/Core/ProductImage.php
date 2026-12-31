@@ -197,8 +197,6 @@ final class ProductImage
             );
         }
 
-        imagedestroy($source);
-        imagedestroy($canvas);
 
         if (!$saved || !is_file($destinationPath)) {
             if (is_file($destinationPath)) {

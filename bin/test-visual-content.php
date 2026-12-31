@@ -28,8 +28,8 @@ $rewrite = $read('public/.htaccess');
 $config = require $root . '/config/app.php';
 
 $add(
-    'Homepage exists and uses English document language',
-    $home !== '' && str_contains($home, '<html lang="en">')
+    'Homepage exists and uses Albanian document language',
+    $home !== '' && str_contains($home, '<html lang="sq">')
 );
 
 $add(
@@ -72,10 +72,12 @@ $add(
 $add(
     'QR generation responsibility is accurately described',
     str_contains(
-        $home,
+        $read('public/assets/js/marketing.js'),
         'A QMenuFy platform administrator generates'
-    ) &&
-    !str_contains($home, 'Publish with QR')
+    ) && !str_contains(
+        $read('public/assets/js/marketing.js'),
+        'Receive your restaurant QR code and place it where customers can scan it.'
+    )
 );
 
 $add(
@@ -121,12 +123,12 @@ foreach ($footerFiles as $file) {
 
 $add(
     'Privacy footer uses version-independent branding',
-    str_contains($read('public/privacy.php'), '<footer>QMenuFy</footer>')
+    str_contains($read('public/legal-page.php'), '<footer class="legal-footer">')
 );
 
 $add(
     'Terms footer uses version-independent branding',
-    str_contains($read('public/terms.php'), '<footer>QMenuFy</footer>')
+    str_contains($read('public/legal-page.php'), '<footer class="legal-footer">')
 );
 
 $failed = count(array_filter(

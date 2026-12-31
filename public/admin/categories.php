@@ -397,6 +397,42 @@ foreach ($successMessages as $key => $message) {
             border-bottom:1px solid #29253a;
         }
         .category:last-child { border-bottom:0; }
+
+        .category-edit {
+            margin-top: 10px;
+        }
+
+        .category-edit summary {
+            display: inline-flex;
+            align-items: center;
+            min-height: 36px;
+            padding: 8px 12px;
+            border: 1px solid #51436e;
+            border-radius: 7px;
+            background: #211a32;
+            color: #ddd6fe;
+            font-size: 13px;
+            font-weight: 650;
+            cursor: pointer;
+            list-style: none;
+        }
+
+        .category-edit summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .category-edit[open] summary {
+            margin-bottom: 8px;
+            border-color: #8b5cf6;
+        }
+
+        .category-edit form {
+            margin-top: 8px;
+            padding: 14px;
+            border: 1px solid #29253a;
+            border-radius: 9px;
+            background: #0d0c14;
+        }
         .category-name { font-weight:700; }
         .actions {
             display:flex;
@@ -510,12 +546,14 @@ foreach ($successMessages as $key => $message) {
                         · Order <?= (int) $category['sort_order'] ?>
                     </p>
 
-                    <form method="POST">
-                        <input type="hidden" name="_csrf_token"
-                               value="<?= category_e($csrfToken) ?>">
-                        <input type="hidden" name="action" value="save">
-                        <input type="hidden" name="id"
-                               value="<?= (int) $category['id'] ?>">
+                    <details class="category-edit">
+                        <summary>Edit category</summary>
+                        <form method="POST">
+                            <input type="hidden" name="_csrf_token"
+                                   value="<?= category_e($csrfToken) ?>">
+                            <input type="hidden" name="action" value="save">
+                            <input type="hidden" name="id"
+                                   value="<?= (int) $category['id'] ?>">
 
                         <div class="field">
                             <label>Name</label>
@@ -530,8 +568,9 @@ foreach ($successMessages as $key => $message) {
                                       maxlength="5000"><?= category_e($category['description']) ?></textarea>
                         </div>
 
-                        <button class="primary" type="submit">Save changes</button>
-                    </form>
+                            <button class="primary" type="submit">Save changes</button>
+                        </form>
+                    </details>
 
                     <div class="actions">
                         <form method="POST">
