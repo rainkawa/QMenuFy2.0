@@ -578,523 +578,382 @@ $totalProducts = count($products);
 
 :root {
     color-scheme: light;
-    --background: #f7f6f2;
+    --bg: #f5f5f2;
     --surface: #ffffff;
-    --text: #25251f;
-    --muted: #85847c;
-    --line: #e9e7df;
-    --accent: #b65337;
-    --accent-dark: #91412d;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    color: var(--text);
-    background: var(--background);
+    --ink: #20211f;
+    --muted: #777a73;
+    --line: #e8e9e4;
+    --accent: #315c45;
+    --accent-soft: #eaf0eb;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--ink);
+    background: var(--bg);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
 }
-
-* {
-    box-sizing: border-box;
-}
-
-html {
-    scroll-behavior: smooth;
-    scroll-padding-top: 95px;
-}
-
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
 body {
     margin: 0;
     min-height: 100vh;
-    background: var(--background);
-    color: var(--text);
+    background: var(--bg);
+    color: var(--ink);
 }
-
-body, button, input {
-    font-family: inherit;
-}
-
-button, input {
-    font: inherit;
-}
-
-a {
-    color: inherit;
-}
-
+body, button, input { font-family: inherit; }
+button, input { font: inherit; }
+a { color: inherit; }
 .menu-shell {
-    width: min(100% - 30px, 720px);
+    width: min(100% - 32px, 760px);
     margin: 0 auto;
-    padding: 12px 0 35px;
+    padding: 18px 0 42px;
 }
-
-/* Restaurant header */
-
 .top {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    min-height: 39px;
-    margin-bottom: 14px;
+    min-height: 36px;
+    margin-bottom: 18px;
 }
-
 .brand {
-    min-width: 0;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: .15px;
-    overflow-wrap: anywhere;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: .12em;
+    text-transform: uppercase;
 }
-
 .languages {
     display: flex;
     align-items: center;
-    gap: 3px;
-    flex-shrink: 0;
+    gap: 4px;
 }
-
 .languages a {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 31px;
-    height: 29px;
-    padding: 0 7px;
+    min-width: 34px;
+    height: 30px;
+    padding: 0 8px;
     border-radius: 6px;
     color: var(--muted);
     font-size: 10px;
     font-weight: 750;
     text-decoration: none;
 }
-
 .languages a.selected {
-    background: var(--text);
+    background: var(--ink);
     color: #fff;
 }
-
 .restaurant-header {
     display: grid;
-    grid-template-columns: 76px minmax(0, 1fr);
+    grid-template-columns: 88px minmax(0, 1fr);
     align-items: center;
-    gap: 16px;
-    padding: 17px 0 22px;
+    gap: 18px;
+    padding: 8px 0 25px;
     border-bottom: 1px solid var(--line);
 }
-
+.restaurant-logo, .restaurant-logo-placeholder {
+    width: 88px;
+    height: 88px;
+    border-radius: 10px;
+}
 .restaurant-logo {
     display: block;
-    width: 76px;
-    height: 76px;
-    border-radius: 11px;
     object-fit: cover;
-    background: #e9e6dc;
+    background: #e7e8e2;
 }
-
 .restaurant-logo-placeholder {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 76px;
-    height: 76px;
-    border-radius: 11px;
-    background: #e9e6dc;
-    color: #777267;
-    font-size: 28px;
+    background: #e7e8e2;
+    color: #687267;
+    font-size: 30px;
     font-weight: 800;
 }
-
-.restaurant-copy {
-    min-width: 0;
-}
-
+.restaurant-copy { min-width: 0; }
 .restaurant-eyebrow {
-    margin: 0 0 5px;
+    margin: 0 0 6px;
     color: var(--accent);
-    font-size: 9px;
+    font-size: 10px;
     font-weight: 800;
-    letter-spacing: 1.1px;
-    text-transform: uppercase;
+    letter-spacing: .13em;
 }
-
 .restaurant-header h1 {
     margin: 0;
-    font-size: clamp(21px, 5vw, 29px);
-    font-weight: 850;
+    font-size: clamp(24px, 5vw, 34px);
+    font-weight: 780;
     line-height: 1.12;
-    letter-spacing: -.8px;
+    letter-spacing: -.9px;
     overflow-wrap: anywhere;
 }
-
 .restaurant-description {
-    margin: 6px 0 0;
+    margin: 7px 0 0;
     color: var(--muted);
-    font-size: 11px;
-    line-height: 1.5;
+    font-size: 12px;
+    line-height: 1.55;
 }
-
 .restaurant-meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 13px;
-    margin-top: 11px;
+    gap: 7px 15px;
+    margin-top: 10px;
 }
-
-.restaurant-meta a,
-.restaurant-meta span {
-    color: #68675f;
-    font-size: 10px;
+.restaurant-meta a, .restaurant-meta span {
+    color: #62665f;
+    font-size: 11px;
     text-decoration: none;
 }
-
-/* Menu title and search */
-
 .menu-heading {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 10px;
-    margin: 25px 0 12px;
+    gap: 12px;
+    margin: 28px 0 15px;
 }
-
 .menu-heading h2 {
     margin: 0;
-    font-size: 24px;
-    font-weight: 850;
-    letter-spacing: -.8px;
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -.7px;
 }
-
 .product-count {
     color: var(--muted);
     font-size: 11px;
     white-space: nowrap;
 }
-
 .search-box {
     position: relative;
-    margin: 0 0 24px;
+    margin: 0 0 17px;
 }
-
 .search-box input {
     display: block;
     width: 100%;
-    height: 45px;
-    padding: 0 43px 0 14px;
+    height: 47px;
+    padding: 0 45px 0 15px;
     border: 1px solid var(--line);
     border-radius: 8px;
     outline: none;
     background: var(--surface);
-    color: var(--text);
+    color: var(--ink);
     font-size: 13px;
 }
-
-.search-box input::placeholder {
-    color: #a09e96;
-}
-
 .search-box input:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(182,83,55,.08);
+    border-color: #aab9ad;
+    box-shadow: 0 0 0 3px rgba(49,92,69,.07);
 }
-
+.search-box input::placeholder { color: #999d95; }
 .search-icon {
     position: absolute;
     top: 50%;
-    right: 14px;
+    right: 15px;
     transform: translateY(-50%);
     color: var(--muted);
     font-size: 20px;
     pointer-events: none;
 }
-
-/* Category gallery */
-
 .category-overview {
-    margin: 0 0 30px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    margin: 0 -16px 22px;
+    padding: 10px 16px;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    background: rgba(245,245,242,.96);
+    backdrop-filter: blur(12px);
 }
-
-.section-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin: 0 0 13px;
-}
-
-.section-heading h2 {
-    margin: 0;
-    font-size: 17px;
-    font-weight: 800;
-    letter-spacing: -.3px;
-}
-
+.section-heading { display: none; }
 .category-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 11px;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
 }
-
+.category-grid::-webkit-scrollbar { display: none; }
 .category-tile {
-    position: relative;
-    display: block;
-    width: 100%;
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    min-height: 39px;
+    max-width: 230px;
+    padding: 0 15px;
     overflow: hidden;
-    aspect-ratio: 3 / 1;
-    border-radius: 9px;
-    background: #77776c;
-    color: #fff;
+    border: 1px solid #e1e3dc;
+    border-radius: 7px;
+    background: #fff;
+    color: #555b53;
+    font-size: 12px;
+    font-weight: 700;
     text-decoration: none;
-    isolation: isolate;
+    white-space: nowrap;
+    transition: background .18s, color .18s, border-color .18s;
 }
-
-.category-tile[hidden] {
-    display: none !important;
-}
-
-.category-tile img {
-    position: absolute;
-    z-index: -2;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform .35s ease;
-}
-
-.category-tile:active img {
-    transform: scale(1.025);
-}
-
-.category-tile::after {
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    background: linear-gradient(
-        90deg,
-        rgba(0,0,0,.66) 0%,
-        rgba(0,0,0,.24) 75%,
-        rgba(0,0,0,.12) 100%
-    );
-    content: "";
-}
-
-.category-tile-title {
-    position: absolute;
-    left: 17px;
-    right: 14px;
-    bottom: 15px;
+.category-tile.active {
+    border-color: var(--accent);
+    background: var(--accent);
     color: #fff;
-    font-size: clamp(15px, 4vw, 19px);
-    font-weight: 850;
-    letter-spacing: -.25px;
-    text-shadow: 0 1px 5px rgba(0,0,0,.2);
 }
-
-.category-tile-number {
-    position: absolute;
-    top: 13px;
-    right: 14px;
-    color: rgba(255,255,255,.88);
-    font-size: 10px;
-    font-weight: 750;
+.category-tile-number, .category-tile img { display: none; }
+.category-tile-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
-
-.category-tile.no-image {
-    background: #525e4e;
-}
-
-.category-tile.no-image::after {
-    background: linear-gradient(110deg, rgba(0,0,0,.42), rgba(0,0,0,.08));
-}
-
-/* Category content */
-
 .category-section {
-    margin: 0 0 35px;
-    scroll-margin-top: 85px;
+    display: none;
+    margin: 0 0 30px;
+    scroll-margin-top: 78px;
 }
-
-.category-section[hidden] {
-    display: none !important;
-}
-
+.category-section.active { display: block; }
+.category-section[hidden] { display: none !important; }
 .category-title-row {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     gap: 12px;
-    margin: 0 0 13px;
-    padding-bottom: 10px;
+    margin: 0 0 15px;
+    padding: 0 0 12px;
     border-bottom: 1px solid var(--line);
 }
-
 .category-title-row h2 {
     margin: 0;
-    font-size: 21px;
-    font-weight: 850;
+    font-size: 22px;
+    font-weight: 800;
     letter-spacing: -.55px;
 }
-
 .category-title-row span {
     color: var(--muted);
-    font-size: 10px;
+    font-size: 11px;
     white-space: nowrap;
 }
-
 .category-description {
-    margin: -3px 0 13px;
+    margin: -3px 0 15px;
     color: var(--muted);
     font-size: 12px;
     line-height: 1.6;
 }
-
-/* Product photography and information */
-
 .product-list {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 18px;
+    gap: 0;
 }
-
 .product-card {
-    display: block;
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    align-items: center;
+    gap: 14px;
     min-width: 0;
-    overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: var(--surface);
+    padding: 15px 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
     cursor: pointer;
     text-align: left;
-    transition: border-color .18s, transform .18s;
+    transition: background .15s;
 }
-
-.product-card:active {
-    transform: scale(.99);
-    border-color: #d2b5a9;
-}
-
-.product-card[hidden] {
-    display: none !important;
-}
-
+.product-card:active { background: rgba(49,92,69,.035); }
+.product-card[hidden] { display: none !important; }
 .product-card:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
 }
-
 .product-media {
-    position: relative;
+    width: 112px;
+    height: 96px;
     overflow: hidden;
-    width: 100%;
-    aspect-ratio: 1.618 / 1;
-    background: #e9e6de;
+    border-radius: 8px;
+    background: #e8e9e3;
 }
-
 .product-media img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
-
 .product-media-placeholder {
     display: flex;
     align-items: center;
     justify-content: center;
     width: 100%;
     height: 100%;
-    background: linear-gradient(135deg, #e8e4da, #d9d5c9);
-    color: #888276;
-    font-size: 35px;
-    font-weight: 800;
+    background: #e8e9e3;
+    color: #858b80;
+    font-size: 25px;
+    font-weight: 750;
 }
-
-.product-content {
-    padding: 13px 14px 14px;
-}
-
+.product-content { min-width: 0; }
 .product-topline {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
 }
-
-.product-info {
-    min-width: 0;
-    flex: 1;
-}
-
+.product-info { min-width: 0; flex: 1; }
 .product-info h3 {
     margin: 0;
-    color: var(--text);
-    font-size: 16px;
-    font-weight: 800;
-    line-height: 1.35;
-    letter-spacing: -.25px;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 760;
+    line-height: 1.4;
     overflow-wrap: anywhere;
 }
-
 .product-info p {
+    display: -webkit-box;
     margin: 6px 0 0;
+    overflow: hidden;
     color: var(--muted);
-    font-size: 12px;
-    line-height: 1.55;
+    font-size: 11px;
+    line-height: 1.5;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
 }
-
 .price {
     flex: 0 0 auto;
     color: var(--accent);
-    font-size: 15px;
-    font-weight: 850;
+    font-size: 13px;
+    font-weight: 800;
     white-space: nowrap;
 }
-
 .featured-badge {
     display: inline-flex;
-    margin: 0 0 5px;
+    margin: 0 0 4px;
     color: var(--accent);
     font-size: 9px;
-    font-weight: 850;
-    letter-spacing: .35px;
+    font-weight: 800;
+    letter-spacing: .04em;
     text-transform: uppercase;
 }
-
-.empty,
-.category-empty {
-    padding: 20px 0;
+.empty, .category-empty {
+    padding: 22px 0;
     color: var(--muted);
     font-size: 13px;
 }
-
 .search-empty {
     display: none;
-    padding: 24px 0;
+    padding: 25px 0;
     color: var(--muted);
     text-align: center;
     font-size: 13px;
 }
-
-/* Product details */
-
 .product-dialog {
     width: min(450px, calc(100% - 24px));
     max-height: min(88vh, 760px);
     padding: 0;
     overflow: auto;
     border: 0;
-    border-radius: 13px;
+    border-radius: 12px;
     background: var(--surface);
-    color: var(--text);
+    color: var(--ink);
     box-shadow: 0 18px 60px rgba(0,0,0,.2);
 }
-
 .product-dialog::backdrop {
-    background: rgba(20,20,18,.6);
+    background: rgba(20,22,20,.58);
     backdrop-filter: blur(3px);
 }
-
-.product-dialog-content {
-    padding: 19px;
-}
-
+.product-dialog-content { padding: 19px; }
 .product-dialog-image {
     display: block;
     width: calc(100% + 38px);
@@ -1102,41 +961,34 @@ a {
     height: 230px;
     margin: -19px -19px 18px;
     object-fit: cover;
-    background: #e9e6de;
+    background: #e8e9e3;
 }
-
 .product-dialog-content h2 {
     margin: 0 0 8px;
-    font-size: 23px;
-    font-weight: 850;
+    font-size: 22px;
+    font-weight: 800;
 }
-
-.product-dialog-description,
-.product-dialog-content p {
+.product-dialog-description, .product-dialog-content p {
     color: var(--muted);
     font-size: 13px;
     line-height: 1.65;
 }
-
 .product-dialog-price {
     margin: 16px 0;
     color: var(--accent);
-    font-size: 22px;
+    font-size: 21px;
     font-weight: 850;
 }
-
 .product-dialog-content section {
     margin-top: 17px;
     padding-top: 14px;
     border-top: 1px solid var(--line);
 }
-
 .product-dialog-content section h3 {
     margin: 0 0 9px;
     font-size: 13px;
     font-weight: 800;
 }
-
 .product-dialog-content ul {
     display: flex;
     flex-wrap: wrap;
@@ -1145,58 +997,40 @@ a {
     padding: 0;
     list-style: none;
 }
-
 .product-dialog-content li {
     padding: 6px 9px;
     border-radius: 6px;
-    background: #f0eee8;
-    color: #55544d;
+    background: #f0f2ed;
+    color: #555d53;
     font-size: 11px;
 }
-
-.product-dialog-actions {
-    margin-top: 20px;
-}
-
+.product-dialog-actions { margin-top: 20px; }
 .product-dialog-close {
     width: 100%;
     min-height: 44px;
     border: 0;
     border-radius: 7px;
-    background: var(--text);
+    background: var(--ink);
     color: #fff;
     font-size: 13px;
     font-weight: 750;
     cursor: pointer;
 }
-
-/* Contact and footer */
-
 .contact {
-    margin-top: 28px;
-    padding: 20px 0;
+    margin-top: 30px;
+    padding: 22px 0;
     border-top: 1px solid var(--line);
     text-align: center;
 }
-
-.contact h2 {
-    margin: 0 0 7px;
-    font-size: 17px;
-    font-weight: 850;
-}
-
-.contact p {
-    color: var(--muted);
-    font-size: 12px;
-}
-
+.contact h2 { margin: 0 0 7px; font-size: 17px; font-weight: 800; }
+.contact p { color: var(--muted); font-size: 12px; }
 .contact a {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 41px;
+    min-height: 42px;
     margin-top: 4px;
-    padding: 0 18px;
+    padding: 0 19px;
     border-radius: 7px;
     background: var(--accent);
     color: #fff;
@@ -1204,7 +1038,6 @@ a {
     font-weight: 750;
     text-decoration: none;
 }
-
 .back-top {
     position: fixed;
     right: 15px;
@@ -1213,17 +1046,16 @@ a {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 41px;
-    height: 41px;
+    width: 40px;
+    height: 40px;
     border: 1px solid var(--line);
     border-radius: 50%;
     background: #fff;
-    color: var(--text);
-    font-size: 20px;
+    color: var(--ink);
+    font-size: 19px;
     text-decoration: none;
-    box-shadow: 0 3px 12px rgba(0,0,0,.09);
+    box-shadow: 0 3px 12px rgba(0,0,0,.08);
 }
-
 footer {
     padding: 17px 0 4px;
     border-top: 1px solid var(--line);
@@ -1231,68 +1063,29 @@ footer {
     font-size: 11px;
     text-align: center;
 }
-
-footer a {
-    color: var(--text);
-    font-weight: 850;
-    text-decoration: none;
-}
-
+footer a { color: var(--ink); font-weight: 800; text-decoration: none; }
 @media (min-width: 650px) {
-    .menu-shell {
-        padding-top: 20px;
+    .menu-shell { padding-top: 24px; }
+    .restaurant-header { grid-template-columns: 100px minmax(0,1fr); }
+    .restaurant-logo, .restaurant-logo-placeholder {
+        width: 100px; height: 100px;
     }
-
-    .restaurant-header {
-        grid-template-columns: 92px minmax(0, 1fr);
-        gap: 20px;
-    }
-
-    .restaurant-logo,
-    .restaurant-logo-placeholder {
-        width: 92px;
-        height: 92px;
-    }
-
-    .category-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .product-list {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 15px;
-    }
-
-    .product-topline {
-        min-height: 48px;
-    }
+    .category-overview { margin-left: -20px; margin-right: -20px; padding-left: 20px; padding-right: 20px; }
+    .product-card { grid-template-columns: 136px minmax(0,1fr); gap: 18px; padding: 17px 0; }
+    .product-media { width: 136px; height: 104px; }
+    .product-info h3 { font-size: 15px; }
+    .product-info p { font-size: 12px; }
 }
-
 @media (max-width: 380px) {
-    .menu-shell {
-        width: calc(100% - 24px);
-    }
-
-    .restaurant-header {
-        grid-template-columns: 62px minmax(0, 1fr);
-        gap: 12px;
-    }
-
-    .restaurant-logo,
-    .restaurant-logo-placeholder {
-        width: 62px;
-        height: 62px;
-    }
-
-    .restaurant-header h1 {
-        font-size: 21px;
-    }
-
-    .category-tile {
-        aspect-ratio: 2.8 / 1;
-    }
+    .menu-shell { width: calc(100% - 24px); }
+    .restaurant-header { grid-template-columns: 66px minmax(0,1fr); gap: 12px; }
+    .restaurant-logo, .restaurant-logo-placeholder { width: 66px; height: 66px; }
+    .restaurant-header h1 { font-size: 22px; }
+    .product-card { grid-template-columns: 94px minmax(0,1fr); gap: 11px; }
+    .product-media { width: 94px; height: 84px; }
+    .product-info h3 { font-size: 13px; }
+    .price { font-size: 12px; }
 }
-
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         scroll-behavior: auto !important;
@@ -1388,53 +1181,30 @@ footer a {
         <div class="empty"><?= menu_e($t['empty']) ?></div>
     <?php else: ?>
 
-        <section class="category-overview">
-            <div class="section-heading">
-                <h2><?= menu_e([
-                    'sq' => 'Kategoritë',
-                    'en' => 'Categories',
-                    'tr' => 'Kategoriler',
-                    'de' => 'Kategorien',
-                ][$language]) ?></h2>
-            </div>
-
-            <div class="category-grid">
-                <?php $categoryNumber = 0; ?>
-                <?php foreach ($groups as $group): ?>
-                    <?php $categoryNumber++; ?>
+        <section class="category-overview" aria-label="Menu categories">
+            <div class="category-grid" role="tablist">
+                <?php foreach ($groups as $index => $group): ?>
                     <a
-                        class="category-tile<?= empty($group['category_image']) ? ' no-image' : '' ?>"
+                        class="category-tile<?= $index === array_key_first($groups) ? ' active' : '' ?>"
                         href="#<?= menu_e($group['id']) ?>"
                         data-category-link
-                        data-category-card
+                        role="tab"
+                        aria-selected="<?= $index === array_key_first($groups) ? 'true' : 'false' ?>"
                     >
-                        <?php if (!empty($group['category_image'])): ?>
-                            <img
-                                src="<?= menu_e($group['category_image']) ?>"
-                                alt=""
-                                loading="lazy"
-                                decoding="async"
-                            >
-                        <?php endif; ?>
-
-                        <span class="category-tile-number">
-                            <?= str_pad((string) $categoryNumber, 2, '0', STR_PAD_LEFT) ?>
-                        </span>
-
-                        <span class="category-tile-title">
-                            <?= menu_e($group['name']) ?>
-                        </span>
+                        <span class="category-tile-title"><?= menu_e($group['name']) ?></span>
                     </a>
                 <?php endforeach; ?>
             </div>
         </section>
 
         <div id="menu-groups">
+            <?php $firstGroup = true; ?>
             <?php foreach ($groups as $group): ?>
                 <section
-                    class="category-section"
+                    class="category-section<?= $firstGroup ? ' active' : '' ?>"
                     id="<?= menu_e($group['id']) ?>"
                     data-category
+                    <?= $firstGroup ? '' : 'hidden' ?>
                 >
                     <div class="category-title-row">
                         <h2><?= menu_e($group['name']) ?></h2>
@@ -1474,7 +1244,8 @@ footer a {
                                     ? $currencySymbol . ' ' . $formattedPrice
                                     : $formattedPrice . ' ' . $currencySymbol;
 
-                                $hasImage = !empty($product['image_path']);
+                                $hasImage = !empty($restaurant['show_product_images'])
+                                    && !empty($product['image_path']);
                                 ?>
                                 <article
                                     class="product-card"
@@ -1488,7 +1259,7 @@ footer a {
                                     data-price="<?= menu_e($displayPrice) ?>"
                                     data-allergens="<?= menu_e(implode(',', $product['allergens'] ?? [])) ?>"
                                     data-diet-labels="<?= menu_e(implode(',', $product['diet_labels'] ?? [])) ?>"
-                                    data-image="<?= menu_e((string) ($product['image_path'] ?? '')) ?>"
+                                    data-image="<?= menu_e($hasImage ? (string) $product['image_path'] : '') ?>"
                                     data-search="<?= menu_e(mb_strtolower(
                                         $product['name'] . ' ' .
                                         ($product['description'] ?? '') . ' ' .
@@ -1519,24 +1290,20 @@ footer a {
                                                         ★ <?= menu_e($featuredLabels[$language]) ?>
                                                     </span>
                                                 <?php endif; ?>
-
                                                 <h3><?= menu_e($product['name']) ?></h3>
+                                                <?php if (!empty($product['description'])): ?>
+                                                    <p><?= menu_e($product['description']) ?></p>
+                                                <?php endif; ?>
                                             </div>
-
                                             <div class="price"><?= menu_e($displayPrice) ?></div>
                                         </div>
-
-                                        <?php if (!empty($product['description'])): ?>
-                                            <div class="product-info">
-                                                <p><?= menu_e($product['description']) ?></p>
-                                            </div>
-                                        <?php endif; ?>
                                     </div>
                                 </article>
                             <?php endforeach; ?>
                         </div>
                     <?php endif; ?>
                 </section>
+                <?php $firstGroup = false; ?>
             <?php endforeach; ?>
         </div>
 
@@ -1653,106 +1420,104 @@ footer a {
 
     function normalize(value) {
         let result = String(value || '').toLocaleLowerCase();
-
         if (typeof result.normalize === 'function') {
             result = result.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
         }
-
         return result.trim();
     }
 
-    function setActiveCategory(id, scrollLink) {
+    function activateCategory(id, updateHash) {
+        let selected = false;
+
+        categories.forEach(function (category) {
+            const active = category.id === id;
+            category.classList.toggle('active', active);
+            category.hidden = !active;
+            if (active) selected = true;
+        });
+
         links.forEach(function (link) {
             const active = link.getAttribute('href') === '#' + id;
             link.classList.toggle('active', active);
-
+            link.setAttribute('aria-selected', active ? 'true' : 'false');
             if (active) {
-                link.setAttribute('aria-current', 'location');
-
-                if (scrollLink) {
-                    link.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'nearest',
-                        inline: 'center'
-                    });
-                }
+                link.setAttribute('aria-current', 'true');
+                link.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'nearest',
+                    inline: 'center'
+                });
             } else {
                 link.removeAttribute('aria-current');
             }
         });
+
+        if (selected && updateHash && history.replaceState) {
+            history.replaceState(null, '', '#' + id);
+        }
+        return selected;
     }
 
     links.forEach(function (link) {
-        link.addEventListener('click', function () {
+        link.addEventListener('click', function (event) {
+            event.preventDefault();
             const id = (link.getAttribute('href') || '').slice(1);
-            if (id) setActiveCategory(id, true);
+            activateCategory(id, true);
+            if (search && search.value.trim() !== '') {
+                search.value = '';
+                filterProducts();
+            }
         });
     });
 
-    if ('IntersectionObserver' in window) {
-        const observer = new IntersectionObserver(function (entries) {
-            const visible = entries
-                .filter(function (entry) {
-                    return entry.isIntersecting;
-                })
-                .sort(function (a, b) {
-                    return b.intersectionRatio - a.intersectionRatio;
-                })[0];
-
-            if (visible) {
-                setActiveCategory(visible.target.id, false);
-            }
-        }, {
-            rootMargin: '-125px 0px -58% 0px',
-            threshold: [0, 0.15, 0.35, 0.6]
-        });
-
-        categories.forEach(function (category) {
-            observer.observe(category);
-        });
-    } else if (categories.length) {
-        setActiveCategory(categories[0].id, false);
-    }
-
-    if (!search) return;
-
-    search.addEventListener('input', function () {
-        const query = normalize(search.value);
+    function filterProducts() {
+        const query = normalize(search ? search.value : '');
         let visibleCount = 0;
 
         products.forEach(function (product) {
             const content = normalize(product.getAttribute('data-search') || '');
             const visible = content.indexOf(query) !== -1;
-
             product.hidden = !visible;
-
             if (visible) visibleCount++;
         });
 
         categories.forEach(function (category) {
             const items = Array.from(category.querySelectorAll('[data-product]'));
-            const hasVisible = items.some(function (item) {
+            const matching = items.some(function (item) {
                 return !item.hidden;
             });
-
-            category.hidden = query !== '' && !hasVisible && items.length > 0;
+            category.dataset.hasMatches = matching ? '1' : '0';
         });
 
         links.forEach(function (link) {
-            const targetId = (link.getAttribute('href') || '').slice(1);
-            const target = document.getElementById(targetId);
-            link.hidden = query !== '' && !!(target && target.hidden);
+            const id = (link.getAttribute('href') || '').slice(1);
+            const category = document.getElementById(id);
+            const hasMatches = category && category.dataset.hasMatches === '1';
+            link.hidden = query !== '' && !hasMatches;
         });
 
-        if (count) {
-            count.textContent = visibleCount + ' ' + productLabel;
+        if (query !== '') {
+            const firstMatch = categories.find(function (category) {
+                return category.dataset.hasMatches === '1';
+            });
+            if (firstMatch) activateCategory(firstMatch.id, false);
         }
 
+        if (count) count.textContent = visibleCount + ' ' + productLabel;
         if (empty) {
             empty.style.display =
                 query !== '' && visibleCount === 0 ? 'block' : 'none';
         }
-    });
+    }
+
+    if (search) search.addEventListener('input', filterProducts);
+
+    const initialHash = decodeURIComponent(location.hash.slice(1));
+    if (initialHash && activateCategory(initialHash, false)) {
+        // A valid category hash opens the selected category.
+    } else if (categories.length) {
+        activateCategory(categories[0].id, false);
+    }
 })();
 </script>
 
