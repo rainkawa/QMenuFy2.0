@@ -38,6 +38,24 @@ check('Homepage includes Open Graph image metadata', str_contains($home, 'og-ima
 check('Homepage includes Twitter card metadata', str_contains($home, 'twitter:card'));
 check('Homepage loads marketing stylesheet', str_contains($home, '/assets/css/marketing.css'));
 
+$marketingJsPath = $root . '/public/assets/js/marketing.js';
+$marketingJs = is_file($marketingJsPath) ? file_get_contents($marketingJsPath) : '';
+check('Marketing language script exists', is_file($marketingJsPath));
+check('Marketing homepage defaults to Albanian', str_contains($home, 'lang="sq"'));
+check('Language selector is on marketing homepage', str_contains($home, 'id="language-picker"'));
+check('All four language choices are available', str_contains($home, 'data-language="sq"') && str_contains($home, 'data-language="en"') && str_contains($home, 'data-language="tr"') && str_contains($home, 'data-language="de"'));
+check('Language switching is isolated to marketing page', str_contains($home, '/assets/js/marketing.js'));
+check('Marketing translations include all four languages', str_contains($marketingJs, 'sq:') && str_contains($marketingJs, 'en:') && str_contains($marketingJs, 'tr:') && str_contains($marketingJs, 'de:'));
+check('Marketing language preference uses its own storage key', str_contains($marketingJs, 'qmenufy_marketing_language'));
+check('Marketing header is sticky', str_contains($css, 'position: sticky'));
+check('Pricing section exists', str_contains($home, 'id="pricing"'));
+check('Basic package price is €39', str_contains($home, '€39'));
+check('Professional package price is €59', str_contains($home, '€59'));
+check('Basic package explains QR stickers are excluded', str_contains($home, 'basic_7'));
+check('Professional package includes QR stickers', str_contains($home, 'pro_5'));
+check('Minimum QR sticker quantity is stated', str_contains($home, '10 copë'));
+
+
 check('Sitemap uses configured public base URL', str_contains($sitemap, "public_base_url"));
 check('Sitemap contains homepage', str_contains($sitemap, "'/'"));
 check('Sitemap contains privacy page', str_contains($sitemap, "'/privacy.php'"));
